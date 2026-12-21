@@ -1,7 +1,7 @@
 # NOTICE
 
 Third-party licenses, derivative-work statement, and attribution obligations for
-**Google Photos Morphe V2** (`likhsout/google-photos-morphe-v2`), an unofficial Morphe-compatible patch bundle for Google Photos.
+**Google Photos Next** (`likhsout/google-photos-next`), an unofficial Morphe-compatible patch bundle for Google Photos.
 
 Per-component detail lives in [ATTRIBUTION.md](ATTRIBUTION.md). The license text itself is
 [LICENSE](LICENSE).
@@ -10,7 +10,7 @@ Per-component detail lives in [ATTRIBUTION.md](ATTRIBUTION.md). The license text
 
 ## 1. What this project is — and what it is not
 
-Google Photos Morphe V2 is an independent, **modified** patch bundle. It is not the Morphe project, not
+Google Photos Next is an independent, **modified** patch bundle. It is not the Morphe project, not
 Morphe Google Photos (MGP), not GPhotos Ultimate, and not De-Vanced, and none of those projects has
 reviewed or endorsed it. This matters legally, not just editorially: the `morphe-patcher` we link
 against ships its own `NOTICE` invoking **GPL-3.0 §7(c)** (no misrepresentation of origin; modified
@@ -20,13 +20,13 @@ How this repository handles that:
 
 - every artifact is labelled as an unofficial derivative of GPhotos Ultimate and MGP, never as either
   of them, and the README, product site and in-app About row say so;
-- the bundle is published from its own repository and release channel (`likhsout/google-photos-morphe-v2`);
-- **the project name contains the words "Morphe" and "Google Photos".** They are used descriptively —
-  to say which patcher the bundle targets and which app it patches — and no trademark right in either
-  name is claimed or implied. "V2" refers to this repository being a second-generation continuation
-  of the MGP line; it does not mean an official successor to MGP. Because §7(e) grants no right to the
-  name "Morphe", this naming is a known risk: if the Morphe project, Google, or the MGP author
-  objects, the project will be renamed.
+- the bundle is published from its own repository and release channel (`likhsout/google-photos-next`);
+- the project name does not use the name "Morphe"; Morphe is mentioned only to say which patcher
+  the bundle targets;
+- **the project name contains the words "Google Photos".** They are used descriptively, to say
+  which app the bundle patches, and no trademark right is claimed or implied. "Next" does not mean
+  an official or upcoming Google product. This naming is a known risk: if Google objects, the
+  project will be renamed.
 
 No affiliation with Google LLC. "Google", "Google Photos", "Google One", "Pixel", "Android" and
 related marks are trademarks of Google LLC, used here only to describe interoperability. GmsCore /
@@ -40,7 +40,7 @@ MicroG, Morphe Manager, and Morphe are the products of their respective projects
 RookieEnough/De-Vanced                      original patching foundation
   └── Akash-Sriram/morphe-google-photos     direct upstream ("MGP")
         └── mjyoke1111/gphotos-ultimate     direct source ("GPhotos Ultimate")
-              └── likhsout/google-photos-morphe-v2   this repository — GPL-3.0 derivative
+              └── likhsout/google-photos-next   this repository — GPL-3.0 derivative
 ```
 
 - **Fork points:** GPhotos Ultimate forked MGP `main` at bundle version **1.19.0** (marked by commit

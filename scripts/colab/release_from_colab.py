@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 
 TOKEN, VERSION, BRANCH = os.environ["GITHUB_TOKEN"], os.environ["VERSION"], os.environ.get("BRANCH", "main")
-OWNER, REPO, WORK = "likhsout", "google-photos-morphe-v2", "/content/gphotos-ultimate"
+OWNER, REPO, WORK = "likhsout", "google-photos-next", "/content/gphotos-ultimate"
 
 
 def sh(cmd):
@@ -55,7 +55,7 @@ open("/content/SHA256SUMS", "w").write(f"{sha}  {os.path.basename(art)}\n")
 tag, name = f"v{VERSION}", os.path.basename(art)
 bundle = {
     "created_at": subprocess.check_output("date -u +%Y-%m-%dT%H:%M:%S", shell=True, text=True).strip(),
-    "description": f"Google Photos Morphe V2 {tag} — built at {commit[:7]}.",
+    "description": f"Google Photos Next {tag} — built at {commit[:7]}.",
     "download_url": f"https://github.com/{OWNER}/{REPO}/releases/download/{tag}/{name}",
     "signature_download_url": "", "version": VERSION,
 }

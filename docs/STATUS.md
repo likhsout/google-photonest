@@ -44,7 +44,7 @@ Version numbers are computed by `semantic-release` from conventional commits sin
 | Real patched APK signature | `morphe-cli patch` → `zipalign` → `apksigner verify` (APK Signature Scheme v2 + v3) verified cleanly |
 | Android 10 (API 29) Dual-Build Live E2E | **48 / 48 passed** on both **`8.0.0.1011730683`** (**24 / 24** in `2105s`, 0 crashes) and **`8.3.0.1032258758`** (**24 / 24** in `1570s`, 0 crashes) via `scripts/e2e/colab_e2e.py` with MicroG-RE `7.5.0` and real seeded `MediaStore` fixtures: stock-first OFF, live version badge, Timed Boost `1h` + `AlarmManager` shutoff, broadcast `ACTION_STOP_NOW`, foreground `dataSync` service + `WakeLock` + monochrome notification (`49102`), unfocused survival, force-stop cold auto-restore, Pipeline Ledger, Storage Rescue dry-run estimate with zero file mutations, Comfort Phenotype write, Library Power off-gate → smart views + date drift + `manifest_version: 1` JSON export, Flag Snapshots save + clipboard import ready, and **0 `FATAL EXCEPTION` / `RemoteServiceException` crashes** |
 | Live UI screenshots | 8 fresh emulator captures checked into `docs/assets/screenshots/emu-02..09.png` and visually verified (`8/8 PASS`) |
-| Project site & distribution | Live GitHub Pages site (`https://likhsout.github.io/google-photos-morphe-v2/`), `SECURITY.md`, `AGENTS.md`, `main` & `dev` synced, CI-gated `semantic-release`, and jsDelivr CDN purge |
+| Project site & distribution | Live GitHub Pages site (`https://likhsout.github.io/google-photos-next/`), `SECURITY.md`, `AGENTS.md`, `main` & `dev` synced, CI-gated `semantic-release`, and jsDelivr CDN purge |
 
 Full reproduction commands: [docs/TESTING.md](TESTING.md).
 

@@ -1,19 +1,19 @@
-# AGENTS.md — Google Photos Morphe V2 Continuity & Engineering Guide
+# AGENTS.md — Google Photos Next Continuity & Engineering Guide
 
-This file is the canonical starting point for any human or AI coding agent resuming work on **`likhsout/google-photos-morphe-v2`** from any machine or session.
+This file is the canonical starting point for any human or AI coding agent resuming work on **`likhsout/google-photos-next`** from any machine or session.
 
 ---
 
 ## 1. Project Identity & Live Endpoints
 
-- **Repository:** `https://github.com/likhsout/google-photos-morphe-v2` (GPL-3.0 + Section 7; see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), [ATTRIBUTION.md](ATTRIBUTION.md))
-- **Live Interactive Product Site (GitHub Pages):** `https://likhsout.github.io/google-photos-morphe-v2/`
+- **Repository:** `https://github.com/likhsout/google-photos-next` (GPL-3.0 + Section 7; see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), [ATTRIBUTION.md](ATTRIBUTION.md))
+- **Live Interactive Product Site (GitHub Pages):** `https://likhsout.github.io/google-photos-next/`
 - **Latest Stable Release (upstream GPhotos Ultimate):** `v1.2.1` (`https://github.com/mjyoke1111/gphotos-ultimate/releases/tag/v1.2.1`)
   - Binary: `patches-1.2.1.mpp` (`4,050,524 B`, SHA-256 `fe5a35689cb5f34159e4aea378ef442752d714bab177a62368c5b1e26b23ce14`)
   - Verification assets: `SHA256SUMS` + GitHub SLSA build provenance attestation
-- **Morphe Manager Discovery:** `patches-bundle.json` (served on `main` and `cdn.jsdelivr.net/gh/likhsout/google-photos-morphe-v2@main/patches-bundle.json`)
-- **One-Click Install Link:** `https://morphe.software/add-source?github=likhsout/google-photos-morphe-v2&name=Google%20Photos%20Morphe%20V2`
-- **Upstream Lineage:** `RookieEnough/De-Vanced` → `Akash-Sriram/morphe-google-photos` (MGP) → `mjyoke1111/gphotos-ultimate` (GPhotos Ultimate, taken at `v1.2.2`) → `likhsout/google-photos-morphe-v2`
+- **Morphe Manager Discovery:** `patches-bundle.json` (served on `main` and `cdn.jsdelivr.net/gh/likhsout/google-photos-next@main/patches-bundle.json`)
+- **One-Click Install Link:** `https://morphe.software/add-source?github=likhsout/google-photos-next&name=Google%20Photos%20Next`
+- **Upstream Lineage:** `RookieEnough/De-Vanced` → `Akash-Sriram/morphe-google-photos` (MGP) → `mjyoke1111/gphotos-ultimate` (GPhotos Ultimate, taken at `v1.2.2`) → `likhsout/google-photos-next`
 - **Release state of this repository:** no release has been cut here yet; the `v1.2.1` evidence below was produced by GPhotos Ultimate and has not been re-run for this repository.
 - **Supported Google Photos Matrix:** `8.0.0.1011730683` (stable anchor) through `8.4.0.1038368332`; `8.0.0` & `8.3.0.1032258758` binding- and E2E-verified.
 

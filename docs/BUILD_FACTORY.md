@@ -87,7 +87,7 @@ Findings that shaped the scripts — re-check after CLI upgrades:
   with a clear marker) and the wrapper gates on the `FACTORY-RESULT: OK` /
   `FACTORY-RESULT: FAIL` markers in the **streamed stdout** — not in the executed
   `.ipynb`, whose cell sources contain those strings by definition.
-- Repo is **public** (`likhsout/google-photos-morphe-v2`); a read-scoped `GITHUB_TOKEN` is still required for GitHub Packages (`MorpheApp/registry`) or `--upload-release`.
+- Repo is **public** (`likhsout/google-photos-next`); a read-scoped `GITHUB_TOKEN` is still required for GitHub Packages (`MorpheApp/registry`) or `--upload-release`.
 - GPU/TPU shapes are pointless here (JVM build), cost more compute units, and
   are not requested. Account balance visible via `colab usage`.
 - Colab *secrets panel* (`google.colab.userdata`) exists on CLI-driven kernels

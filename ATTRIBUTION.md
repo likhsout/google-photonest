@@ -1,6 +1,6 @@
 # ATTRIBUTION
 
-Component-level provenance for **Google Photos Morphe V2** (`likhsout/google-photos-morphe-v2`). Companion to [NOTICE.md](NOTICE.md) (derivative-work
+Component-level provenance for **Google Photos Next** (`likhsout/google-photos-next`). Companion to [NOTICE.md](NOTICE.md) (derivative-work
 statement, MIT text, distribution rules) and [LICENSE](LICENSE) (GPL-3.0).
 
 This file answers one question per row: **what is in this tree, where did it come from, under what
@@ -62,7 +62,7 @@ Planned rows exist so the credit is on record before adoption, not after. No row
 
 ## C. Provenance notes
 
-**Repository identity.** This tree is `likhsout/google-photos-morphe-v2`. It continues
+**Repository identity.** This tree is `likhsout/google-photos-next`. It continues
 `mjyoke1111/gphotos-ultimate` `main` at v1.2.2 (commit `be5ea19`), which forked MGP `main` at bundle
 version 1.19.0 (inherited history; fork marked by commit `b925329`). In the tables below, "we", "our"
 and "this bundle" in rows inherited from GPhotos Ultimate describe work done there. Upstream merge policy and the ownership boundary — which files are

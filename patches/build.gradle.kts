@@ -14,12 +14,12 @@ group = "app.morphe"
 
 patches {
     about {
-        name = "Google Photos Morphe V2"
+        name = "Google Photos Next"
         description = "Everything MGP provides — unlimited unmetered backup, decoupled DCIM, per-folder backup control, native Toolkit, AMOLED dark theme, on-device AI seeding, and GmsCore support — plus opt-in Full-Speed Background Network (with scheduler & timed boost), Backup Health & Pipeline Ledger, Storage Rescue Dry-Run Planner, Library Power (Smart Views, Date-Drift Audit & v1 Manifest Export), Comfort & Cleanup declutter filters, and Flag Snapshots & Diff with JSON import/export. Stock-first: nothing changes until you toggle it."
-        source = "https://github.com/likhsout/google-photos-morphe-v2"
+        source = "https://github.com/likhsout/google-photos-next"
         author = "likhsout (continues GPhotos Ultimate by mjyoke1111, based on MGP by Akash Sriram)"
-        contact = "https://github.com/likhsout/google-photos-morphe-v2/issues"
-        website = "https://github.com/likhsout/google-photos-morphe-v2"
+        contact = "https://github.com/likhsout/google-photos-next/issues"
+        website = "https://github.com/likhsout/google-photos-next"
         license = "GNU General Public License v3.0, with additional GPL section 7 requirements"
     }
 }

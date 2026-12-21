@@ -107,7 +107,7 @@ jobs:
           exit 1
 
   build-patched-apk:
-    name: Build & Patch Google Photos Morphe V2 APK for Emulator
+    name: Build & Patch Google Photos Next APK for Emulator
     needs: prepare-and-check-blockers
     if: needs.prepare-and-check-blockers.outputs.configured == 'true'
     runs-on: ubuntu-24.04
