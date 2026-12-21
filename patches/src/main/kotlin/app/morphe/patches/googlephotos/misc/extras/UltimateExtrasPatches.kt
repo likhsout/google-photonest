@@ -7,7 +7,7 @@ import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.util.setExtensionIsPatchIncluded
 
 /**
- * Google Photos Next extras — each one is an independently selectable patch.
+ * Google Photonest extras — each one is an independently selectable patch.
  *
  * Every extra is stock-first: the matching settings row only appears in the
  * Morphe Settings hub when the patch was applied at patch time, and the

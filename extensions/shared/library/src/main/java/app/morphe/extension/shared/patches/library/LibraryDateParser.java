@@ -21,7 +21,7 @@ public final class LibraryDateParser {
     public static final long DRIFT_THRESHOLD_MS = 86_400_000L;
     public static final int MAX_DRIFTED_SAMPLES = 10;
     public static final int MANIFEST_VERSION = 1;
-    public static final String MANIFEST_GENERATOR = "Google Photos Next";
+    public static final String MANIFEST_GENERATOR = "Google Photonest";
 
     private static final int MIN_YEAR = 2000;
     private static final int MAX_YEAR = 2035;

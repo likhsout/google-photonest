@@ -24,7 +24,7 @@ Examples of unacceptable behavior:
 
 Project maintainers are responsible for clarifying and enforcing these standards and may remove, edit, or reject comments, commits, code, issues, or other contributions that do not align with them.
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the repository maintainers via **[GitHub Security Advisories](https://github.com/likhsout/google-photos-next/security/advisories/new)** or repository issue moderation.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the repository maintainers via **[GitHub Security Advisories](https://github.com/likhsout/google-photonest/security/advisories/new)** or repository issue moderation.
 
 ## Attribution
 

@@ -150,11 +150,11 @@ public final class LibraryPowerScreen {
                             btnExportPill.setText("Export Manifest");
                             btnExportPill.setAlpha(LibraryPowerManager.isEnabled(activity) ? 1.0f : 0.45f);
                             if (finalFile != null) {
-                                String clipSummary = "Google Photos Next Manifest v" + LibraryDateParser.MANIFEST_VERSION
+                                String clipSummary = "Google Photonest Manifest v" + LibraryDateParser.MANIFEST_VERSION
                                         + " | items=" + cur.summary.totalItems
                                         + " | driftedDates=" + cur.summary.driftedDateCount
                                         + " | path=" + finalFile.getAbsolutePath();
-                                MorpheUiPrimitives.copyToClipboard(activity, "Google Photos Next Library Manifest", clipSummary, null);
+                                MorpheUiPrimitives.copyToClipboard(activity, "Google Photonest Library Manifest", clipSummary, null);
                                 tvManifestSub.setText("Saved: " + finalFile.getName() + "\nPath: " + finalFile.getAbsolutePath() + "\nSummary & path copied to clipboard.");
                                 Toast.makeText(activity, "Manifest exported (" + cur.summary.totalItems + " items) & copied to clipboard", Toast.LENGTH_LONG).show();
                             } else {

@@ -25,7 +25,7 @@ const PERSONAS = [
     degradedNetwork: false,
     modes: ["pr", "full"],
     goal:
-      "Check whether Google Photos Next preserves unlimited Pixel backup out of the box, filter patches by Ultimate Opt-In (6), search for Storage Rescue, and locate the Morphe Manager Add Source link.",
+      "Check whether Google Photonest preserves unlimited Pixel backup out of the box, filter patches by Ultimate Opt-In (6), search for Storage Rescue, and locate the Morphe Manager Add Source link.",
   },
   {
     id: "power-user-desktop-dark",
@@ -54,7 +54,7 @@ const PERSONAS = [
     degradedNetwork: false,
     modes: ["pr", "full"],
     goal:
-      "Test the Google Photos Next showcase with 200% root font scaling on a 375px screen, verify zero horizontal overflow, check tablist keyboard navigation, and verify lightbox focus capture and restoration.",
+      "Test the Google Photonest showcase with 200% root font scaling on a 375px screen, verify zero horizontal overflow, check tablist keyboard navigation, and verify lightbox focus capture and restoration.",
   },
   {
     id: "rtl-flaky-network",
@@ -68,7 +68,7 @@ const PERSONAS = [
     degradedNetwork: true,
     modes: ["pr", "full"],
     goal:
-      "Open Google Photos Next in RTL mode while patches-bundle.json fetch fails, verify fallback metadata stays usable without JS errors or overflow, then recover and test back/forward section navigation.",
+      "Open Google Photonest in RTL mode while patches-bundle.json fetch fails, verify fallback metadata stays usable without JS errors or overflow, then recover and test back/forward section navigation.",
   },
   {
     id: "firefox-desktop-light",

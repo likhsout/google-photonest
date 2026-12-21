@@ -1,4 +1,4 @@
-// Persona: Alex — Desktop user visiting Google Photos Next for the first time (1440x900, en-US, dark)
+// Persona: Alex — Desktop user visiting Google Photonest for the first time (1440x900, en-US, dark)
 import { test, expect, devices } from "@playwright/test";
 
 test.use({
@@ -19,12 +19,12 @@ test("desktop-first-time-user: explores 22 patches, Full-Speed Network v2 simula
 
   await test.step("s1: Open showcase and verify hero, Morphe CTA, and local brand/emulator images", async () => {
     await page.goto(siteUrl);
-    await expect(page).toHaveTitle(/Google Photos Next/);
+    await expect(page).toHaveTitle(/Google Photonest/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
     const cta = page.getByRole("link", { name: "One-Click Add to Morphe Manager" });
     await expect(cta).toBeVisible();
-    await expect(cta).toHaveAttribute("href", /morphe\.software\/add-source\?github=likhsout\/google-photos-next/);
+    await expect(cta).toHaveAttribute("href", /morphe\.software\/add-source\?github=likhsout\/google-photonest/);
 
     const brokenLocalImgs = await page.evaluate(() =>
       Array.from(document.querySelectorAll("img"))

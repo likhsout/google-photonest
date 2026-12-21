@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Offline unit & invariant regression tests for Google Photos Next features:
+ * Offline unit & invariant regression tests for Google Photonest features:
  * - Full-Speed Background Network scheduler & policy gates
  * - Backup Health failure classifier & summary counts
  * - Developer Mode Phenotype flag snapshot codec & diff engine
@@ -179,7 +179,7 @@ public final class UltimateFeaturesTest {
         String settingsScreen = Files.readString(
                 repoDir.resolve("extensions/shared/library/src/main/java/app/morphe/extension/shared/settings/MorpheSettingsScreen.java"),
                 StandardCharsets.UTF_8);
-        check(settingsScreen.contains("likhsout/google-photos-next"), "MorpheSettingsScreen GITHUB_URL must point to gphotos-ultimate");
+        check(settingsScreen.contains("likhsout/google-photonest"), "MorpheSettingsScreen GITHUB_URL must point to gphotos-ultimate");
         check(settingsScreen.contains("Full-Speed Background Network"), "MorpheSettingsScreen must expose Full-Speed Background Network");
         check(settingsScreen.contains("Flag Snapshots"), "MorpheSettingsScreen must expose Developer Flag Snapshots");
         for (String section : new String[]{"Backup & Storage", "Network & Transfer Speed", "Library & Timeline",
@@ -476,7 +476,7 @@ public final class UltimateFeaturesTest {
         check(sum.driftedDateCount == 1 && sum.driftedSamples.size() == 1, "summary driftedDateCount == 1");
 
         String manifest = LibraryDateParser.exportManifestJson(recs, 1_760_000_000_000L);
-        check(manifest.contains("\"manifest_version\": 1") && manifest.contains("\"generator\": \"Google Photos Next\"")
+        check(manifest.contains("\"manifest_version\": 1") && manifest.contains("\"generator\": \"Google Photonest\"")
                 && manifest.contains("\"item_count\": 3") && manifest.contains("IMG-20231105-WA0012.jpg"),
                 "manifest v1 JSON structure valid");
     }
@@ -490,6 +490,6 @@ public final class UltimateFeaturesTest {
         testStorageRescuePlanner();
         testLibraryDateParser();
         testRepositoryInvariants(repoDir);
-        System.out.println("Passed " + checks + " Google Photos Next checks.");
+        System.out.println("Passed " + checks + " Google Photonest checks.");
     }
 }

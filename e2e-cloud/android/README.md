@@ -4,7 +4,7 @@ This directory drives real patched Google Photos APKs (`app.morphe.android.apps.
 
 ## Why emulator execution requires repository secrets
 
-`likhsout/google-photos-next` ships open-source Morphe patches (never proprietary stock Google Photos APKs). To patch and boot a real Google Photos APK in CI, configure **either**:
+`likhsout/google-photonest` ships open-source Morphe patches (never proprietary stock Google Photos APKs). To patch and boot a real Google Photos APK in CI, configure **either**:
 
 1. **Direct APK/APKM URL**: `STOCK_GPHOTOS_APK_URL` pointing to a stock Google Photos `8.0.0.1011730683–8.4.0` APK/APKM, **or**
 2. **Cloudflare R2 private bucket**: `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` (storing `stock/gphotos-latest.apk`).

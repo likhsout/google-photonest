@@ -266,7 +266,7 @@ public final class FullSpeedNetworkService extends Service {
         try { iconRes = getResources().getIdentifier("quantum_gm_ic_cloud_upload_vd_theme_24", "drawable", getPackageName()); }
         catch (Throwable ignored) {}
         b.setSmallIcon(iconRes != 0 ? iconRes : android.R.drawable.stat_sys_upload_done)
-                .setContentTitle("Google Photos Next • Full-Speed Network")
+                .setContentTitle("Google Photonest • Full-Speed Network")
                 .setContentText(contentText).setOngoing(true).setOnlyAlertOnce(true);
         if (expandedText != null) b.setStyle(new Notification.BigTextStyle().bigText(expandedText));
         try {
