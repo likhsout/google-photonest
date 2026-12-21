@@ -55,7 +55,7 @@ colab exec -s gphotos-e2e -f scripts/e2e/colab_e2e.py \
   --env "GITHUB_TOKEN=$TOKEN" --env "BRANCH=main" --env "TARGET_VERSION=8.0.0.1011730683" --timeout 0
 ```
 
-### The 24 live E2E checks (verified on both `8.0.0.1011730683` and `8.3.0.1032258758` = `48 / 48`)
+### The 24 live E2E checks (last run by GPhotos Ultimate `v1.2.1` on `8.0.0.1011730683` and `8.3.0.1032258758`; not re-run for Google Photonest)
 
 Executed via `scripts/e2e/colab_e2e.py` with real seeded `MediaStore` fixtures (`PXL_20230615_143000.jpg`, `Screenshot_20260115-091233.png`, `WhatsApp Images/IMG-20240229-WA0042.jpg`, `RAW_TEST.dng`):
 

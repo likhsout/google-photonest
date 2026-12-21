@@ -71,6 +71,10 @@ Google Photonest continues GPhotos Ultimate from its `v1.2.2`. Added here so far
 - Dynamic color switch
 - Free-text custom package name option
 - Fix: only the active timed-boost chip is highlighted
+- Custom branding: "Icon style" option with the Photonest Original icon
+- Fix: the Toolkit failed to open (found on a real phone)
+- Fix: Morphe Settings no longer draws under the camera cut-out
+- Fix: AI model seeding with custom package names of any length
 
 Full history is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -78,12 +82,12 @@ Full history is in [CHANGELOG.md](CHANGELOG.md).
 
 | Check | Status for this repository |
 |---|---|
-| Offline regression suites (`tests/security`, `tests/fixes`, `tests/ultimate`) | 515 checks pass, run in CI on every push |
-| Gradle build, JUnit (17 tests), AnimalSniffer API 23 check | Pass in CI |
-| Patch binding against real stock APKs | **Not re-run here.** Last run by GPhotos Ultimate for its `v1.2.1` |
+| Offline regression suites (`tests/security`, `tests/fixes`, `tests/ultimate`) | Pass, run in CI on every push |
+| Gradle build, JUnit, AnimalSniffer API 23 check | Pass in CI |
+| Patch binding against real stock APKs | `v1.4.2` build passed on one stock APK, Google Photos `8.4.0.1038368332`. `8.0.0` and `8.3.0` not re-run here (last run by GPhotos Ultimate for its `v1.2.1`) |
 | Emulator end-to-end | **Not re-run here.** Last run by GPhotos Ultimate for its `v1.2.1` (Android 10, Photos `8.0.0` and `8.3.0`) |
 
-Treat the releases here as tested by automated suites, not yet on a device matrix. Bug reports are welcome in [Issues](https://github.com/likhsout/google-photonest/issues).
+Treat the releases here as tested by automated suites, not yet on a device matrix. Informal use on one real phone found the Toolkit crash that was fixed in `v1.4.1`. Bug reports are welcome in [Issues](https://github.com/likhsout/google-photonest/issues).
 
 ## Verify a download
 

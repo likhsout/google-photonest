@@ -6,13 +6,13 @@ Quick-reference commands for testing, building, verifying bindings, running Andr
 
 ---
 
-## 1. Offline Regression Gates (499 shell + 17 Gradle JUnit)
+## 1. Offline Regression Gates (shell suites + Gradle JUnit)
 
 ```bash
-sh tests/security/run.sh   # 193 security & redaction checks (zero network)
-sh tests/fixes/run.sh      # 122 regression checks + 5 real SQLite timeline queries
-sh tests/ultimate/run.sh   # 179 Full-Speed v2, Storage Rescue, Library Power, snapshot & contract checks
-# + ./gradlew :patches:check :extensions:shared:library:testDebugUnitTest (17 Gradle JUnit tests)
+sh tests/security/run.sh   # security & redaction checks (zero network)
+sh tests/fixes/run.sh      # regression checks + real SQLite timeline queries
+sh tests/ultimate/run.sh   # Full-Speed v2, Storage Rescue, Library Power, snapshot & contract checks
+# + ./gradlew :patches:check :extensions:shared:library:testDebugUnitTest (Gradle JUnit tests)
 ```
 
 Run all three in one command:
@@ -41,7 +41,7 @@ Requires a stock Google Photos APK (e.g. `8.0.0.1011730683` or `8.3.0.1032258758
 
 ```bash
 MORPHE_CLI=/path/to/morphe-cli \
-  bash scripts/verify-bindings.sh patches/build/libs/patches-1.2.1.mpp stock_apks/*.apk
+  bash scripts/verify-bindings.sh patches/build/libs/patches-*.mpp stock_apks/*.apk
 ```
 
 Asserts 100% required bindings resolved (`Bound ...`), zero `null` bindings, `Applied: GmsCore support`, and zero `WARNING:` / `ERROR:` / `Exception` lines.

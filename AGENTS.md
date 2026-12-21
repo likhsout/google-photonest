@@ -8,18 +8,19 @@ This file is the canonical starting point for any human or AI coding agent resum
 
 - **Repository:** `https://github.com/likhsout/google-photonest` (GPL-3.0 + Section 7; see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), [ATTRIBUTION.md](ATTRIBUTION.md))
 - **Live Interactive Product Site (GitHub Pages):** `https://likhsout.github.io/google-photonest/`
-- **Latest Stable Release (upstream GPhotos Ultimate):** `v1.2.1` (`https://github.com/mjyoke1111/gphotos-ultimate/releases/tag/v1.2.1`)
+- **Latest Stable Release (this repository):** see `https://github.com/likhsout/google-photonest/releases/latest` (`v1.3.0` was the first release cut here; version line in [docs/STATUS.md](docs/STATUS.md))
+- **Last upstream release with device evidence (GPhotos Ultimate):** `v1.2.1` (`https://github.com/mjyoke1111/gphotos-ultimate/releases/tag/v1.2.1`)
   - Binary: `patches-1.2.1.mpp` (`4,050,524 B`, SHA-256 `fe5a35689cb5f34159e4aea378ef442752d714bab177a62368c5b1e26b23ce14`)
   - Verification assets: `SHA256SUMS` + GitHub SLSA build provenance attestation
 - **Morphe Manager Discovery:** `patches-bundle.json` (served on `main` and `cdn.jsdelivr.net/gh/likhsout/google-photonest@main/patches-bundle.json`)
 - **One-Click Install Link:** `https://morphe.software/add-source?github=likhsout/google-photonest&name=Google%20Photonest`
 - **Upstream Lineage:** `RookieEnough/De-Vanced` → `Akash-Sriram/morphe-google-photos` (MGP) → `mjyoke1111/gphotos-ultimate` (GPhotos Ultimate, taken at `v1.2.2`) → `likhsout/google-photonest`
-- **Release state of this repository:** no release has been cut here yet; the `v1.2.1` evidence below was produced by GPhotos Ultimate and has not been re-run for this repository.
+- **Release state of this repository:** releases are cut here by `semantic-release` from `main`. They are covered by the offline suites, JUnit and the Gradle build in CI only; the `v1.2.1` binding, emulator E2E and screenshot evidence below was produced by GPhotos Ultimate and has **not** been re-run for this repository.
 - **Supported Google Photos Matrix:** `8.0.0.1011730683` (stable anchor) through `8.4.0.1038368332`; `8.0.0` & `8.3.0.1032258758` binding- and E2E-verified.
 
 ---
 
-## 2. Current Shipped State (`v1.2.1`, 22 Patches, >52% SLOC Optimization)
+## 2. Current Shipped State (22 Patches)
 
 | Area | Status | Key Classes / Files |
 |---|---|---|
@@ -33,7 +34,11 @@ This file is the canonical starting point for any human or AI coding agent resum
 | **Settings Hub & UI Polish** | Shipped | `settings/MorpheSettingsScreen.java` (Material 3 hub, live version pill, fading edges, Android 6–16 system nav-bar `WindowInsets` padding) |
 | **Product Site & Brand** | Shipped | `docs/site/index.html`, `.github/workflows/pages.yml`, `docs/assets/brand/banner.{svg,png}`, `poster.{svg,png}`, 8 live Android 10 emulator screenshots `docs/assets/screenshots/emu-02..09.png` |
 
-### Verified Evidence (`v1.2.1`)
+### Verified Evidence
+
+**This repository (every push, CI):** all offline shell suites (`tests/security`, `tests/fixes` + SQLite timeline, `tests/ultimate`), Gradle JUnit (`PonytailGPhotosAuditTest`, `ProtoPackageRewriterTest`, `BytecodeAndGmsTests`), R8 and AnimalSniffer. Counts change with every fix, so read them from the run output rather than from this file. One on-device finding so far: the Toolkit failed to open on a real phone in `v1.3.0`/`v1.4.0` (fixed in `v1.4.1`), which the inherited E2E evidence did not catch.
+
+**Inherited from GPhotos Ultimate `v1.2.1` (not re-run here):**
 - **Offline & JUnit gates:** `499 / 499` shell checks (`193` security + `122` fixes + `5` SQLite timeline queries + `179` Ultimate) + `17 / 17` Gradle JUnit tests (`PonytailGPhotosAuditTest` + `BytecodeAndGmsTests`).
 - **Patch-time symbol bindings:** `100%` resolved, `0` warnings/errors via `scripts/verify-bindings.sh` on both `8.0.0.1011730683` and `8.3.0.1032258758`.
 - **Dual-build Android 10 live emulator E2E:** `48 / 48` passing (`24/24` on `8.0.0.1011730683` + `24/24` on `8.3.0.1032258758`, `0` crashes) with MicroG-RE `7.5.0` and real seeded `MediaStore` fixtures via `scripts/e2e/colab_e2e.py`.
@@ -61,7 +66,7 @@ This file is the canonical starting point for any human or AI coding agent resum
 ## 4. Essential Commands
 
 ```bash
-# 1. Offline regression gates (499 shell checks, ~5s locally)
+# 1. Offline regression gates (~5s locally)
 sh tests/security/run.sh && sh tests/fixes/run.sh && sh tests/ultimate/run.sh
 
 # 2. Unit tests + .mpp bundle + AnimalSniffer + patches-list.json (prefer Colab or CI)

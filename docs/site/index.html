@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Google Photonest | Stock Google Photos, Unthrottled Sync &amp; 22 Modular Patches</title>
-  <meta name="description" content="Production Morphe patch bundle for Google Photos 8.0.0-8.4.0. Stock by default, unlimited Pixel backup out of the box, Full-Speed Background Network v2, Storage Rescue, Library Power, and 48/48 dual-APK live emulator verification." />
-  <meta name="theme-color" content="#070B14" />
+  <title>Google Photonest | Unofficial Morphe patches for Google Photos</title>
+  <meta name="description" content="Unofficial Morphe patch bundle for the Google Photos Android app (8.0.0–8.4.0). 22 patches, stock by default, source and .mpp bundles only." />
+  <meta name="theme-color" content="#0B1F1A" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://likhsout.github.io/google-photonest/" />
   <meta property="og:title" content="Google Photonest | 22 Modular Patches for Google Photos" />
-  <meta property="og:description" content="Stock-first Morphe bundle with 100% MGP parity, Full-Speed v2 network engine, Backup Health, Storage Rescue, Library Power, and >50% leaner architecture." />
-  <meta property="og:image" content="https://likhsout.github.io/google-photonest/assets/brand/banner.png" />
+  <meta property="og:description" content="Unofficial Morphe patch bundle for the Google Photos app. 22 patches, stock by default, source and .mpp bundles only." />
+  <meta property="og:image" content="https://likhsout.github.io/google-photonest/assets/brand/poster-dark.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="assets/brand/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,24 +18,24 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
   <style>
     :root {
-      --bg: #070B14; --bg-elev: #0D1526; --surface: rgba(17, 28, 51, 0.62); --surface-strong: rgba(15, 24, 44, 0.92);
-      --code: rgba(7, 11, 20, 0.88); --border: rgba(148, 163, 184, 0.16); --border-hi: rgba(45, 212, 191, 0.42);
-      --text: #F1F5F9; --text-2: #CBD5E1; --muted: #94A3B8; --accent: #2DD4BF; --accent-hi: #5EEAD4;
-      --accent-ink: #042F2E; --accent-soft: rgba(45, 212, 191, 0.12); --violet: #818CF8; --violet-soft: rgba(129, 140, 248, 0.14);
-      --amber: #F59E0B; --amber-soft: rgba(245, 158, 11, 0.14); --rose: #FB7185; --rose-soft: rgba(251, 113, 133, 0.14);
+      --bg: #0B1F1A; --bg-elev: #102A23; --surface: rgba(20, 52, 43, 0.62); --surface-strong: rgba(14, 38, 32, 0.94);
+      --code: rgba(6, 18, 15, 0.88); --border: rgba(191, 224, 212, 0.16); --border-hi: rgba(255, 184, 77, 0.45);
+      --text: #FFF6E3; --text-2: #D5E5DE; --muted: #9DB8AE; --accent: #FFB84D; --accent-hi: #FFD08A;
+      --accent-ink: #2A1703; --accent-soft: rgba(255, 184, 77, 0.13); --violet: #4CC3A2; --violet-soft: rgba(61, 184, 150, 0.15);
+      --amber: #F58A45; --amber-soft: rgba(245, 138, 69, 0.15); --rose: #FB7185; --rose-soft: rgba(251, 113, 133, 0.14);
       --font: 'Inter', system-ui, -apple-system, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
       --max: 1180px; --hdr: 66px; --r-lg: 20px; --r-md: 14px; --r-sm: 10px;
     }
     html[data-theme="light"] {
-      --bg: #F8FAFC; --bg-elev: #FFFFFF; --surface: rgba(255, 255, 255, 0.88); --surface-strong: #FFFFFF;
-      --code: #0F172A; --border: rgba(15, 23, 42, 0.12); --border-hi: rgba(17, 94, 89, 0.45);
-      --text: #0F172A; --text-2: #334155; --muted: #475569; --accent: #115E59; --accent-hi: #134E4A;
-      --accent-ink: #FFFFFF; --accent-soft: rgba(17, 94, 89, 0.10); --violet: #4F46E5; --violet-soft: rgba(79, 70, 229, 0.10);
+      --bg: #FAF5EA; --bg-elev: #FFFFFF; --surface: rgba(255, 255, 255, 0.86); --surface-strong: #FFFFFF;
+      --code: #10302A; --border: rgba(16, 48, 42, 0.14); --border-hi: rgba(201, 86, 31, 0.45);
+      --text: #10302A; --text-2: #36504A; --muted: #5B6F69; --accent: #B84A17; --accent-hi: #9A3C10;
+      --accent-ink: #FFFFFF; --accent-soft: rgba(201, 86, 31, 0.10); --violet: #1F7A62; --violet-soft: rgba(31, 122, 98, 0.10);
       --amber: #92400E; --amber-soft: rgba(217, 119, 6, 0.10); --rose: #BE123C; --rose-soft: rgba(225, 29, 72, 0.10);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; scroll-padding-top: 84px; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
-    body { margin: 0; min-height: 100dvh; background: radial-gradient(900px 420px at 12% -5%, rgba(45, 212, 191, 0.13), transparent 65%), radial-gradient(820px 400px at 90% 8%, rgba(129, 140, 248, 0.14), transparent 65%), var(--bg); color: var(--text); overflow-x: clip; }
+    body { margin: 0; min-height: 100dvh; background: radial-gradient(900px 420px at 12% -5%, rgba(255, 184, 77, 0.13), transparent 65%), radial-gradient(820px 400px at 90% 8%, rgba(61, 184, 150, 0.14), transparent 65%), var(--bg); color: var(--text); overflow-x: clip; }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; cursor: pointer; }
     img { display: block; max-width: 100%; height: auto; }
@@ -44,8 +44,8 @@
     .skip-link { position: fixed; top: -120px; inset-inline-start: 16px; z-index: 999; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; font-weight: 700; }
     .skip-link:focus { top: 16px; }
 
-    header.site-header { position: sticky; top: 0; z-index: 60; height: var(--hdr); background: rgba(7, 11, 20, 0.72); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
-    html[data-theme="light"] header.site-header { background: rgba(248, 250, 252, 0.84); }
+    header.site-header { position: sticky; top: 0; z-index: 60; height: var(--hdr); background: rgba(11, 31, 26, 0.72); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+    html[data-theme="light"] header.site-header { background: rgba(250, 245, 234, 0.84); }
     .nav-bar { display: flex; align-items: center; justify-content: space-between; height: 100%; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.02em; }
     .brand img { width: 32px; height: 32px; border-radius: 8px; }
@@ -77,7 +77,9 @@
     .muted { color: var(--muted); }
     .mono { font-family: var(--mono); }
 
-    .hero { padding: 54px 0 64px !important; }
+    .hero { padding: 28px 0 64px !important; }
+    .hero-poster { margin: 0 0 40px; display: block; }
+    .hero-poster img { width: 100%; height: auto; }
     .hero-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(260px, 0.82fr); gap: 36px; align-items: center; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
     .release-pill { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.85rem; margin-bottom: 24px; }
@@ -87,7 +89,7 @@
     .kpi strong { display: block; font: 800 1.38rem/1.15 var(--font); color: var(--text); }
     .kpi span { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
 
-    .phone-frame { position: relative; max-width: 340px; margin: 0 auto; padding: 12px; border-radius: 30px; background: linear-gradient(155deg, rgba(45, 212, 191, 0.28), rgba(129, 140, 248, 0.25)); box-shadow: 0 26px 70px rgba(0, 0, 0, 0.45); border: 1px solid var(--border-hi); }
+    .phone-frame { position: relative; max-width: 340px; margin: 0 auto; padding: 12px; border-radius: 30px; background: linear-gradient(155deg, rgba(255, 184, 77, 0.28), rgba(61, 184, 150, 0.25)); box-shadow: 0 26px 70px rgba(0, 0, 0, 0.45); border: 1px solid var(--border-hi); }
     .phone-frame button { width: 100%; border: 0; padding: 0; background: #000; border-radius: 20px; overflow: hidden; display: block; }
     .phone-caption { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 4px 2px; font-size: 0.8rem; color: var(--text-2); }
 
@@ -104,7 +106,7 @@
     .col-win { background: var(--accent-soft); font-weight: 600; }
     .tag { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font: 600 0.74rem/1.2 var(--mono); }
     .tag--on { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-hi); }
-    .tag--opt { background: var(--violet-soft); color: var(--violet); border: 1px solid rgba(129, 140, 248, 0.35); }
+    .tag--opt { background: var(--violet-soft); color: var(--violet); border: 1px solid rgba(61, 184, 150, 0.35); }
     .tag--cat { background: rgba(148, 163, 184, 0.12); color: var(--text-2); }
 
     .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
@@ -125,7 +127,7 @@
     .ctrl-row input[type="checkbox"] { width: 24px; height: 24px; min-width: 24px; min-height: 24px; accent-color: var(--accent); cursor: pointer; vertical-align: middle; }
     .ctrl-row input[type="time"] { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-family: var(--mono); }
     .timeline-track { position: relative; height: 28px; border-radius: 10px; background: rgba(148, 163, 184, 0.14); border: 1px solid var(--border); overflow: hidden; margin: 12px 0 8px; cursor: ew-resize; }
-    .timeline-win { position: absolute; top: 0; bottom: 0; background: rgba(45, 212, 191, 0.34); }
+    .timeline-win { position: absolute; top: 0; bottom: 0; background: rgba(255, 184, 77, 0.34); }
     .timeline-needle { position: absolute; top: 0; bottom: 0; width: 3px; background: #FFF; box-shadow: 0 0 8px var(--accent); }
     .state-pill { display: inline-flex; padding: 5px 12px; border-radius: 999px; font: 700 0.8rem/1.2 var(--mono); }
     .state-on { background: var(--accent-soft); color: var(--accent); }
@@ -205,17 +207,22 @@
       <a href="#patches">All 22 Modular Patches</a>
       <a href="#engine">Full-Speed Engine Lab</a>
       <a href="#architecture">&gt;50% Code Optimization &amp; Architecture</a>
-      <a href="#evidence">Dual-APK E2E Screenshots</a>
+      <a href="#evidence">Verification &amp; Screenshots</a>
       <a href="#install">Install &amp; SHA256 Verify</a>
     </div>
   </header>
 
   <main id="main">
     <section id="top" class="hero">
+      <div class="container">
+        <button id="poster-trigger" class="poster-btn hero-poster" type="button" aria-label="Expand Google Photonest poster">
+          <img src="assets/brand/poster-dark.png" alt="Google Photonest poster: Google Photos, patched your way" width="1600" height="920" />
+        </button>
+      </div>
       <div class="container hero-grid">
         <div>
           <span class="eyebrow">Morphe 2.x · Photos 8.0.0 – 8.4.0 · Non-Root · GPL-3.0</span>
-          <h1>Stock Google Photos. Supercharged Without Bloat.</h1>
+          <h1>Stock by default. Every extra is a switch.</h1>
           <p class="lead">
             Google Photonest ships <strong>22 modular patches</strong> on top of Morphe Google Photos with strict
             <strong>stock-first defaults</strong>: unlimited Pixel backup works automatically, while Full-Speed Network v2,
@@ -227,23 +234,23 @@
             <a class="btn btn--secondary" href="https://github.com/likhsout/google-photonest" target="_blank" rel="noopener noreferrer">GitHub Source</a>
           </div>
           <div class="release-pill">
-            <span>Latest verified release:</span>
+            <span>Latest release:</span>
             <a id="release-version-link" href="https://github.com/likhsout/google-photonest/releases/latest" target="_blank" rel="noopener noreferrer">latest</a>
-            <span id="release-date" class="muted">Verified on 8.0.0 &amp; 8.3.0</span>
+            <span id="release-date" class="muted">Automated suites only · not yet device-matrix tested</span>
             <span class="muted">· Signed provenance + SHA256SUMS</span>
           </div>
           <div class="kpis">
-            <div class="kpi"><strong>22 Patches</strong><span>16 core MGP + 6 opt-in Ultimate suites</span></div>
-            <div class="kpi"><strong>48 / 48 E2E</strong><span>8.0.0 &amp; 8.3.0 on Android 10 · 0 crashes</span></div>
-            <div class="kpi"><strong id="kpi-sloc-pct">&gt;52% Leaner</strong><span>Cut SLOC in half with zero regressions</span></div>
-            <div class="kpi"><strong>100% Bound</strong><span>Patch-time symbol binding across 8.x</span></div>
+            <div class="kpi"><strong>22 Patches</strong><span>16 core + 6 opt-in add-on suites</span></div>
+            <div class="kpi"><strong>8.0 – 8.4</strong><span>Google Photos versions supported</span></div>
+            <div class="kpi"><strong>Off by default</strong><span>Add-on engines do nothing until enabled</span></div>
+            <div class="kpi"><strong>GPL-3.0</strong><span>Source and .mpp bundles only, no APKs</span></div>
           </div>
         </div>
         <aside class="phone-frame" aria-label="Live emulator preview">
           <button type="button" data-shot-index="0" aria-label="Open Morphe Settings live screenshot">
             <img src="assets/screenshots/emu-02-settings-top.png" alt="Morphe Settings Material 3 hub captured live on Android 10 emulator" width="1080" height="2280" />
           </button>
-          <div class="phone-caption"><span>Real Android 10 E2E capture (no mockups)</span><span class="mono">Tap to zoom</span></div>
+          <div class="phone-caption"><span>Android 10 emulator capture, GPhotos Ultimate v1.2.1</span><span class="mono">Tap to zoom</span></div>
         </aside>
       </div>
     </section>
@@ -252,7 +259,7 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">No Compromises</span>
-          <h2>Why Google Photonest Outperforms Every Offering</h2>
+          <h2>How it compares</h2>
           <p class="lead">Honest feature-by-feature comparison against Stock Google Photos, legacy ReVanced forks, and standard upstream MGP.</p>
         </div>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Feature comparison table">
@@ -268,7 +275,7 @@
               <tr><td>Storage Rescue dry-run quota &amp; space audit</td><td>No dry-run</td><td>None</td><td>None</td><td class="col-win">Zero-mutation dry-run planner + keep-days/RAW skip</td></tr>
               <tr><td>Library Power Smart Views, date audit &amp; export</td><td>Manual search</td><td>None</td><td>None</td><td class="col-win">Smart views, &gt;24h drift check, v1 JSON manifest</td></tr>
               <tr><td>Comfort Declutter (7 switches) &amp; Flag Snapshots</td><td>Forced upsells</td><td>No rollback</td><td>Raw flags only</td><td class="col-win">7 declutter cards + diff/import/export rollback</td></tr>
-              <tr><td>Real dual-APK Android 10 emulator verification</td><td>First-party</td><td>Rare / manual</td><td>Build-only CI</td><td class="col-win">48/48 automated E2E (8.0.0 &amp; 8.3.0) + 17 JUnit + 499 checks</td></tr>
+              <tr><td>Real dual-APK Android 10 emulator verification</td><td>First-party</td><td>Rare / manual</td><td>Build-only CI</td><td class="col-win">Offline suites + JUnit in CI on every push; emulator E2E last run upstream (GPhotos Ultimate v1.2.1)</td></tr>
             </tbody>
           </table>
         </div>
@@ -340,8 +347,8 @@
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">Extreme Optimization</span>
-          <h2>Over 50% Leaner Without Losing a Single Feature</h2>
-          <p class="lead">Systemic table-driven consolidation across Kotlin patch layers, Java extension UI primitives, USB/toolkit storage pipelines, and unified Colab E2E orchestration—verified against baseline <code>c68bdb0</code>.</p>
+          <h2>How the bundle is built</h2>
+          <p class="lead">Three layers: Kotlin patches that bind symbols at patch time, a Java runtime extension for the in-app screens, and the toolkit. The size figures below were measured by GPhotos Ultimate against its baseline <code>c68bdb0</code>; they describe that refactor, not work done in this repository.</p>
         </div>
         <div class="grid-4" style="margin-bottom:18px">
           <div class="kpi"><strong id="opt-src-lines">39,606 L</strong><span id="opt-src-lines-sub">Source lines (-54.9% from 87,855)</span></div>
@@ -354,24 +361,21 @@
           <article class="card"><h3>L2 · Shared Extension Runtime</h3><p class="muted">Unified Material 3 UI construction (<code>MorpheUiPrimitives</code>), MediaStore/SQLite scans (<code>LocalLibraryIndex</code>), and R8-shrunk DEX runtime with strict <code>START_NOT_STICKY</code> FGS guards.</p></article>
           <article class="card"><h3>L3 · 4-Step Symbol Resolver</h3><p class="muted">Zero runtime reflection for bound symbols: Patch-Time Binding → <code>ToolkitMappings</code> → Structural Resolver → Reflection fallback + native Thermal Governor.</p></article>
         </div>
-        <button id="poster-trigger" class="poster-btn" type="button" aria-label="Expand Google Photonest poster">
-          <img src="assets/brand/poster-dark.png" alt="Google Photonest poster: Google Photos, patched your way" width="1600" height="920" loading="lazy" />
-        </button>
       </div>
     </section>
 
     <section id="evidence">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Real Hardware Proof</span>
-          <h2>48 / 48 Dual-Build Live Android 10 Verification</h2>
-          <p class="lead">Every screenshot below was captured directly from patched Google Photos APKs running alongside MicroG-RE 7.5.0 on Colab Android 10 (API 29) emulators with seeded <code>MediaStore</code> fixtures.</p>
+          <span class="eyebrow">Verification</span>
+          <h2>What has been checked, and what has not</h2>
+          <p class="lead">Google Photonest releases are covered by the automated suites below. The binding check, emulator run and screenshots on this page were produced by GPhotos Ultimate for its <code>v1.2.1</code> and have <strong>not</strong> been re-run for this repository.</p>
         </div>
         <div class="grid-4" style="margin-bottom:22px">
-          <div class="card"><h3>499 / 499 Offline</h3><p class="muted">193 security + 122 fix + 5 SQLite timeline + 179 Ultimate contract assertions.</p></div>
-          <div class="card"><h3>17 / 17 Gradle JUnit</h3><p class="muted"><code>PonytailGPhotosAuditTest</code> + <code>BytecodeAndGmsTests</code> + R8 + AnimalSniffer minApi 26.</p></div>
-          <div class="card"><h3>100% Real Bindings</h3><p class="muted"><code>verify-bindings.sh</code> passed with 0 warnings/errors on both <code>8.0.0</code> and <code>8.3.0</code> stock APKs.</p></div>
-          <div class="card"><h3>48 / 48 Live E2E</h3><p class="muted">24/24 on <code>8.0.0.1011730683</code> and 24/24 on <code>8.3.0.1032258758</code> · 0 crashes.</p></div>
+          <div class="card"><h3>Offline suites</h3><p class="muted">Security, fix-regression, SQLite timeline and add-on contract checks. Run in CI on every push.</p></div>
+          <div class="card"><h3>Gradle + JUnit</h3><p class="muted">Unit tests, R8 and the AnimalSniffer API 23 check. Run in CI on every push.</p></div>
+          <div class="card"><h3>Stock APK bindings</h3><p class="muted">The <code>v1.4.2</code> build passed on one stock APK, <code>8.4.0.1038368332</code>. <code>8.0.0</code> and <code>8.3.0</code> were last checked by GPhotos Ultimate <code>v1.2.1</code>.</p></div>
+          <div class="card"><h3>Emulator end-to-end</h3><p class="muted">Not re-run here. Last passed for GPhotos Ultimate <code>v1.2.1</code> (Android 10, 48 checks).</p></div>
         </div>
         <div id="shots-grid" class="shots-grid"></div>
       </div>
@@ -490,7 +494,7 @@
         rootEl.setAttribute('data-theme', t);
         themeBtn.textContent = t === 'light' ? '☾' : '☀';
         themeBtn.setAttribute('aria-pressed', String(t === 'light'));
-        if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#F8FAFC' : '#070B14');
+        if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#FAF5EA' : '#0B1F1A');
         POSTER.src = t === 'light' ? 'assets/brand/poster.png' : 'assets/brand/poster-dark.png';
         const posterImg = document.querySelector('#poster-trigger img');
         if (posterImg) posterImg.setAttribute('src', POSTER.src);

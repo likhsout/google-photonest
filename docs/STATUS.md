@@ -3,7 +3,32 @@
 Single source of truth for what is shipped, how it was verified, and what is next.
 Updated at each milestone; automated asset checksums and build provenance live on GitHub Releases.
 
-## Version line
+## Google Photonest (this repository)
+
+Google Photonest continues GPhotos Ultimate from its `v1.2.2`. Releases below were cut in this repository.
+
+| Version | Notes |
+|---|---|
+| `v1.3.0` | First release here. Morphe Settings regrouped into seven sections with search and a Settings / Toolkit / Queue switcher, Storage & Library card, dynamic color switch, free-text custom package name, timed-boost chip fix. |
+| `v1.4.0` | Custom branding gains an "Icon style" option: Photonest Original (default) or Morphe classic. New logo, banner and README. |
+| `v1.4.1` | Fix: the Toolkit failed to open (NullPointerException in 16 margin call sites inherited from the `c429834` consolidation). Found on a real phone via logcat. |
+| `v1.4.2` | Fixes: Morphe Settings opened from Toolkit/Queue no longer draws under the camera cut-out; AI model seeding works with custom package names of any length; GmsCore map killswitch hook is safe with several matches per method and registers above `v15`. |
+
+### Verification for this repository
+
+| Check | Status |
+|---|---|
+| Offline suites (`tests/security`, `tests/fixes` + SQLite timeline, `tests/ultimate`) | Pass in CI on every push |
+| Gradle build, JUnit, R8, AnimalSniffer | Pass in CI on every push |
+| Patch-time bindings against stock APKs | `v1.4.2` build: `scripts/verify-bindings.sh` passed on one real stock APK, Google Photos `8.4.0.1038368332` (base APK pulled from a phone, morphe-cli `2.8.0`), all required bindings, 0 warnings. `8.0.0` and `8.3.0` **not re-run here** |
+| Emulator end-to-end | **Not re-run here** |
+| Real device | Informal only: one phone, used to find and confirm the `v1.4.1` Toolkit fix path via logcat |
+
+Everything below this line is the GPhotos Ultimate ledger as inherited.
+
+---
+
+## Version line (GPhotos Ultimate)
 
 | Version | Channel | Assets | Notes |
 |---|---|---|---|
@@ -32,7 +57,7 @@ Version numbers are computed by `semantic-release` from conventional commits sin
 
 ---
 
-## Verification ledger — v1.2.1 (current)
+## Verification ledger — GPhotos Ultimate v1.2.1 (inherited, not re-run for Google Photonest)
 
 | Check | Evidence |
 |---|---|
