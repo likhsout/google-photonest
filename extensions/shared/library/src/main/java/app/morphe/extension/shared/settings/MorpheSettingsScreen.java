@@ -97,7 +97,9 @@ public final class MorpheSettingsScreen {
         activity.runOnUiThread(() -> {
             try {
                 Theme theme = Theme.get(activity);
-                Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar_Fullscreen);
+                // Not the "_Fullscreen" theme: that one hides the status bar, so its inset is reported as 0
+                // and the title bar is drawn under the camera cut-out / punch hole.
+                Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
                 dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
                 MorpheUiPrimitives.applyWindowChrome(dialog.getWindow(), theme);
                 dialog.setContentView(createRootView(activity, dialog::dismiss, true));
@@ -474,12 +476,12 @@ public final class MorpheSettingsScreen {
         // Edge-to-edge Window Insets (Android 10-17 safe)
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                int top = insets.getInsets(WindowInsets.Type.statusBars()).top;
+                int top = insets.getInsets(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()).top;
                 int bottom = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
                 topBar.setPadding(tbPadH, top + tbPadV, tbPadH, tbPadV);
                 content.setPadding(padH, MorpheUiPrimitives.dp(d, 14), padH, bottom + MorpheUiPrimitives.dp(d, 24));
             } else {
-                v.setPadding(0, 0, 0, insets.getSystemWindowInsetBottom());
+                v.setPadding(0, insets.getSystemWindowInsetTop(), 0, insets.getSystemWindowInsetBottom());
             }
             return insets;
         });

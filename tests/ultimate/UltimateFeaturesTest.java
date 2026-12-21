@@ -186,6 +186,8 @@ public final class UltimateFeaturesTest {
                 "Privacy & Clean Share", "Interface & Experiments", "Tools, AI & Diagnostics", "About Morphe"}) {
             check(settingsScreen.contains("\"" + section + "\""), "MorpheSettingsScreen must keep the \"" + section + "\" category");
         }
+        check(!settingsScreen.contains("NoActionBar_Fullscreen") && settingsScreen.contains("WindowInsets.Type.displayCutout()"),
+                "Morphe Settings dialog must not hide the status bar and must pad for the camera cut-out");
         check(settingsScreen.contains("MorpheUiPrimitives.buildHubSwitcher(activity, d, theme, MorpheUiPrimitives.HUB_SETTINGS")
                         && settingsScreen.contains("NativeToolkitDialog.show(activity); },\n                    () -> { if (isDialog && onBack != null) onBack.run(); ExportQueueDialog.show(activity); })"),
                 "MorpheSettingsScreen must show the Settings / Toolkit / Queue switcher so the Toolkit is one tap away");

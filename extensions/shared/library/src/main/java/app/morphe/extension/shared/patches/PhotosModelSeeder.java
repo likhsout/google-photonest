@@ -420,6 +420,12 @@ public final class PhotosModelSeeder {
             if (STOCK_PACKAGE.equals(targetPkg)) s = s.replace(MORPHE_PACKAGE, STOCK_PACKAGE);
             else if (MORPHE_PACKAGE.equals(targetPkg)) s = s.replace(STOCK_PACKAGE, MORPHE_PACKAGE);
             else if (targetPkg.length() == STOCK_PACKAGE.length()) s = s.replace(MORPHE_PACKAGE, targetPkg).replace(STOCK_PACKAGE, targetPkg);
+            else {
+                // Custom package name of another length: every enclosing protobuf length prefix must change too.
+                byte[] raw = s.getBytes("ISO-8859-1");
+                byte[] out = ProtoPackageRewriter.rewrite(raw, new String[]{MORPHE_PACKAGE, STOCK_PACKAGE}, targetPkg);
+                if (out != null && out != raw) s = new String(out, "ISO-8859-1");
+            }
             if (!s.equals(orig)) return Base64.encodeToString(s.getBytes("ISO-8859-1"), Base64.NO_WRAP | ((isKey || !b64.endsWith("=")) ? Base64.NO_PADDING : 0));
         } catch (Throwable ignored) {}
         return b64;

@@ -205,6 +205,17 @@ public final class FixRegressionTest {
         check(!dialog.contains(".getLayoutParams(), dp("),
                 "NativeToolkitDialog must use the null-safe margins(view, ...) helper, not margins(view.getLayoutParams(), ...)");
 
+        String gmsMaps = Files.readString(
+                repoDir.resolve("patches/src/main/kotlin/app/morphe/patches/googlephotos/misc/gms/GmsCoreMaps.kt"),
+                StandardCharsets.UTF_8);
+        check(gmsMaps.contains("hooks.asReversed()") && gmsMaps.contains("invoke-static/range"),
+                "GmsCoreMaps killswitch hook must insert from the last match backwards and support registers above v15");
+        String seeder = Files.readString(
+                repoDir.resolve("extensions/shared/library/src/main/java/app/morphe/extension/shared/patches/PhotosModelSeeder.java"),
+                StandardCharsets.UTF_8);
+        check(seeder.contains("ProtoPackageRewriter.rewrite("),
+                "PhotosModelSeeder must rewrite protobuf length prefixes for custom package names of any length");
+
         String gmsSupport = Files.readString(
                 repoDir.resolve("patches/src/main/kotlin/app/morphe/patches/googlephotos/misc/gms/GmsCoreSupportPatch.kt"),
                 StandardCharsets.UTF_8);

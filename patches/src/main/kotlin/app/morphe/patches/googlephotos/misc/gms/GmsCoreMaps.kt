@@ -68,7 +68,9 @@ internal fun BytecodePatchContext.applyGmsCoreMaps() {
         fun patchMethodIfMatches(cDef: ClassDef, method: Method): Boolean {
             val insns = method.implementation?.instructions?.toList() ?: return false
             var sgetDist = -1
-            var patched = false
+            // Collect first, insert afterwards from the last match backwards: inserting while scanning
+            // would shift every later index of this (already captured) instruction list.
+            val hooks = mutableListOf<Pair<Int, Int>>() // insert index to result register
             insns.forEachIndexed { idx, ins ->
                 val fr = ins.getReference<FieldReference>()
                 val mr = ins.getReference<MethodReference>()
@@ -78,16 +80,21 @@ internal fun BytecodePatchContext.applyGmsCoreMaps() {
                         sgetDist = -1
                         val next = insns.getOrNull(idx + 1)
                         if (next is OneRegisterInstruction && next.opcode.name.startsWith("move-result", ignoreCase = true)) {
-                            val mm = mutableClassDefBy(cDef).findMutableMethodOf(method)
-                            mm.addInstruction(idx + 2, "invoke-static {v${next.registerA}}, $MAP_HELPER->isInfoPanelMapKillswitched(Z)Z")
-                            mm.addInstruction(idx + 3, "move-result v${next.registerA}")
-                            patched = true
+                            hooks += (idx + 2) to next.registerA
                         }
                     }
                     sgetDist >= 0 -> sgetDist++
                 }
             }
-            return patched
+            if (hooks.isEmpty()) return false
+            val mm = mutableClassDefBy(cDef).findMutableMethodOf(method)
+            hooks.asReversed().forEach { (at, reg) ->
+                // invoke-static only encodes v0..v15; higher registers need the range form.
+                val call = if (reg <= 15) "invoke-static {v$reg}" else "invoke-static/range {v$reg .. v$reg}"
+                mm.addInstruction(at, "$call, $MAP_HELPER->isInfoPanelMapKillswitched(Z)Z")
+                mm.addInstruction(at + 1, "move-result v$reg")
+            }
+            return true
         }
         supplierTypes.forEach { sType ->
             val sClass = classDefByOrNull(sType) ?: return@forEach
