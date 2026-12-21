@@ -56,6 +56,9 @@ import app.morphe.extension.shared.patches.privacy.PrivacyShieldHelper;
 import app.morphe.extension.shared.patches.privacy.SharePrivacyHook;
 import app.morphe.extension.shared.patches.storage.StorageRescueManager;
 import app.morphe.extension.shared.patches.storage.StorageRescueScreen;
+import app.morphe.extension.shared.patches.toolkit.ExportQueueDialog;
+import app.morphe.extension.shared.patches.toolkit.ExportSessionLedger;
+import app.morphe.extension.shared.patches.toolkit.MediaExportEngine;
 import app.morphe.extension.shared.patches.toolkit.NativeToolkitDialog;
 import app.morphe.extension.shared.patches.toolkit.StorageScanner;
 import app.morphe.extension.shared.patches.toolkit.ToolkitBindings;
@@ -149,6 +152,27 @@ public final class MorpheSettingsScreen {
         LinearLayout content = MorpheUiPrimitives.pad(MorpheUiPrimitives.col(activity),
                 padH, MorpheUiPrimitives.dp(d, 14), padH, MorpheUiPrimitives.dp(d, 28));
         scroll.addView(content);
+
+        // Settings / Toolkit / Queue switcher, same bar the Toolkit and Queue screens show
+        if (ToolkitBindings.isPatchIncluded()) {
+            int queueRemaining = 0;
+            boolean queuePaused = false;
+            try {
+                ExportSessionLedger.SessionSnapshot snap = MediaExportEngine.getInstance(activity).getSnapshot();
+                int rem = snap.pendingCount + snap.activeCount;
+                queuePaused = snap.state == ExportSessionLedger.SessionState.PAUSED && rem > 0;
+                if ((snap.state == ExportSessionLedger.SessionState.RUNNING || queuePaused) && rem > 0) queueRemaining = rem;
+            } catch (Throwable t) {
+                Logger.printException(() -> "Error reading export queue state for hub switcher", t);
+            }
+            root.addView(MorpheUiPrimitives.buildHubSwitcher(activity, d, theme, MorpheUiPrimitives.HUB_SETTINGS, queueRemaining, queuePaused,
+                    null,
+                    () -> { if (isDialog && onBack != null) onBack.run(); NativeToolkitDialog.show(activity); },
+                    () -> { if (isDialog && onBack != null) onBack.run(); ExportQueueDialog.show(activity); }),
+                    MorpheUiPrimitives.margins(
+                            MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+                            padH, MorpheUiPrimitives.dp(d, 10), padH, 0));
+        }
 
         // Search field pinned under the app bar; the root takes initial focus so the keyboard stays closed.
         root.setFocusable(true);
