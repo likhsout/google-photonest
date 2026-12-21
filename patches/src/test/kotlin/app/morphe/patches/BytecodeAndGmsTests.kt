@@ -421,6 +421,18 @@ class BytecodeAndGmsTests {
             profileOption.values?.values?.toSet(),
         )
 
+        // Custom branding offers two icon styles; Photonest Original is the default
+        val iconStyleOption = customBrandingPatch.options["icon-style"]
+        assertNotNull(iconStyleOption)
+        assertEquals("photonest", iconStyleOption.default)
+        assertEquals(setOf("photonest", "morphe"), iconStyleOption.values?.values?.toSet())
+        listOf("", "photonest/").forEach { style ->
+            listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi").forEach { d ->
+                val res = "app/morphe/patches/googlephotos/branding/${style}mipmap-$d/adaptiveproduct_photos_2025_foreground_color_108.png"
+                assertNotNull("Missing $res", javaClass.classLoader.getResource(res))
+            }
+        }
+
         // Package name option lives on GmsCore support (not Custom branding)
         assertFalse("package-name" in customBrandingPatch.options)
         val pkgOption = gmsCoreSupportPatch.options["package-name"]
