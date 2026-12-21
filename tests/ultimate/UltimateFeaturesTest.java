@@ -182,6 +182,37 @@ public final class UltimateFeaturesTest {
         check(settingsScreen.contains("mjyoke1111/gphotos-ultimate"), "MorpheSettingsScreen GITHUB_URL must point to gphotos-ultimate");
         check(settingsScreen.contains("Full-Speed Background Network"), "MorpheSettingsScreen must expose Full-Speed Background Network");
         check(settingsScreen.contains("Flag Snapshots"), "MorpheSettingsScreen must expose Developer Flag Snapshots");
+        for (String section : new String[]{"Backup & Storage", "Network & Transfer Speed", "Library & Timeline",
+                "Privacy & Clean Share", "Interface & Experiments", "Tools, AI & Diagnostics", "About Morphe"}) {
+            check(settingsScreen.contains("\"" + section + "\""), "MorpheSettingsScreen must keep the \"" + section + "\" category");
+        }
+        check(settingsScreen.contains("applySearchFilter(content, tvSearchEmpty,")
+                        && settingsScreen.contains("No settings matched your search."),
+                "MorpheSettingsScreen must offer a live settings search with an empty state");
+        int storageCardStart = settingsScreen.indexOf("private static void addStorageLibraryCard(");
+        int storageButtonStart = settingsScreen.indexOf("\"Show cloud & library totals\"");
+        check(storageCardStart >= 0 && storageButtonStart > storageCardStart
+                        && settingsScreen.indexOf("StorageScanner.getStorageSummary(") > storageButtonStart
+                        && settingsScreen.indexOf("QuotaLedgerScreen.inspectLocalPhotosDb(") > storageButtonStart,
+                "Storage & Library card must not read the Photos database until the user taps its button (stock-first)");
+        check(settingsScreen.contains("if (BackupHealth.isPatchIncluded() && BackupHealth.isEnabled(activity)) {\n                        counts = QuotaLedgerScreen.inspectLocalPhotosDb(activity);"),
+                "Storage & Library card must skip Backup Health counts while Backup Health is OFF");
+        check(settingsScreen.contains("Estimated from the local Photos database"),
+                "Storage & Library totals must be labelled as estimated (honesty contract)");
+        check(settingsScreen.contains("\"OFF — Stock Android background throttling\"")
+                        && settingsScreen.contains("subRef[0].setText(c ? onText : offText)"),
+                "MorpheSettingsScreen switches must describe both their ON and OFF state");
+        String fullSpeedScreen = Files.readString(
+                repoDir.resolve("extensions/shared/library/src/main/java/app/morphe/extension/shared/patches/network/FullSpeedNetworkScreen.java"),
+                StandardCharsets.UTF_8);
+        check(fullSpeedScreen.contains("activeBoostMinutes == boostMinutes[i]")
+                        && fullSpeedScreen.contains("boostLabels[i], false,")
+                        && !fullSpeedScreen.contains("boostLabels[i], true,"),
+                "FullSpeedNetworkScreen must highlight only the running timed boost chip, never both");
+        check(settingsScreen.contains("\"Dynamic color theme\"")
+                        && settingsScreen.contains("MorpheUiPrimitives.isPhotosM3ThemeEnabled(activity)")
+                        && settingsScreen.contains("MorpheUiPrimitives.setPhotosM3ThemeEnabled(activity, c)"),
+                "MorpheSettingsScreen must expose a Dynamic color theme switch wired to the Photos M3 theme preference");
 
         String verifyScript = Files.readString(repoDir.resolve("scripts/verify-bindings.sh"), StandardCharsets.UTF_8);
         check(!verifyScript.contains("/home/akashsriram/"), "verify-bindings.sh must not hardcode developer paths");

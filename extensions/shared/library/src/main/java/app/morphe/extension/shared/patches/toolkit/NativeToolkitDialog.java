@@ -2752,7 +2752,7 @@ public class NativeToolkitDialog {
         return card;
     }
 
-    private static View buildStorageBreakdownBar(Activity a, float d, Theme theme, StorageScanner.StorageBreakdown b) {
+    public static View buildStorageBreakdownBar(Activity a, float d, Theme theme, StorageScanner.StorageBreakdown b) {
         int cPad = dp(d, 14);
         LinearLayout container = pad(col(a), cPad, cPad, cPad, dp(d, 10));
         container.setBackground(outlinedDrawable(theme.headerCardBg, theme.cardBorder, Math.max(1, dp(d, 1)), 16 * d));

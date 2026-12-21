@@ -434,6 +434,11 @@ class BytecodeAndGmsTests {
             ),
             pkgOption.values?.values?.toSet(),
         )
+        // Free-text override: no presets, empty by default so the preset stays in charge
+        val customPkgOption = gmsCoreSupportPatch.options["custom-package-name"]
+        assertNotNull(customPkgOption)
+        assertEquals("", customPkgOption.default)
+        assertNull(customPkgOption.values)
 
         // Auto-download AI models exposes bypass-auto-download option defaulting to false
         assertEquals("Auto-download AI models", aiModelSeederPatch.name)

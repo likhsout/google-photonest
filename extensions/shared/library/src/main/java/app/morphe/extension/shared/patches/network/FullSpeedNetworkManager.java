@@ -41,6 +41,7 @@ public final class FullSpeedNetworkManager {
     public static final String PREF_KEY_CHARGING_ONLY = "morphe_full_speed_charging_only";
     public static final String PREF_KEY_KEEP_AWAKE = "morphe_full_speed_keep_awake";
     public static final String PREF_KEY_TIMED_UNTIL_MS = "morphe_full_speed_timed_until_ms";
+    public static final String PREF_KEY_TIMED_DURATION_MINUTES = "morphe_full_speed_timed_duration_minutes";
 
     public static final String ACTION_SCHEDULE_TICK = "app.morphe.extension.FULL_SPEED_SCHEDULE_TICK";
     public static final String ACTION_TIMED_EXPIRE = "app.morphe.extension.FULL_SPEED_TIMED_EXPIRE";
@@ -96,10 +97,16 @@ public final class FullSpeedNetworkManager {
         return context == null ? 0L : LocalLibraryIndex.morphePrefs(context).getLong(PREF_KEY_TIMED_UNTIL_MS, 0L);
     }
 
+    /** Length in minutes of the timed boost that was last started (0 when none), so the UI can mark the chosen chip. */
+    public static int getTimedBoostDurationMinutes(Context context) {
+        return context == null ? 0 : LocalLibraryIndex.morphePrefs(context).getInt(PREF_KEY_TIMED_DURATION_MINUTES, 0);
+    }
+
     public static void clearTimedBoost(Context context) {
         if (context == null) return;
         Context appCtx = app(context);
-        LocalLibraryIndex.morphePrefs(appCtx).edit().putLong(PREF_KEY_TIMED_UNTIL_MS, 0L).apply();
+        LocalLibraryIndex.morphePrefs(appCtx).edit().putLong(PREF_KEY_TIMED_UNTIL_MS, 0L)
+                .putInt(PREF_KEY_TIMED_DURATION_MINUTES, 0).apply();
         cancelAlarm(appCtx, ACTION_TIMED_EXPIRE, TIMED_ALARM_REQUEST_CODE);
     }
 
@@ -110,6 +117,7 @@ public final class FullSpeedNetworkManager {
                 .putBoolean(PREF_KEY_ENABLED, true)
                 .putBoolean(PREF_KEY_SCHEDULE_ENABLED, false)
                 .putLong(PREF_KEY_TIMED_UNTIL_MS, System.currentTimeMillis() + (durationMinutes * 60_000L))
+                .putInt(PREF_KEY_TIMED_DURATION_MINUTES, durationMinutes)
                 .apply();
         syncState(appCtx);
     }

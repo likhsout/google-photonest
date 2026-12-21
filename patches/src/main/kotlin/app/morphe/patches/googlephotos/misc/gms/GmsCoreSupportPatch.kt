@@ -70,10 +70,21 @@ val gmsCoreSupportPatch = gmsCoreSupportPatch(
             "Clone variant" to "$MORPHE_PHOTOS_PACKAGE_NAME.clone",
         ),
         title = "Package name",
-        description = "Select a preset or tap the field to type a custom package name. Presets: Morphe default ($MORPHE_PHOTOS_PACKAGE_NAME), Official ($PHOTOS_PACKAGE_NAME), Clone ($MORPHE_PHOTOS_PACKAGE_NAME.clone).",
+        description = "Select a preset. To type your own name, use \"Custom package name\" below. Presets: Morphe default ($MORPHE_PHOTOS_PACKAGE_NAME), Official ($PHOTOS_PACKAGE_NAME), Clone ($MORPHE_PHOTOS_PACKAGE_NAME.clone).",
         required = false,
     )
-    resolvedPackageNameGetter = { packageNameOption.value }
+    // Plain free-text field (no presets) so a custom name can be typed in every patcher UI,
+    // including ones that render preset options as a fixed list.
+    val customPackageNameOption = stringOption(
+        key = "custom-package-name",
+        default = "",
+        title = "Custom package name",
+        description = "Optional. Type your own package name (for example com.example.photos). When filled in, it overrides the \"Package name\" preset above. Leave empty to use the preset. Needs at least two dot-separated parts, each starting with a letter.",
+        required = false,
+    )
+    resolvedPackageNameGetter = {
+        customPackageNameOption.value?.trim()?.takeIf { it.isNotEmpty() } ?: packageNameOption.value
+    }
 }
 
 private fun gmsCoreSupportResourcePatch() =

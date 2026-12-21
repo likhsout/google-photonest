@@ -212,6 +212,9 @@ public final class FixRegressionTest {
                 && gmsConstants.contains("com.google.android.apps.photos")
                 && gmsConstants.contains("app.morphe.android.apps.photos"),
                 "GmsCoreSupportPatch missing package-name options (#101)");
+        check(gmsSupport.contains("key = \"custom-package-name\"")
+                && gmsSupport.contains("customPackageNameOption.value?.trim()?.takeIf { it.isNotEmpty() } ?: packageNameOption.value"),
+                "GmsCoreSupportPatch must offer a free-text custom-package-name option that overrides the preset");
 
         String sharedGms = Files.readString(
                 repoDir.resolve("patches/src/main/kotlin/app/morphe/patches/shared/misc/gms/GmsCoreSupportPatch.kt"),

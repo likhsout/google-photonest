@@ -80,6 +80,10 @@ public final class FullSpeedNetworkScreen {
                 MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
                 0, MorpheUiPrimitives.dp(d, 4), 0, MorpheUiPrimitives.dp(d, 10)));
 
+        final int[] boostMinutes = {60, 180};
+        final String[] boostLabels = {"Boost 1h", "Boost 3h"};
+        final TextView[] boostChips = new TextView[boostMinutes.length];
+
         Runnable refreshUi = () -> {
             btnStart.setText("Start: " + FullSpeedSchedule.formatTime(startMin[0]));
             btnEnd.setText("End: " + FullSpeedSchedule.formatTime(endMin[0]));
@@ -91,6 +95,15 @@ public final class FullSpeedNetworkScreen {
             int remMins = FullSpeedSchedule.remainingMinutes(now, FullSpeedNetworkManager.getTimedBoostUntilMs(activity));
             boolean timedActive = enabled[0] && !sched[0] && !clearTimed[0] && remMins > 0;
             boolean liveActive = FullSpeedNetworkManager.isServiceRunning();
+
+            // Only the boost that is actually running looks selected; the other stays a plain chip.
+            int activeBoostMinutes = timedActive ? FullSpeedNetworkManager.getTimedBoostDurationMinutes(activity) : 0;
+            for (int i = 0; i < boostChips.length; i++) {
+                if (boostChips[i] == null) continue;
+                boolean selected = activeBoostMinutes == boostMinutes[i];
+                boostChips[i].setText(selected ? "\u2713 " + boostLabels[i] : boostLabels[i]);
+                styleChip(boostChips[i], d, theme, selected);
+            }
 
             if (liveActive) {
                 statusTvs[0].setText(FullSpeedNetworkManager.isThermalPaused() ? "Status: Thermal Pause"
@@ -121,12 +134,10 @@ public final class FullSpeedNetworkScreen {
             statusTvs[1].setText(sub.toString());
         };
 
-        int[][] boosts = {{60, 0}, {180, 1}};
-        String[] boostLabels = {"Boost 1h", "Boost 3h"};
-        for (int i = 0; i < boosts.length; i++) {
-            final int mins = boosts[i][0];
+        for (int i = 0; i < boostMinutes.length; i++) {
+            final int mins = boostMinutes[i];
             final String lbl = i == 0 ? "1h" : "3h";
-            addChip(activity, presetRow, d, theme, boostLabels[i], true,
+            boostChips[i] = addChip(activity, presetRow, d, theme, boostLabels[i], false,
                     () -> triggerQuickBoost(activity, mins, lbl, enabled, sched, clearTimed, swMaster, swSched, refreshUi, onUpdated));
         }
         for (int i = 0; i < PRESET_LABELS.length; i++) {
@@ -187,7 +198,13 @@ public final class FullSpeedNetworkScreen {
         }, false).show();
     }
 
-    private static void addChip(Activity activity, LinearLayout row, float d, Theme theme, String label, boolean accent, Runnable onClick) {
+    private static void styleChip(TextView chip, float d, Theme theme, boolean accent) {
+        chip.setTextColor(accent ? theme.onPrimaryContainer : theme.textPrimary);
+        chip.setBackground(MorpheUiPrimitives.ripplePillDrawable(accent ? theme.primaryContainer : theme.surfaceContainer,
+                theme.isDark ? 0x26FFFFFF : 0x18000000, accent ? theme.primary : theme.cardBorder, (int) Math.max(1, d), 10f * d));
+    }
+
+    private static TextView addChip(Activity activity, LinearLayout row, float d, Theme theme, String label, boolean accent, Runnable onClick) {
         TextView chip = MorpheUiPrimitives.pillButton(activity, d, theme, label,
                 accent ? theme.primaryContainer : theme.surfaceContainer,
                 accent ? theme.onPrimaryContainer : theme.textPrimary,
@@ -197,6 +214,7 @@ public final class FullSpeedNetworkScreen {
         row.addView(chip, MorpheUiPrimitives.margins(
                 MorpheUiPrimitives.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
                 0, 0, MorpheUiPrimitives.dp(d, 6), 0));
+        return chip;
     }
 
     private static void triggerQuickBoost(Activity activity, int minutes, String label,
