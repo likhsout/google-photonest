@@ -237,10 +237,10 @@ public final class MorpheSettingsScreen {
         // ── Backup & Storage ──────────────────────────────────────────────────
         {
             LinearLayout g = startSection(activity, content, d, theme, "Backup & Storage");
-            addPrefRow(activity, g, d, theme, "quantum_gm_ic_backup_vd_theme_24", MaterialVectorDrawable.TYPE_SYNC,
+            if (DeviceSpoofHelper.isPatchIncluded()) addPrefRow(activity, g, d, theme, "quantum_gm_ic_backup_vd_theme_24", MaterialVectorDrawable.TYPE_SYNC,
                     "Backup Storage Profile", DeviceSpoofHelper.getProfileDisplayName(), theme.primary,
                     () -> showBackupProfileDialog(activity, theme));
-            addSwitchRow(activity, g, d, theme, "quantum_gm_ic_image_vd_theme_24", MaterialVectorDrawable.TYPE_PHOTO,
+            if (PhotosOnlyBackupFilter.isPatchIncluded()) addSwitchRow(activity, g, d, theme, "quantum_gm_ic_image_vd_theme_24", MaterialVectorDrawable.TYPE_PHOTO,
                     "Upload photos only", "ON — Automatic backup skips videos", "OFF — Photos and videos back up normally",
                     PhotosOnlyBackupFilter.isEnabled(), c -> {
                         PhotosOnlyBackupFilter.setEnabled(activity, c);
@@ -248,6 +248,16 @@ public final class MorpheSettingsScreen {
                                 ? "Upload photos only: ON — videos will not be backed up automatically"
                                 : "Upload photos only: OFF — videos will back up again", Toast.LENGTH_SHORT).show();
                     });
+            if (LocalCreationDownloader.isDcimControlIncluded()) {
+                addSwitchRow(activity, g, d, theme, "quantum_gm_ic_folder_vd_theme_24", MaterialVectorDrawable.TYPE_FOLDER,
+                        "Decouple DCIM folders", "ON — Subfolders under DCIM (e.g. bursts) back up separately",
+                        "OFF — Subfolders under DCIM inherit Camera backup",
+                        LocalCreationDownloader.isDcimDecouplingEnabled(), c -> {
+                            LocalCreationDownloader.setDcimDecouplingEnabled(activity, c);
+                            Toast.makeText(activity, c ? "DCIM folder decoupling: ON" : "DCIM folder decoupling: OFF",
+                                    Toast.LENGTH_SHORT).show();
+                        });
+            }
             if (BackupHealth.isPatchIncluded()) {
                 addSwitchRow(activity, g, d, theme, "quantum_gm_ic_diagnostics_vd_theme_24", MaterialVectorDrawable.TYPE_DIAGNOSTICS,
                         "Backup Health", "ON — Records failed uploads and enables the pipeline ledger",
@@ -427,7 +437,7 @@ public final class MorpheSettingsScreen {
             addPrefRow(activity, g, d, theme, "quantum_gm_ic_notes_vd_theme_24", MaterialVectorDrawable.TYPE_LOGS,
                     "Diagnostics Viewer & Session Logs", "Real-time logcat reader, phenotype dump, and system diagnostics",
                     theme.primary, () -> { if (isDialog && onBack != null) onBack.run(); DiagnosticsDialog.show(activity); });
-            addPrefRow(activity, g, d, theme, "quantum_gm_ic_auto_awesome_mosaic_vd_theme_24", MaterialVectorDrawable.TYPE_SYNC,
+            if (LocalCreationDownloader.isPatchIncluded()) addPrefRow(activity, g, d, theme, "quantum_gm_ic_auto_awesome_mosaic_vd_theme_24", MaterialVectorDrawable.TYPE_SYNC,
                     "Clear MFY Creations Save Status", "Reset Made-For-You card tracking to restore and re-save cards in Create tab",
                     theme.primary, () -> showConfirm(activity, "Reset MFY Save Status?",
                             "This resets the saved status of Made-For-You creation cards in the Create tab.\n\n• Your saved media in storage is NEVER deleted.\n• Saved creation cards will be restored to the carousel with 'Save' buttons active.",
@@ -435,7 +445,7 @@ public final class MorpheSettingsScreen {
                                 LocalCreationDownloader.clearMfySavedRegistry(activity);
                                 Toast.makeText(activity, "Morphe: MFY creations save status reset", Toast.LENGTH_SHORT).show();
                             }));
-            addPrefRow(activity, g, d, theme, "quantum_gm_ic_history_vd_theme_24", MaterialVectorDrawable.TYPE_RESTART,
+            if (LocalCreationDownloader.isPatchIncluded()) addPrefRow(activity, g, d, theme, "quantum_gm_ic_history_vd_theme_24", MaterialVectorDrawable.TYPE_RESTART,
                     "Clear Story Creations Save Status", "Reset download tracking for Memories and Story highlight creations",
                     theme.primary, () -> showConfirm(activity, "Reset Story Save Status?",
                             "This resets the saved status of Story and Memory highlight creations.\n\n• Your saved media in storage is NEVER deleted.\n• Story creations will show 'Save' buttons again and can be re-saved.",

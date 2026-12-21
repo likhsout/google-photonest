@@ -210,6 +210,16 @@ public final class FixRegressionTest {
                 StandardCharsets.UTF_8);
         check(gmsMaps.contains("hooks.asReversed()") && gmsMaps.contains("invoke-static/range"),
                 "GmsCoreMaps killswitch hook must insert from the last match backwards and support registers above v15");
+        String settingsScreen = Files.readString(
+                repoDir.resolve("extensions/shared/library/src/main/java/app/morphe/extension/shared/settings/MorpheSettingsScreen.java"),
+                StandardCharsets.UTF_8);
+        check(settingsScreen.contains("LocalCreationDownloader.setDcimDecouplingEnabled(activity, c)")
+                        && settingsScreen.contains("LocalCreationDownloader.isDcimControlIncluded()"),
+                "Morphe Settings must expose the Decouple DCIM folders toggle when the DCIM patch is included");
+        check(settingsScreen.contains("if (DeviceSpoofHelper.isPatchIncluded()) addPrefRow")
+                        && settingsScreen.contains("if (PhotosOnlyBackupFilter.isPatchIncluded()) addSwitchRow")
+                        && settingsScreen.split("if \\(LocalCreationDownloader\\.isPatchIncluded\\(\\)\\) addPrefRow", -1).length == 3,
+                "Morphe Settings rows must be hidden when their patch (or patch option) is not included");
         String seeder = Files.readString(
                 repoDir.resolve("extensions/shared/library/src/main/java/app/morphe/extension/shared/patches/PhotosModelSeeder.java"),
                 StandardCharsets.UTF_8);
