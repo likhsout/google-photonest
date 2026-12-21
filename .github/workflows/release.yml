@@ -195,10 +195,27 @@ jobs:
       - name: Purge jsDelivr cache
         if: steps.release.outputs.new_release_published == 'true'
         continue-on-error: true
+        env:
+          VERSION: ${{ steps.release.outputs.new_release_version }}
         run: |
-          for file in patches-bundle.json patches-bundle.png patches-list.json README.md PATCHES.md; do
-            curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}/${file}" || true
+          purge() {
+            for file in patches-bundle.json patches-bundle.png patches-list.json README.md PATCHES.md; do
+              curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}/${file}" > /dev/null || true
+            done
+          }
+          # jsDelivr throttles repeated purges, so check what it actually serves and retry a few times.
+          for attempt in 1 2 3 4 5; do
+            purge
+            sleep 30
+            served="$(curl -fsS "https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}/patches-bundle.json" | python3 -c 'import sys, json; print(json.load(sys.stdin).get("version", ""))' || true)"
+            if [ "$served" = "$VERSION" ]; then
+              echo "jsDelivr serves $served"
+              exit 0
+            fi
+            echo "jsDelivr still serves '${served}', wanted ${VERSION} (attempt ${attempt})"
+            sleep 150
           done
+          echo "::warning::jsDelivr still serves an old patches-bundle.json; Morphe Manager may show the update late."
 
       - name: Summarize release
         if: always()

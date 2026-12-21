@@ -11,6 +11,11 @@ on:
       - 'docs/assets/**'
       - 'patches-bundle.json'
       - '.github/workflows/pages.yml'
+  # The release commit is pushed with [skip ci], so refresh the site's patches-bundle.json after each release.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
