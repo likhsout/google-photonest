@@ -354,8 +354,8 @@
           <article class="card"><h3>L2 · Shared Extension Runtime</h3><p class="muted">Unified Material 3 UI construction (<code>MorpheUiPrimitives</code>), MediaStore/SQLite scans (<code>LocalLibraryIndex</code>), and R8-shrunk DEX runtime with strict <code>START_NOT_STICKY</code> FGS guards.</p></article>
           <article class="card"><h3>L3 · 4-Step Symbol Resolver</h3><p class="muted">Zero runtime reflection for bound symbols: Patch-Time Binding → <code>ToolkitMappings</code> → Structural Resolver → Reflection fallback + native Thermal Governor.</p></article>
         </div>
-        <button id="poster-trigger" class="poster-btn" type="button" aria-label="Expand architecture poster">
-          <img src="assets/brand/poster.png" alt="Google Photonest 3-layer architecture and verification poster" width="1600" height="920" loading="lazy" />
+        <button id="poster-trigger" class="poster-btn" type="button" aria-label="Expand Google Photonest poster">
+          <img src="assets/brand/poster-dark.png" alt="Google Photonest poster: Google Photos, patched your way" width="1600" height="920" loading="lazy" />
         </button>
       </div>
     </section>
@@ -481,7 +481,7 @@
         { src: 'assets/screenshots/emu-08-storage-rescue.png', title: 'Storage Rescue v1', desc: 'Dry-run quota & space estimate with keep-recent & RAW/video rules.' },
         { src: 'assets/screenshots/emu-09-library-power.png', title: 'Library Power v1', desc: 'Smart Views, >24h date-drift audit & v1 JSON manifest export.' }
       ];
-      const POSTER = { src: 'assets/brand/poster.png', title: 'Three-Layer Architecture & Verification', desc: 'Kotlin patch-time bindings, Material 3 shared.mpe runtime & 4-step resolver ladder.' };
+      const POSTER = { src: 'assets/brand/poster.png', title: 'Google Photonest', desc: 'Unofficial Morphe patch bundle for Google Photos. 22 patches, stock by default.' };
 
       const rootEl = document.documentElement;
       const themeBtn = document.getElementById('theme-toggle');
@@ -491,6 +491,9 @@
         themeBtn.textContent = t === 'light' ? '☾' : '☀';
         themeBtn.setAttribute('aria-pressed', String(t === 'light'));
         if (themeMeta) themeMeta.setAttribute('content', t === 'light' ? '#F8FAFC' : '#070B14');
+        POSTER.src = t === 'light' ? 'assets/brand/poster.png' : 'assets/brand/poster-dark.png';
+        const posterImg = document.querySelector('#poster-trigger img');
+        if (posterImg) posterImg.setAttribute('src', POSTER.src);
         if (persist) {
           try { localStorage.setItem('gphotos-theme', t); } catch (_) {}
         }
