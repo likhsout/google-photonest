@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.3.0** (`main`) · **22 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.4.0** (`main`) · **22 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -14,7 +14,7 @@
 | **Auto-download AI models** | Auto-seeds Gemini Nano, Magic Eraser, and MDD editing models so on-device AI tools work without Play Store MDD waits. Leave off for stock on-demand downloads, or enable with bypass mode for manual control in Morphe Settings.<br><sub>Options: Bypass auto-download (manual only)</sub> |
 | **Backup Health &amp; Pipeline Ledger** | Adds a read-only Backup Health console for failed uploads plus a local pipeline &amp; storage ledger self-check (spoofed profile, GmsCore binding, local/cloud counts, Doze status). |
 | **Comfort &amp; Cleanup** | Quiet Google Photos: per-card declutter toggles for Explore/Memories promos, photo puzzles, hero banners, suggestion chips, and Google One upsell rings. |
-| **Custom branding** | Customizes the Google Photos app name, and optionally replaces launcher icon and in-app logos with custom branding (violet / teal / indigo / slate pinwheel, hand-drawn style).<br><sub>Options: Application name, Change launcher icon &amp; branding</sub> |
+| **Custom branding** | Customizes the Google Photos app name, and optionally replaces launcher icon and in-app logos with one of two icon styles: Photonest Original (amber / orange / green / cream pinwheel on dark green) or Morphe classic (violet / teal / indigo / slate pinwheel).<br><sub>Options: Application name, Change launcher icon &amp; branding, Icon style</sub> |
 | **DCIM &amp; backup folder control** | Prevents Camera/DCIM folders from auto-backing up unless enabled, restores independent Camera folder backup controls &amp; upload status badges, and optionally adds the 'Upload photos only' toggle inside Morphe Settings.<br><sub>Options: Decouple DCIM folders by default, Upload photos only control</sub> |
 | **External storage &amp; USB media scanner** | High-speed 2-phase USB pendrive &amp; external storage media scanner for Google Photos with built-in SAF folder picker UI in Photos Settings, instant replug restore, passthrough zero-overhead default mode, LRU SAF cache, and &gt;200MB video support.<br><sub>Options: Bypass 200MB backup file size limit, Always mirror native MediaStore, Custom scan folders (optional)</sub> |
 | **Flag Snapshots &amp; Diff** | Save, diff with risk labels, import/export JSON, and roll back Phenotype flag experiments in one tap. Keeps up to 15 local snapshots. |

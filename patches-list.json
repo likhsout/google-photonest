@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -402,7 +402,7 @@
     },
     {
       "name": "Custom branding",
-      "description": "Customizes the Google Photos app name, and optionally replaces launcher icon and in-app logos with custom branding (violet / teal / indigo / slate pinwheel, hand-drawn style).",
+      "description": "Customizes the Google Photos app name, and optionally replaces launcher icon and in-app logos with one of two icon styles: Photonest Original (amber / orange / green / cream pinwheel on dark green) or Morphe classic (violet / teal / indigo / slate pinwheel).",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -508,11 +508,23 @@
         {
           "key": "change-icon",
           "title": "Change launcher icon & branding",
-          "description": "Replaces the launcher icon, in-app logos, and collapsing pinwheel animation with custom Morphe branding. Turn off to keep the stock Google Photos icons.",
+          "description": "Replaces the launcher icon, in-app logos, and collapsing pinwheel animation with the icon style chosen below. Turn off to keep the stock Google Photos icons.",
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,
           "values": null
+        },
+        {
+          "key": "icon-style",
+          "title": "Icon style",
+          "description": "Which icon set to use when \"Change launcher icon & branding\" is on. Photonest Original: amber / orange / green / cream pinwheel on a dark green tile. Morphe classic: violet / teal / indigo / slate pinwheel on the stock background.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "photonest",
+          "values": {
+            "Photonest Original (amber pinwheel, dark green)": "photonest",
+            "Morphe classic (violet / teal pinwheel)": "morphe"
+          }
         }
       ]
     },

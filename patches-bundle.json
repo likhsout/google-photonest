@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-21T21:54:39",
-  "description": "## [1.3.0](https://github.com/likhsout/google-photonest/compare/v1.2.2...v1.3.0) (2026-12-21)\n\n### ✨ New Features\n\n* **Google Photos:** add Settings / Toolkit / Queue switcher to Morphe Settings ([a79afe3](https://github.com/likhsout/google-photonest/commit/a79afe354360400488125ce574014feedd506785))\n* **Google Photos:** regroup Morphe Settings, add search, storage card, dynamic color toggle and custom package name ([4019a2e](https://github.com/likhsout/google-photonest/commit/4019a2e0fb0c57b2ac81e08b02574a8251dd1a2a))",
-  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.3.0/patches-1.3.0.mpp",
+  "created_at": "2026-12-21T22:14:21",
+  "description": "## [1.4.0](https://github.com/likhsout/google-photonest/compare/v1.3.0...v1.4.0) (2026-12-21)\n\n### ✨ New Features\n\n* **Google Photos:** add Photonest Original icon style to Custom branding ([9aea654](https://github.com/likhsout/google-photonest/commit/9aea654fd6df73d9f03fc2da16f2178bea5520da))",
+  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.4.0/patches-1.4.0.mpp",
   "signature_download_url": "",
-  "version": "1.3.0"
+  "version": "1.4.0"
 }

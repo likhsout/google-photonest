@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/likhsout/google-photonest/compare/v1.3.0...v1.4.0) (2026-12-21)
+
+### ✨ New Features
+
+* **Google Photos:** add Photonest Original icon style to Custom branding ([9aea654](https://github.com/likhsout/google-photonest/commit/9aea654fd6df73d9f03fc2da16f2178bea5520da))
+
 ## [1.3.0](https://github.com/likhsout/google-photonest/compare/v1.2.2...v1.3.0) (2026-12-21)
 
 ### ✨ New Features
