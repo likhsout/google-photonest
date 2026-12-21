@@ -67,7 +67,7 @@ jobs:
             exit 0
           fi
           if [ "$EVENT_NAME" = "schedule" ]; then
-            echo "base_url=https://mjyoke1111.github.io/gphotos-ultimate" >> "$GITHUB_OUTPUT"
+            echo "base_url=https://likhsout.github.io/google-photos-morphe-v2" >> "$GITHUB_OUTPUT"
             echo "Using live GitHub Pages for scheduled run"
             exit 0
           fi
@@ -138,7 +138,7 @@ jobs:
           if [ -n "$INPUT_URL" ]; then
             echo "base_url=${INPUT_URL%/}" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT_NAME" = "schedule" ]; then
-            echo "base_url=https://mjyoke1111.github.io/gphotos-ultimate" >> "$GITHUB_OUTPUT"
+            echo "base_url=https://likhsout.github.io/google-photos-morphe-v2" >> "$GITHUB_OUTPUT"
           else
             bash e2e-cloud/scripts/stage-site.sh _site
             (node e2e-cloud/scripts/serve-site.mjs _site </dev/null >/tmp/serve-agent-site.log 2>&1 &)

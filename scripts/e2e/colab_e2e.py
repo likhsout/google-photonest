@@ -1,4 +1,4 @@
-"""GPhotos Ultimate — Unified Colab Build, Binding Audit & 24-Point Android 10 E2E Runner."""
+"""Google Photos Morphe V2 — Unified Colab Build, Binding Audit & 24-Point Android 10 E2E Runner."""
 import argparse, concurrent.futures, glob, json, os, re, struct, subprocess, sys, time, urllib.parse, zlib
 import xml.etree.ElementTree as ET
 
@@ -12,7 +12,7 @@ ap.add_argument("--branch", default=os.environ.get("BRANCH", "main"))
 ap.add_argument("--target-version", default=os.environ.get("TARGET_VERSION", "8.0.0.1011730683"))
 ap.add_argument("--release-tag", default=os.environ.get("RELEASE_TAG", "v1.2.0"))
 ap.add_argument("--build-version", default=os.environ.get("BUILD_VERSION", "").strip())
-ap.add_argument("--repo", default=os.environ.get("REPO", "mjyoke1111/gphotos-ultimate"))
+ap.add_argument("--repo", default=os.environ.get("REPO", "likhsout/google-photos-morphe-v2"))
 ap.add_argument("--screenshots-dir", default=os.environ.get("SHOTS_DIR", f"{BASE}/screenshots"))
 ap.add_argument("--skip-build", action="store_true", default=os.environ.get("SKIP_BUILD", "0") == "1")
 ARGS, _ = ap.parse_known_args()
@@ -78,7 +78,7 @@ if not ARGS.skip_build:
         (not os.path.exists(f"{APKS}/microg.apk"), ("microg", f"curl -fsSL -o {APKS}/microg.apk https://github.com/MorpheApp/MicroG-RE/releases/download/7.5.0/microg-7.5.0.apk")),
     ) if cond]
     if ARGS.mode == "branch":
-        dls.append(("git-clone", f"rm -rf {WORK} && git clone --depth 1 -b {ARGS.branch} https://{'mjyoke1111:' + TOKEN + '@' if TOKEN else ''}github.com/{ARGS.repo}.git {WORK}"))
+        dls.append(("git-clone", f"rm -rf {WORK} && git clone --depth 1 -b {ARGS.branch} https://{'x-access-token:' + TOKEN + '@' if TOKEN else ''}github.com/{ARGS.repo}.git {WORK}"))
     else:
         rb = f"https://github.com/{ARGS.repo}/releases/download/{ARGS.release_tag}"
         dls += [("live-mpp", f"curl -fsSL -o {MPP} {rb}/patches-{RELEASE_VER}.mpp"), ("live-sums", f"curl -fsSL -o {TOOLS}/SHA256SUMS '{rb}/SHA256SUMS?t={int(time.time())}'"),
@@ -104,7 +104,7 @@ if not ARGS.skip_build:
         sh("git log -1 --oneline && sh tests/security/run.sh && sh tests/fixes/run.sh && sh tests/ultimate/run.sh")
         sh(f"rm -f {WORK}/patches/build/libs/patches-*.mpp")
         vf = f" -Pversion={ARGS.build_version}" if ARGS.build_version else ""
-        cf = f" -Pgpr.user=mjyoke1111 -Pgpr.key={TOKEN}" if TOKEN else ""
+        cf = f" -Pgpr.user=likhsout -Pgpr.key={TOKEN}" if TOKEN else ""
         sh(f"set -o pipefail && ./gradlew --no-daemon --console=plain :patches:check :extensions:shared:library:testDebugUnitTest :patches:buildAndroid generatePatchesList{vf}{cf} 2>&1 | tail -50")
         MPP = sorted([x for x in glob.glob(f"{WORK}/patches/build/libs/patches-*.mpp") if not x.endswith(("-sources.mpp", "-javadoc.mpp"))])[-1]
         print(f"BUILT_MPP={MPP} ({os.path.getsize(MPP)}B)", flush=True)
@@ -249,7 +249,7 @@ def service_fg(expected, wait=40):
 adb("logcat -c", timeout=40); dump_ui()
 pkgs = adb("shell pm list packages", timeout=60).stdout
 record("MicroG-RE 7.5.0 installed", "app.revanced.android.gms" in pkgs, "app.revanced.android.gms")
-record(f"Patched GPhotos Ultimate ({TARGET_VER}) installed", PKG in pkgs, PKG)
+record(f"Patched Google Photos Morphe V2 ({TARGET_VER}) installed", PKG in pkgs, PKG)
 
 start_act("com.google.android.apps.photos.home.HomeActivity"); time.sleep(10); dump_ui()
 pid = adb(f"shell pidof {PKG}", timeout=40).stdout.strip()
@@ -372,7 +372,7 @@ if lp_open:
     exp_files = adb(f"shell ls /data/data/{PKG}/files/morphe_exports/", timeout=60).stdout.strip()
     if "library_manifest_" in exp_files:
         mtxt = adb(f"shell cat /data/data/{PKG}/files/morphe_exports/{[x for x in exp_files.split() if x.startswith('library_manifest_')][-1]}", timeout=60).stdout
-        manifest_ok = '"manifest_version": 1' in mtxt and '"generator": "GPhotos Ultimate"' in mtxt and "IMG-20240229-WA0042.jpg" in mtxt
+        manifest_ok = '"manifest_version": 1' in mtxt and '"generator": "Google Photos Morphe V2"' in mtxt and "IMG-20240229-WA0042.jpg" in mtxt
     close_dialog(dump_ui())
 record("Library Power exports valid manifest_version 1 JSON", manifest_ok, f"ok={manifest_ok}")
 

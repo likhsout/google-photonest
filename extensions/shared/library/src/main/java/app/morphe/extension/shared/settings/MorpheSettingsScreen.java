@@ -67,12 +67,12 @@ import app.morphe.extension.shared.settings.MorpheUiPrimitives.MaterialVectorDra
 import app.morphe.extension.shared.settings.MorpheUiPrimitives.Theme;
 
 /**
- * Full-screen Material 3 Settings hub for GPhotos Ultimate / Morphe Google Photos.
+ * Full-screen Material 3 Settings hub for Google Photos Morphe V2 / Morphe Google Photos.
  */
 public final class MorpheSettingsScreen {
 
     private static final String MORPHE_VERSION = "v" + app.morphe.extension.shared.Utils.getPatchesReleaseVersion();
-    private static final String GITHUB_URL = "https://github.com/mjyoke1111/gphotos-ultimate";
+    private static final String GITHUB_URL = "https://github.com/likhsout/google-photos-morphe-v2";
 
     private interface StringConsumer { void accept(String value); }
 
@@ -446,7 +446,7 @@ public final class MorpheSettingsScreen {
         // ── About ─────────────────────────────────────────────────────────────
         LinearLayout aboutGroup = startSection(activity, content, d, theme, "About Morphe");
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_info_vd_theme_24", MaterialVectorDrawable.TYPE_TAG,
-                "GPhotos Ultimate", MORPHE_VERSION + " • Based on Morphe Google Photos (GPL-3.0)", theme.primary, null);
+                "Google Photos Morphe V2", MORPHE_VERSION + " • Unofficial • Based on GPhotos Ultimate & Morphe Google Photos (GPL-3.0)", theme.primary, null);
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_open_in_new_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
                 "GitHub Repository", "View source code, report issues, and download updates", theme.primary, () -> {
                     try {

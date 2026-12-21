@@ -15,11 +15,11 @@ Only the current stable `v1.x` line receives security fixes and verified patch-b
 
 Please **do not** open a public GitHub issue for security vulnerabilities.
 
-Report vulnerabilities privately using **[GitHub Security Advisories](https://github.com/mjyoke1111/gphotos-ultimate/security/advisories/new)**.
+Report vulnerabilities privately using **[GitHub Security Advisories](https://github.com/likhsout/google-photos-morphe-v2/security/advisories/new)**.
 
 Include as much of the following as you can:
 
-- Affected GPhotos Ultimate bundle version (`patches-X.Y.Z.mpp`) and target Google Photos APK version
+- Affected Google Photos Morphe V2 bundle version (`patches-X.Y.Z.mpp`) and target Google Photos APK version
 - Android version / API level and whether MicroG-RE or root is used
 - Clear reproduction steps or proof-of-concept
 - Potential impact (data exposure, privilege boundary, IPC abuse, supply-chain integrity)
@@ -30,7 +30,7 @@ We aim to acknowledge private reports within **72 hours**, confirm severity and 
 
 ## Trust & Privacy Boundaries
 
-GPhotos Ultimate is designed around minimal privilege, zero telemetry, and strict component isolation inside the patched APK.
+Google Photos Morphe V2 is designed around minimal privilege, zero telemetry, and strict component isolation inside the patched APK.
 
 ### 1. Non-Exported Android Components
 
@@ -43,7 +43,7 @@ All Android components injected by [`SharedExtensionPatch.kt`](patches/src/main/
 
 ### 2. Zero Telemetry & Fail-Closed Network Policy
 
-- GPhotos Ultimate contains **zero** analytics, crash-reporting SDKs, remote config beacons, or third-party telemetry endpoints.
+- Google Photos Morphe V2 contains **zero** analytics, crash-reporting SDKs, remote config beacons, or third-party telemetry endpoints.
 - All runtime status values (`TrafficStats` UID byte counters, read-only `gphotos*.db` SQLite counts, `PowerManager`, `PackageManager`, and `ThermalGovernor` temperature sensors) remain strictly local on-device.
 - Authenticated direct media downloads enforce strict HTTPS allow-listing for Google Photos/media hosts and validate every redirect hop before connecting. Unknown hosts and HTTPS downgrades fail closed, enforced by 193 automated offline assertions in [`tests/security/run.sh`](tests/security/run.sh).
 
@@ -71,7 +71,7 @@ Verify a downloaded patch bundle before use:
 sha256sum -c SHA256SUMS
 
 # 2. Verify GitHub SLSA build provenance (requires GitHub CLI)
-gh attestation verify patches-1.2.1.mpp --repo mjyoke1111/gphotos-ultimate
+gh attestation verify patches-*.mpp --repo likhsout/google-photos-morphe-v2
 ```
 
 ---

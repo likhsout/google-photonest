@@ -1,6 +1,6 @@
 # ATTRIBUTION
 
-Component-level provenance for **gphotos-ultimate**. Companion to [NOTICE.md](NOTICE.md) (derivative-work
+Component-level provenance for **Google Photos Morphe V2** (`likhsout/google-photos-morphe-v2`). Companion to [NOTICE.md](NOTICE.md) (derivative-work
 statement, MIT text, distribution rules) and [LICENSE](LICENSE) (GPL-3.0).
 
 This file answers one question per row: **what is in this tree, where did it come from, under what
@@ -28,6 +28,7 @@ Where a project publishes no license text, the row says so instead of guessing.
 |---|---|---|---|
 | **Patch engine** — `app.morphe:morphe-patcher` 2.0.1 | [MorpheApp/morphe-patcher](https://github.com/MorpheApp/morphe-patcher) | **GPL-3.0**, declared in the artifact POM; jar carries `LICENSE` + `NOTICE` (GPL §7(c) origin clause, §7(e) no-trademark clause) | DEX/bytecode patching, resource patching, APK signing. Pinned, unmodified, `local-repo/app/morphe/morphe-patcher/2.0.1/`. Version ref: `gradle/libs.versions.toml`. |
 | **Patches Gradle plugin** — `app.morphe.patches` 2.0.0 | MorpheApp toolchain (patches template) | GPL-3.0 with the rest of the Morphe toolchain (published artifact metadata declares no license block) | Build integration, extension packaging, bundle manifest generation. Applied in `settings.gradle.kts`. |
+| **Ultimate feature sections, tests, docs and tooling** | [mjyoke1111/gphotos-ultimate](https://github.com/mjyoke1111/gphotos-ultimate) (GPhotos Ultimate), taken at `v1.2.2` | **GPL-3.0** (license text shipped in that repository) | `extensions/.../patches/{network,backup/health,storage,library,comfort,developer}/`, `patches/.../misc/extras/`, `tests/`, `docs/`, `scripts/`, `e2e-cloud/`, `.github/`, and these legal files. Used as-is except for the changes listed in NOTICE §2. |
 | **Patch sets — Morphe Core / AMOLED / GmsCore support / Custom branding** | [Akash-Sriram/morphe-google-photos](https://github.com/Akash-Sriram/morphe-google-photos) (MGP) | **GPL-3.0** as declared in MGP's README (MGP ships no license text; see NOTICE §3) | The four patches this bundle ships: `googlephotos/misc/features/` (identity + feature spoofing), `googlephotos/misc/theme/AmoledDarkThemePatch.kt`, `googlephotos/misc/gms/` (GmsCore layer, avatars, dynamic links, Play Store blocker, device-compliance), `googlephotos/branding/CustomBrandingPatch.kt`. |
 | **Morphe Settings + preference framework** | MGP ← [De-Vanced](https://github.com/RookieEnough/De-Vanced) | GPL-3.0 (inherited) | `patches/.../shared/misc/settings/` (preference patching), `extensions/.../settings/` (Material 3 screen, `Setting<T>` runtime, colour picker, import/export, log buffer). This is the surface every Ultimate section extends. |
 | **Runtime extension library** | MGP ← De-Vanced | GPL-3.0 (inherited) | `extensions/shared/library/`: `PhenotypeFlagManager`, `PhotosModelSeeder`, `LocalCreationDownloader`, `CdnAssetDownloader`, `ByteTrieSearch`/`StringTrieSearch`, `Utils`, dialogs. |
@@ -61,13 +62,16 @@ Planned rows exist so the credit is on record before adoption, not after. No row
 
 ## C. Provenance notes
 
-**Repository identity.** This tree is `mjyoke1111/gphotos-ultimate`, forked from MGP `main` at bundle
-version 1.19.0 (inherited history; fork marked by commit `b925329`). Upstream merge policy and the ownership boundary — which files are
+**Repository identity.** This tree is `likhsout/google-photos-morphe-v2`. It continues
+`mjyoke1111/gphotos-ultimate` `main` at v1.2.2 (commit `be5ea19`), which forked MGP `main` at bundle
+version 1.19.0 (inherited history; fork marked by commit `b925329`). In the tables below, "we", "our"
+and "this bundle" in rows inherited from GPhotos Ultimate describe work done there. Upstream merge policy and the ownership boundary — which files are
 ours, which are upstream-owned — are specified in `ARCHITECTURE.md` §8, so provenance claims here can
 be audited against a written rule instead of a recollection.
 
-**Ancestry.** MGP is a derivative of De-Vanced. GPL-3.0 obligations from both flow to recipients of
-this bundle; credit to RookieEnough is a licence condition, not a courtesy.
+**Ancestry.** GPhotos Ultimate is a derivative of MGP, and MGP of De-Vanced. GPL-3.0 obligations from
+all three flow to recipients of this bundle; credit to mjyoke1111, Akash Sriram and RookieEnough is a
+licence condition, not a courtesy.
 
 **Engine modification.** `morphe-patcher` and the Gradle plugin are pinned and unmodified. We never
 fork the engine (ARCHITECTURE §8, rule 6); the engine's §7(c)/§7(e) notice is honoured by keeping this

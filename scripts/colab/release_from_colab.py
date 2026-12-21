@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 
 TOKEN, VERSION, BRANCH = os.environ["GITHUB_TOKEN"], os.environ["VERSION"], os.environ.get("BRANCH", "main")
-OWNER, REPO, WORK = "mjyoke1111", "gphotos-ultimate", "/content/gphotos-ultimate"
+OWNER, REPO, WORK = "likhsout", "google-photos-morphe-v2", "/content/gphotos-ultimate"
 
 
 def sh(cmd):
@@ -37,13 +37,13 @@ def api(path, method="GET", payload=None, data=None, ctype="application/json"):
 
 os.environ.update({"JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-amd64", "ANDROID_HOME": "/content/android-sdk",
                    "ANDROID_SDK_ROOT": "/content/android-sdk", "PATH": "/usr/lib/jvm/java-17-openjdk-amd64/bin:" + os.environ["PATH"]})
-sh(f"rm -rf {WORK} && git clone --depth 1 -b {BRANCH} https://mjyoke1111:{TOKEN}@github.com/{OWNER}/{REPO}.git {WORK}")
+sh(f"rm -rf {WORK} && git clone --depth 1 -b {BRANCH} https://x-access-token:{TOKEN}@github.com/{OWNER}/{REPO}.git {WORK}")
 os.chdir(WORK)
 commit = subprocess.check_output("git rev-parse HEAD", shell=True, text=True).strip()
 props = re.sub(r"^version\s*=.*$", f"version = {VERSION}", open("gradle.properties").read(), flags=re.M)
 open("gradle.properties", "w").write(props)
 
-sh(f"./gradlew --no-daemon --console=plain check :patches:buildAndroid generatePatchesList -Pgpr.user=mjyoke1111 -Pgpr.key={TOKEN} 2>&1 | tail -25")
+sh(f"./gradlew --no-daemon --console=plain check :patches:buildAndroid generatePatchesList -Pgpr.user=likhsout -Pgpr.key={TOKEN} 2>&1 | tail -25")
 art = f"patches/build/libs/patches-{VERSION}.mpp"
 if not os.path.isfile(art):
     art = next((p for p in subprocess.check_output("ls patches/build/libs/*.mpp", shell=True, text=True).split() if "sources" not in p and "javadoc" not in p), "")
@@ -55,7 +55,7 @@ open("/content/SHA256SUMS", "w").write(f"{sha}  {os.path.basename(art)}\n")
 tag, name = f"v{VERSION}", os.path.basename(art)
 bundle = {
     "created_at": subprocess.check_output("date -u +%Y-%m-%dT%H:%M:%S", shell=True, text=True).strip(),
-    "description": f"GPhotos Ultimate {tag} — built at {commit[:7]}.",
+    "description": f"Google Photos Morphe V2 {tag} — built at {commit[:7]}.",
     "download_url": f"https://github.com/{OWNER}/{REPO}/releases/download/{tag}/{name}",
     "signature_download_url": "", "version": VERSION,
 }

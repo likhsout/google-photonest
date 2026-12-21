@@ -1,43 +1,36 @@
 <div align="center">
 
-<img src="docs/assets/brand/banner.png" alt="GPhotos Ultimate — Stock Google Photos, Unthrottled Sync & 22 Modular Patches" width="100%" />
+<img src="docs/assets/brand/logo.png" alt="Google Photos Morphe V2 Logo" width="80" height="80" />
 
-<br />
-
-<img src="docs/assets/brand/logo.png" alt="GPhotos Ultimate Logo" width="80" height="80" />
-
-# GPhotos Ultimate
+# Google Photos Morphe V2
 
 **Stock Google Photos by default — unlimited Pixel backup out of the box, 22 modular Morphe patches (<code>8.0.0–8.4.0</code>), Full-Speed Background Network v2, Storage Rescue, Library Power, and >52% leaner code verified end-to-end on real APKs.**
 
 <p>
-  <a href="https://github.com/mjyoke1111/gphotos-ultimate/releases/latest"><img src="https://img.shields.io/github/v/release/mjyoke1111/gphotos-ultimate?style=for-the-badge&label=release&color=38BDF8" alt="Latest Release" /></a>
-  <a href="https://github.com/mjyoke1111/gphotos-ultimate/releases"><img src="https://img.shields.io/github/downloads/mjyoke1111/gphotos-ultimate/total?style=for-the-badge&color=22C55E&label=downloads" alt="Total Downloads" /></a>
-  <a href="https://github.com/mjyoke1111/gphotos-ultimate/releases/latest"><img src="https://img.shields.io/github/downloads/mjyoke1111/gphotos-ultimate/latest/total?style=for-the-badge&color=10B981&label=latest%20downloads" alt="Latest Release Downloads" /></a>
-  <a href="https://github.com/mjyoke1111/gphotos-ultimate/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mjyoke1111/gphotos-ultimate/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/likhsout/google-photos-morphe-v2/releases/latest"><img src="https://img.shields.io/github/v/release/likhsout/google-photos-morphe-v2?style=for-the-badge&label=release&color=38BDF8" alt="Latest Release" /></a>
+  <a href="https://github.com/likhsout/google-photos-morphe-v2/releases"><img src="https://img.shields.io/github/downloads/likhsout/google-photos-morphe-v2/total?style=for-the-badge&color=22C55E&label=downloads" alt="Total Downloads" /></a>
+  <a href="https://github.com/likhsout/google-photos-morphe-v2/releases/latest"><img src="https://img.shields.io/github/downloads/likhsout/google-photos-morphe-v2/latest/total?style=for-the-badge&color=10B981&label=latest%20downloads" alt="Latest Release Downloads" /></a>
+  <a href="https://github.com/likhsout/google-photos-morphe-v2/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/likhsout/google-photos-morphe-v2/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI Status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-818CF8?style=for-the-badge" alt="GPL-3.0" /></a>
-  <a href="https://github.com/mjyoke1111/gphotos-ultimate/stargazers"><img src="https://img.shields.io/github/stars/mjyoke1111/gphotos-ultimate?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars" /></a>
-  <a href="https://github.com/mjyoke1111/gphotos-ultimate/network/members"><img src="https://img.shields.io/github/forks/mjyoke1111/gphotos-ultimate?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks" /></a>
+  <a href="https://github.com/likhsout/google-photos-morphe-v2/stargazers"><img src="https://img.shields.io/github/stars/likhsout/google-photos-morphe-v2?style=for-the-badge&color=FBBF24&label=Stars" alt="GitHub Stars" /></a>
+  <a href="https://github.com/likhsout/google-photos-morphe-v2/network/members"><img src="https://img.shields.io/github/forks/likhsout/google-photos-morphe-v2?style=for-the-badge&color=38BDF8&label=Forks" alt="GitHub Forks" /></a>
   <a href="#all-22-patches"><img src="https://img.shields.io/badge/Google%20Photos-8.0.0%20%E2%80%93%208.4.0-2DD4BF?style=for-the-badge" alt="Google Photos 8.0.0 - 8.4.0" /></a>
   <a href="#verified-live-on-android-10"><img src="https://img.shields.io/badge/Live%20E2E-48%2F48%20Verified-8B5CF6?style=for-the-badge" alt="48/48 Live E2E Verified" /></a>
 </p>
 
 <p>
-  <a href="https://morphe.software/add-source?github=mjyoke1111/gphotos-ultimate&name=GPhotos%20Ultimate">
-    <img src=".github/assets/add-to-morphe.svg" alt="Add GPhotos Ultimate to Morphe Manager" height="52" />
+  <a href="https://morphe.software/add-source?github=likhsout/google-photos-morphe-v2&name=Google%20Photos%20Morphe%20V2">
+    <img src=".github/assets/add-to-morphe.svg" alt="Add Google Photos Morphe V2 to Morphe Manager" height="52" />
   </a>
 </p>
 
 <p>
-  <a href="https://buymeacoffee.com/mjyoke1111"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee" /></a>
-  <a href="https://mjyoke1111.github.io/gphotos-ultimate/"><img src="https://img.shields.io/badge/Interactive%20Site-0F172A?style=for-the-badge&logo=githubpages&logoColor=2DD4BF" alt="Interactive Product Site" /></a>
-  <a href="https://github.com/mjyoke1111/mjyoke-morphe-patches"><img src="https://img.shields.io/badge/All--in--One%20Source-mjyoke--morphe--patches-7C3AED?style=for-the-badge" alt="MJYOKE Morphe Patches" /></a>
-  <a href="https://github.com/mjyoke1111/x-enhanced"><img src="https://img.shields.io/badge/Sister%20Bundle-X%20Enhanced-0EA5E9?style=for-the-badge" alt="X Enhanced" /></a>
-  <a href="https://github.com/mjyoke1111/gphotos-ultimate/issues"><img src="https://img.shields.io/badge/Report%20a%20Bug-EF4444?style=for-the-badge&logo=github&logoColor=white" alt="Report a Bug" /></a>
+  <a href="https://likhsout.github.io/google-photos-morphe-v2/"><img src="https://img.shields.io/badge/Interactive%20Site-0F172A?style=for-the-badge&logo=githubpages&logoColor=2DD4BF" alt="Interactive Product Site" /></a>
+  <a href="https://github.com/likhsout/google-photos-morphe-v2/issues"><img src="https://img.shields.io/badge/Report%20a%20Bug-EF4444?style=for-the-badge&logo=github&logoColor=white" alt="Report a Bug" /></a>
 </p>
 
 <p>
-  <a href="https://mjyoke1111.github.io/gphotos-ultimate/">🌐 Showcase &amp; Simulator</a> &nbsp;&middot;&nbsp;
+  <a href="https://likhsout.github.io/google-photos-morphe-v2/">🌐 Showcase &amp; Simulator</a> &nbsp;&middot;&nbsp;
   <a href="#one-click-install">⚡ 1-Click Install</a> &nbsp;&middot;&nbsp;
   <a href="#why-gphotos-ultimate">🏆 Comparison</a> &nbsp;&middot;&nbsp;
   <a href="#ultimate-engines">⚡ 6 Ultimate Engines</a> &nbsp;&middot;&nbsp;
@@ -49,30 +42,35 @@
 
 </div>
 
-> **Source &amp; Patch Bundle Only:** GPhotos Ultimate ships auditable GPL-3.0 source code and signed `.mpp` Morphe patch bundles — never pre-patched APKs. Derivative of [`Akash-Sriram/morphe-google-photos`](https://github.com/Akash-Sriram/morphe-google-photos) (`v1.20.0`) and [`RookieEnough/De-Vanced`](https://github.com/RookieEnough/De-Vanced) for the [Morphe](https://morphe.software) engine.
+> **Source &amp; Patch Bundle Only:** Google Photos Morphe V2 ships auditable GPL-3.0 source code and signed `.mpp` Morphe patch bundles — never pre-patched APKs. Derivative of [`Akash-Sriram/morphe-google-photos`](https://github.com/Akash-Sriram/morphe-google-photos) (`v1.20.0`) and [`RookieEnough/De-Vanced`](https://github.com/RookieEnough/De-Vanced) for the [Morphe](https://morphe.software) engine.
+
+> **Unofficial project.** Google Photos Morphe V2 is an independent, modified patch bundle maintained by [`likhsout`](https://github.com/likhsout). It is **not** affiliated with or endorsed by Google, the Morphe project, Morphe Google Photos (MGP), or GPhotos Ultimate. The names "Google Photos" and "Morphe" are used only to say which app it patches and which patcher it targets.
+>
+> **Where the code comes from.** This repository continues [`mjyoke1111/gphotos-ultimate`](https://github.com/mjyoke1111/gphotos-ultimate) (taken at `v1.2.2`), which is itself based on [`Akash-Sriram/morphe-google-photos`](https://github.com/Akash-Sriram/morphe-google-photos) and [`RookieEnough/De-Vanced`](https://github.com/RookieEnough/De-Vanced). Nearly all of the code and documentation here is their work. Who wrote what, and under which licence, is in [NOTICE.md](NOTICE.md) and [ATTRIBUTION.md](ATTRIBUTION.md).
+>
+> **Verification status.** The binding, emulator E2E and screenshot evidence quoted on this page was produced by GPhotos Ultimate for its `v1.2.1` release and has **not** been re-run for this repository. Changes made here so far (regrouped Morphe Settings with search and a Storage & Library card, dynamic color switch, custom package name option, timed-boost chip fix) are covered by the offline and JUnit suites only.
 
 ---
 
 <a id="one-click-install"></a>
 ## ⚡ Install in Three Steps (Non-Root &amp; Root)
 
-1. **Add Source to Morphe Manager** — Tap **[Add to Morphe Manager](https://morphe.software/add-source?github=mjyoke1111/gphotos-ultimate&name=GPhotos%20Ultimate)** (or paste `https://mjyoke1111.github.io/gphotos-ultimate/patches-bundle.json` inside **Morphe Manager → Settings → Sources → Add GitHub repo: `mjyoke1111/gphotos-ultimate`**).
+1. **Add Source to Morphe Manager** — Tap **[Add to Morphe Manager](https://morphe.software/add-source?github=likhsout/google-photos-morphe-v2&name=Google%20Photos%20Morphe%20V2)** (or paste `https://likhsout.github.io/google-photos-morphe-v2/patches-bundle.json` inside **Morphe Manager → Settings → Sources → Add GitHub repo: `likhsout/google-photos-morphe-v2`**).
 2. **Select Stock Google Photos &amp; Patches** — Target Google Photos `8.0.0.1011730683` through `8.4.0`. Core backup, GmsCore, toolkit, privacy, and USB scanning defaults stay enabled; toggle any of the **6 opt-in Ultimate patches** (`Full-Speed Background Network`, `Backup Health & Pipeline Ledger`, `Storage Rescue Planner`, `Library Power`, `Comfort & Cleanup`, `Flag Snapshots & Diff`) or install them all cleanly.
 3. **Install &amp; Verify Checksums** — Install alongside **[Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases)** (`7.5.0`, non-root) or disable `GmsCore support` for rooted native Play Services, then open **Google Photos → Settings → Morphe Settings**. Every release ships `SHA256SUMS` and GitHub build provenance:
 
 ```bash
-curl -fsSLO https://github.com/mjyoke1111/gphotos-ultimate/releases/download/v1.2.1/patches-1.2.1.mpp
-curl -fsSLO https://github.com/mjyoke1111/gphotos-ultimate/releases/download/v1.2.1/SHA256SUMS
+gh release download --repo likhsout/google-photos-morphe-v2 --pattern 'patches-*.mpp' --pattern SHA256SUMS
 sha256sum -c SHA256SUMS
-gh attestation verify patches-1.2.1.mpp --repo mjyoke1111/gphotos-ultimate
+gh attestation verify patches-*.mpp --repo likhsout/google-photos-morphe-v2
 ```
 
 ---
 
 <a id="why-gphotos-ultimate"></a>
-## 🏆 Why GPhotos Ultimate Outperforms Every Offering
+## 🏆 Why Google Photos Morphe V2 Outperforms Every Offering
 
-| Capability | Stock Photos | Legacy ReVanced Forks | Upstream MGP (`v1.20.0`) | **GPhotos Ultimate** |
+| Capability | Stock Photos | Legacy ReVanced Forks | Upstream MGP (`v1.20.0`) | **Google Photos Morphe V2** |
 |---|:---:|:---:|:---:|:---:|
 | **Modular 22-patch bundle (`8.0.0–8.4.0`)** | — | ❌ Monolithic / stale | ✅ 16 patches | ✅ **Full 16 MGP + 6 Ultimate patches** |
 | **Unlimited Pixel XL / Pixel 5 backup spoof** | ❌ | Single spoof | ✅ | ✅ **Auto + per-mode Pixel XL / Pixel 5** |
@@ -137,7 +135,7 @@ Captured automatically from patched Google Photos APKs running alongside MicroG-
 | <img src="docs/assets/screenshots/emu-06-comfort.png" width="210" alt="Comfort & Cleanup" /> | <img src="docs/assets/screenshots/emu-07-flag-snapshots.png" width="210" alt="Flag Snapshots" /> | <img src="docs/assets/screenshots/emu-08-storage-rescue.png" width="210" alt="Storage Rescue v1" /> | <img src="docs/assets/screenshots/emu-09-library-power.png" width="210" alt="Library Power v1" /> |
 
 <p align="center">
-  <img src="docs/assets/brand/poster.png" alt="GPhotos Ultimate Three-Layer Architecture & Verification Poster" width="100%" />
+  <img src="docs/assets/brand/poster.png" alt="Google Photos Morphe V2 Three-Layer Architecture & Verification Poster" width="100%" />
 </p>
 
 ---
@@ -166,26 +164,21 @@ Currently **`22` patches** across **1 package** — full details and options in 
 
 ---
 
-## 🗂 MJYOKE Morphe Ecosystem &amp; Documentation
+## 🗂 Lineage &amp; Documentation
 
 | Project | Scope | Latest | Link |
 |---|---|---|---|
-| **GPhotos Ultimate** *(this repo)* | Modular **22-patch** bundle for Google Photos (`8.0.0–8.4.0`) | [`v1.2.1`](https://github.com/mjyoke1111/gphotos-ultimate/releases/latest) | [`mjyoke1111/gphotos-ultimate`](https://github.com/mjyoke1111/gphotos-ultimate) · [Homepage](https://mjyoke1111.github.io/gphotos-ultimate/) |
-| **X Enhanced** | Focused **79-patch** bundle for X (`12.48.1–12.51.0-prod.01`) | [`v4.2.0`](https://github.com/mjyoke1111/x-enhanced/releases/latest) | [`mjyoke1111/x-enhanced`](https://github.com/mjyoke1111/x-enhanced) · [Homepage](https://mjyoke1111.github.io/x-enhanced/) |
-| **MJYOKE Morphe Patches** | Unified **101-patch** 1-tap source bundling both GPhotos Ultimate &amp; X Enhanced | [`v4.3.0`](https://github.com/mjyoke1111/mjyoke-morphe-patches/releases/latest) | [`mjyoke1111/mjyoke-morphe-patches`](https://github.com/mjyoke1111/mjyoke-morphe-patches) · [Homepage](https://mjyoke1111.github.io/mjyoke-morphe-patches/) |
+| **Google Photos Morphe V2** *(this repo)* | Modular **22-patch** bundle for Google Photos (`8.0.0–8.4.0`) | [latest](https://github.com/likhsout/google-photos-morphe-v2/releases/latest) | [`likhsout/google-photos-morphe-v2`](https://github.com/likhsout/google-photos-morphe-v2) |
+| **GPhotos Ultimate** *(direct source)* | The bundle this repository continues: Ultimate features, tests, docs and release tooling | `v1.2.2` | [`mjyoke1111/gphotos-ultimate`](https://github.com/mjyoke1111/gphotos-ultimate) |
+| **Morphe Google Photos (MGP)** | The 16-patch base, Morphe Settings and Toolkit | `v1.20.0` (archived) | [`Akash-Sriram/morphe-google-photos`](https://github.com/Akash-Sriram/morphe-google-photos) |
+| **De-Vanced** | Original patching foundation | — | [`RookieEnough/De-Vanced`](https://github.com/RookieEnough/De-Vanced) |
 
-- **[Interactive Showcase &amp; Full-Speed Simulator](https://mjyoke1111.github.io/gphotos-ultimate/)** — Live Morphe setup, filterable 22-patch index, simulator &amp; lightbox.
+- **[Interactive Showcase &amp; Full-Speed Simulator](https://likhsout.github.io/google-photos-morphe-v2/)** — Live Morphe setup, filterable 22-patch index, simulator &amp; lightbox.
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** — Three-layer Kotlin/Java/Toolkit architecture, fingerprint risk map &amp; invariants.
 - **[docs/TESTING.md](docs/TESTING.md)** · **[docs/STATUS.md](docs/STATUS.md)** · **[COMMANDS.md](COMMANDS.md)** — Verification ledger, reproducible Colab E2E guide, and commands runbook.
 - **[docs/RELEASING.md](docs/RELEASING.md)** · **[SECURITY.md](SECURITY.md)** · **[CONTRIBUTING.md](CONTRIBUTING.md)** · **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** · **[NOTICE.md](NOTICE.md)** — Dual-channel `semantic-release`, trust boundaries, and upstream attributions.
 
-## Support
+## Support the original authors
 
-<p align="center">
-  If <strong>GPhotos Ultimate</strong> saves you time, consider supporting ongoing development:
-</p>
-<p align="center">
-  <a href="https://buymeacoffee.com/mjyoke1111" target="_blank" rel="noopener noreferrer">
-    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48">
-  </a>
-</p>
+Most of this bundle is the work of the upstream projects. If it saves you time, support them:
+[mjyoke1111 (GPhotos Ultimate)](https://buymeacoffee.com/mjyoke1111) · [Akash Sriram (Morphe Google Photos)](https://github.com/Akash-Sriram) · [Morphe](https://github.com/MorpheApp).

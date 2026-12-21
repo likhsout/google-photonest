@@ -304,7 +304,7 @@ A section with no test for its OFF state is not finished — that is the whole p
 `upstream` remote is already configured:
 
 ```
-origin    github.com/mjyoke1111/gphotos-ultimate
+origin    github.com/likhsout/google-photos-morphe-v2
 upstream  github.com/Akash-Sriram/morphe-google-photos
 ```
 

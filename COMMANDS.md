@@ -1,6 +1,6 @@
-# GPhotos Ultimate — Commands Runbook
+# Google Photos Morphe V2 — Commands Runbook
 
-Quick-reference commands for testing, building, verifying bindings, running Android emulator E2E, and releasing `mjyoke1111/gphotos-ultimate`.
+Quick-reference commands for testing, building, verifying bindings, running Android emulator E2E, and releasing `likhsout/google-photos-morphe-v2`.
 
 > This repository publishes **source + Morphe patch bundles (`.mpp`) only** — it never hosts or distributes patched Google Photos APKs (see [NOTICE.md](NOTICE.md)).
 
@@ -72,28 +72,27 @@ Releases are automated via `semantic-release` (`.github/workflows/release.yml`) 
 
 ```bash
 # Ad-hoc manual .mpp build (no release)
-gh workflow run build.yml --repo mjyoke1111/gphotos-ultimate -f ref=main -f upload_artifact=true
+gh workflow run build.yml --repo likhsout/google-photos-morphe-v2 -f ref=main -f upload_artifact=true
 
 # Preview next semantic version (dry run)
-gh workflow run release.yml --repo mjyoke1111/gphotos-ultimate --ref main -f bump=auto -f dry_run=true
+gh workflow run release.yml --repo likhsout/google-photos-morphe-v2 --ref main -f bump=auto -f dry_run=true
 
 # Force a specific bump on main
-gh workflow run release.yml --repo mjyoke1111/gphotos-ultimate --ref main -f bump=patch -f dry_run=false
+gh workflow run release.yml --repo likhsout/google-photos-morphe-v2 --ref main -f bump=patch -f dry_run=false
 ```
 
 ### Verify a downloaded release bundle
 
 ```bash
-curl -fsSLO https://github.com/mjyoke1111/gphotos-ultimate/releases/download/v1.2.1/patches-1.2.1.mpp
-curl -fsSLO https://github.com/mjyoke1111/gphotos-ultimate/releases/download/v1.2.1/SHA256SUMS
+gh release download --repo likhsout/google-photos-morphe-v2 --pattern 'patches-*.mpp' --pattern SHA256SUMS
 sha256sum -c SHA256SUMS
-gh attestation verify patches-1.2.1.mpp --repo mjyoke1111/gphotos-ultimate
+gh attestation verify patches-*.mpp --repo likhsout/google-photos-morphe-v2
 ```
 
 ### Force jsDelivr CDN cache refresh (Morphe Manager)
 
 ```bash
 for f in patches-bundle.json patches-bundle.png patches-list.json README.md PATCHES.md; do
-  curl -fsS "https://purge.jsdelivr.net/gh/mjyoke1111/gphotos-ultimate@main/${f}"
+  curl -fsS "https://purge.jsdelivr.net/gh/likhsout/google-photos-morphe-v2@main/${f}"
 done
 ```

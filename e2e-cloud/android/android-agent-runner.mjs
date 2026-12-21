@@ -95,7 +95,7 @@ async function main() {
       const llmRes = await callChatJson({
         systemPrompt:
           'You are an Android QA tester using agent-device. Reply with JSON: {"action": "press"|"back"|"scroll_down"|"finish", "ref": string|null, "goal_completed": boolean, "findings": [{"severity": "high"|"medium", "title": string, "details": string}]}.',
-        userText: `Explore GPhotos Ultimate Morphe Settings (Full-Speed Network, Backup Health, Storage Rescue, Library Power, Comfort, Flag Snapshots).\nAccessibility snapshot:\n${snap.stdout.slice(0, 6000)}`,
+        userText: `Explore Google Photos Morphe V2 Morphe Settings (Full-Speed Network, Backup Health, Storage Rescue, Library Power, Comfort, Flag Snapshots).\nAccessibility snapshot:\n${snap.stdout.slice(0, 6000)}`,
         imageBase64Jpeg: pngB64 || null,
         maxTokens: 450,
       });

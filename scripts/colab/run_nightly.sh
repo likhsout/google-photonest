@@ -5,7 +5,7 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 NOTEBOOK="${SCRIPT_DIR}/build_factory.ipynb"
-REPO_SLUG="mjyoke1111/gphotos-ultimate"; REF="main"; SESSION="gphotos-nightly-$(date -u +%Y%m%dT%H%M)"
+REPO_SLUG="likhsout/google-photos-morphe-v2"; REF="main"; SESSION="gphotos-nightly-$(date -u +%Y%m%dT%H%M)"
 OUT_DIR="${REPO_ROOT}/dist/nightly"; UPLOAD_RELEASE="0"; RELEASE_TAG=""; KEEP_SESSION="0"; TOKEN_FILE=""
 
 usage() { echo "Usage: run_nightly.sh [--ref REF] [--session NAME] [--out DIR] [--upload-release] [--release-tag TAG] [--token-file PATH] [--keep-session] [--repo OWNER/NAME]"; }
