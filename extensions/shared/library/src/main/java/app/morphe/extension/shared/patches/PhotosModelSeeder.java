@@ -501,7 +501,7 @@ public final class PhotosModelSeeder {
         if (!isLarge) {
             Drawable bk = PhenotypeFlagManager.getStockDrawable(activity, "quantum_gm_ic_arrow_back_vd_theme_24", theme.textPrimary);
             View btnBack = createHeaderIconButton(activity, bk != null ? bk : new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_ARROW_BACK, theme.textPrimary), d, theme, "Navigate back", dialog::dismiss);
-            margins((LinearLayout.LayoutParams) btnBack.getLayoutParams(), dp(d, -8), 0, dp(d, 4), 0); topBar.addView(btnBack);
+            margins(btnBack, dp(d, -8), 0, dp(d, 4), 0); topBar.addView(btnBack);
         } else {
             topBar.addView(margins(iconWell(activity, d, new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_DOWNLOAD, theme.onPrimaryContainer), theme.primaryContainer, 10f, 36, 20), 0, 0, dp(d, 10), 0));
         }

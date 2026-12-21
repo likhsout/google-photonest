@@ -338,7 +338,7 @@ public class NativeToolkitDialog {
             Drawable back = PhenotypeFlagManager.getStockDrawable(activity, "quantum_gm_ic_arrow_back_vd_theme_24", theme.textPrimary);
             if (back == null) back = new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_ARROW_BACK, theme.textPrimary);
             View b = createHeaderIconButton(activity, back, d, theme, "Navigate back", dialog::dismiss);
-            margins((LinearLayout.LayoutParams) b.getLayoutParams(), dp(d, -8), 0, dp(d, 4), 0);
+            margins(b, dp(d, -8), 0, dp(d, 4), 0);
             topBar.addView(b);
         } else {
             topBar.addView(margins(iconWell(activity, d,
@@ -412,9 +412,9 @@ public class NativeToolkitDialog {
 
         TextView btnResume = pillButton(activity, d, theme, "Resume", theme.primary, theme.onPrimary, theme.primary, 12f,
                 () -> ExportForegroundService.resumeExport(activity));
-        margins((LinearLayout.LayoutParams) btnResume.getLayoutParams(), dp(d, 8), 0, 0, 0);
+        margins(btnResume, dp(d, 8), 0, 0, 0);
         TextView btnQueue = pillButton(activity, d, theme, "View Queue", false, () -> ExportQueueDialog.show(activity, d, theme));
-        margins((LinearLayout.LayoutParams) btnQueue.getLayoutParams(), dp(d, 8), 0, 0, 0);
+        margins(btnQueue, dp(d, 8), 0, 0, 0);
         banner.addView(btnResume); banner.addView(btnQueue);
 
         Runnable sync = () -> {
@@ -957,7 +957,7 @@ public class NativeToolkitDialog {
         tvStudioBadge.setBackground(roundedDrawable(theme.primaryContainer, 8 * d));
         tvStudioBadge.setLayoutParams(margins(lp(WRAP, WRAP), dp(d, 8), 0, 0, 0)); fsTop.addView(tvStudioBadge);
         TextView btnReset = smallPill(activity, d, theme, "Reset", theme.surfaceContainer, theme.primary, theme.cardBorder, 8f, 10.5f, 0, 8, 2, null);
-        margins((LinearLayout.LayoutParams) btnReset.getLayoutParams(), p6, 0, 0, 0);
+        margins(btnReset, p6, 0, 0, 0);
         fsTop.addView(btnReset); fsTop.addView(spacer(activity));
 
         String[] catTitles = {"Time & Dimensions (4)", "Media & Storage (4)", "Status & Flags (6)", "Search & Sort (4)"};
@@ -1111,11 +1111,11 @@ public class NativeToolkitDialog {
         TextView btnSort = smallPill(activity, d, theme, currentSortOrder.shortLabel, theme.surfaceContainer, theme.textPrimary, theme.cardBorder, 8f, 11.5f, 0, 10, 5, null);
         TextView btnView = smallPill(activity, d, theme, ui.isGridViewRef[0] ? "Grid" : "List", theme.primaryContainer, theme.onPrimaryContainer, theme.cardBorderActive, 8f, 11.5f, 0, 10, 5, null);
         bindSortClick(activity, btnSort, d, theme, ui); bindViewClick(activity, btnView, d, theme, ui, false);
-        margins((LinearLayout.LayoutParams) btnSort.getLayoutParams(), dp(d, 6), 0, 0, 0); tb.addView(btnSort);
-        margins((LinearLayout.LayoutParams) btnView.getLayoutParams(), dp(d, 6), 0, 0, 0); tb.addView(btnView);
+        margins(btnSort, dp(d, 6), 0, 0, 0); tb.addView(btnSort);
+        margins(btnView, dp(d, 6), 0, 0, 0); tb.addView(btnView);
         TextView btnScan = smallPill(activity, d, theme, "Apply & Scan", theme.primary, theme.onPrimary, theme.primary, 10f, 11.5f, 0, 12, 5,
                 () -> { if (ui.runScanRef[0] != null) ui.runScanRef[0].run(); });
-        margins((LinearLayout.LayoutParams) btnScan.getLayoutParams(), dp(d, 8), 0, 0, 0); tb.addView(btnScan);
+        margins(btnScan, dp(d, 8), 0, 0, 0); tb.addView(btnScan);
         canvas.addView(tb); attachProgressViews(activity, canvas, d, theme);
         canvas.addView(makeScrollPane(activity, ui.resultsListContainer, 0, 0, 0, 0, lp(MATCH, MATCH)));
         root.addView(canvas);
@@ -1677,12 +1677,12 @@ public class NativeToolkitDialog {
         TextView btnBg = smallPill(activity, d, theme, "Background", theme.surfaceContainer, theme.textPrimary, theme.cardBorder, 12f, 12f, 36, 12, 6, () -> {
             try { dlg.dismiss(); } catch (Throwable ignored) {} toast(activity, "Export continuing in background. Check notifications.");
         });
-        margins((LinearLayout.LayoutParams) btnBg.getLayoutParams(), dp(d, 8), 0, 0, 0);
+        margins(btnBg, dp(d, 8), 0, 0, 0);
         TextView[] btnCancelRef = new TextView[1];
         TextView btnCancel = smallPill(activity, d, theme, "Cancel", Color.TRANSPARENT, theme.textSecondary, Color.TRANSPARENT, 12f, 12f, 36, 12, 6, () -> {
             if (btnCancelRef[0] != null) btnCancelRef[0].setText("Cancelling..."); ExportForegroundService.cancelExport(activity);
         });
-        margins((LinearLayout.LayoutParams) btnCancel.getLayoutParams(), dp(d, 6), 0, 0, 0);
+        margins(btnCancel, dp(d, 6), 0, 0, 0);
         btnCancelRef[0] = btnCancel;
         btnRow.addView(btnQueue); btnRow.addView(btnBg); btnRow.addView(btnCancel); pRoot.addView(btnRow);
 
@@ -1758,7 +1758,7 @@ public class NativeToolkitDialog {
             LinearLayout tagRow = row(activity, Gravity.CENTER_VERTICAL); tagRow.setLayoutParams(margins(lp(MATCH, WRAP), 0, dp(d, 10), 0, 0));
             etTag.setLayoutParams(lp(0, WRAP, 1f));
             TextView btnRand = pillButton(activity, d, theme, "Randomize", theme.card, theme.textPrimary, theme.cardBorder, 14f, () -> etTag.setText(randomStampValue()));
-            margins((LinearLayout.LayoutParams) btnRand.getLayoutParams(), dp(d, 8), 0, 0, 0);
+            margins(btnRand, dp(d, 8), 0, 0, 0);
             tagRow.addView(etTag); tagRow.addView(btnRand); content.addView(tagRow);
         }
         StorageScanner.AccountInfo acc = currentAccount;
@@ -2040,7 +2040,7 @@ public class NativeToolkitDialog {
             for (StorageScanner.MediaItem it : allItems) if (it.clusterId == item.clusterId) members.add(it);
             if (members.size() > 1) {
                 LinearLayout clusterBox = addSurfaceCard(a, content, d, t, 12f, 12, 0);
-                margins((LinearLayout.LayoutParams) clusterBox.getLayoutParams(), 0, dp(d, 10), 0, 0);
+                margins(clusterBox, 0, dp(d, 10), 0, 0);
                 clusterBox.addView(tv(a, "Visual Similarity Cluster #" + item.clusterId + " (" + members.size() + " items)", 12.5f, t.primary, true));
                 TextView tvDesc = tv(a, "Tap any candidate to inspect details. Keep the best quality photo and delete the rest.", 11f, t.textSecondary, false);
                 tvDesc.setPadding(0, dp(d, 2), 0, dp(d, 8)); clusterBox.addView(tvDesc);
@@ -2066,7 +2066,7 @@ public class NativeToolkitDialog {
                             if (onSelectionChanged != null) onSelectionChanged.run();
                             toast(a, "Selected " + cnt + " duplicates for deletion/archive"); dlg.dismiss();
                         });
-                margins((LinearLayout.LayoutParams) btnKeep.getLayoutParams(), 0, dp(d, 10), 0, 0); clusterBox.addView(btnKeep);
+                margins(btnKeep, 0, dp(d, 10), 0, 0); clusterBox.addView(btnKeep);
             }
         }
 
@@ -2082,7 +2082,7 @@ public class NativeToolkitDialog {
         syncSel.run();
         clickable(btnToggle, () -> { if (!selectedKeys.remove(itemKey)) selectedKeys.add(itemKey); syncSel.run(); if (onSelectionChanged != null) onSelectionChanged.run(); });
         TextView btnDone = smallPill(a, d, t, "Close", Color.TRANSPARENT, t.primary, Color.TRANSPARENT, 10f, 12f, 38, 12, 8, dlg::dismiss);
-        margins((LinearLayout.LayoutParams) btnDone.getLayoutParams(), dp(d, 8), 0, 0, 0);
+        margins(btnDone, dp(d, 8), 0, 0, 0);
         footer.addView(btnToggle); footer.addView(btnDone); content.addView(footer);
         dlg.setOnDismissListener(x -> previewIv.setImageDrawable(null)); dlg.show();
     }
@@ -2125,7 +2125,7 @@ public class NativeToolkitDialog {
             if (totalPages > 1) addNavButtons(a, r, pageRef, totalPages, d, t, reRender);
             r.addView(spacer(a));
             TextView btnSel = smallPill(a, d, t, selTxt, t.surfaceContainer, allPageSel ? t.primary : t.textPrimary, Color.TRANSPARENT, 8f, 11f, 0, 8, 4, togglePageSel);
-            margins((LinearLayout.LayoutParams) btnSel.getLayoutParams(), dp(d, 4), 0, 0, 0);
+            margins(btnSel, dp(d, 4), 0, 0, 0);
             r.addView(btnSel); bar.addView(r); return bar;
         }
         LinearLayout r1 = pad(row(a, Gravity.CENTER_VERTICAL), dp(d, 2), 0, dp(d, 2), dp(d, 4));

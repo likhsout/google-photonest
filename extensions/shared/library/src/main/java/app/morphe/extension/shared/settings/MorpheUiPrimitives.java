@@ -307,7 +307,7 @@ public final class MorpheUiPrimitives {
         LinearLayout hdr = pad(row(a), dp(d, 20), dp(d, 20), dp(d, 20), dp(d, 8));
         hdr.addView(tv(a, title, 17.5f, t.textPrimary, true), lp(0, WRAP, 1f));
         View btnClose = createHeaderIconButton(a, new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_CLOSE, t.textSecondary), d, t, "Close", dlg::dismiss);
-        margins((LinearLayout.LayoutParams) btnClose.getLayoutParams(), 0, 0, dp(d, -8), 0);
+        margins(btnClose, 0, 0, dp(d, -8), 0);
         hdr.addView(btnClose); root.addView(hdr);
         if (customView != null) root.addView(customView);
         dlg.setContentView(root);

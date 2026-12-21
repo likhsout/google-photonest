@@ -201,6 +201,10 @@ public final class FixRegressionTest {
         check(dialog.contains("\"Action Failed\""),
                 "NativeToolkitDialog missing AlertDialog for long action failures (#99)");
 
+        // Toolkit failed to open: margins() was handed getLayoutParams() of views that had none yet (NPE).
+        check(!dialog.contains(".getLayoutParams(), dp("),
+                "NativeToolkitDialog must use the null-safe margins(view, ...) helper, not margins(view.getLayoutParams(), ...)");
+
         String gmsSupport = Files.readString(
                 repoDir.resolve("patches/src/main/kotlin/app/morphe/patches/googlephotos/misc/gms/GmsCoreSupportPatch.kt"),
                 StandardCharsets.UTF_8);
