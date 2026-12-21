@@ -1,3 +1,9 @@
+## [1.4.2](https://github.com/likhsout/google-photonest/compare/v1.4.1...v1.4.2) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** settings under camera cut-out, AI models with custom package names, map hook safety ([3ae8a0e](https://github.com/likhsout/google-photonest/commit/3ae8a0ed723c218ff3624c79738913daf2e42e6b))
+
 ## [1.4.1](https://github.com/likhsout/google-photonest/compare/v1.4.0...v1.4.1) (2026-12-21)
 
 ### 🐛 Bug Fixes
