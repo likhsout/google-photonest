@@ -2,7 +2,7 @@
   <defs><clipPath id="frame"><rect width="1600" height="920"/></clipPath></defs>
   <rect width="1600" height="920" fill="#0E2A24"/>
   <g clip-path="url(#frame)">
-    <path d="M1300 470 L1300 80 A 195.0 195.0 0 0 1 1300 470 Z" fill="#F6A93F" transform="rotate(0 1300 470)"/><path d="M1300 470 L1300 80 A 195.0 195.0 0 0 1 1300 470 Z" fill="#E0662F" transform="rotate(90 1300 470)"/><path d="M1300 470 L1300 80 A 195.0 195.0 0 0 1 1300 470 Z" fill="#2FA283" transform="rotate(180 1300 470)"/><path d="M1300 470 L1300 80 A 195.0 195.0 0 0 1 1300 470 Z" fill="#F3DDAA" transform="rotate(270 1300 470)"/>
+    <path d="M1230 460 L1230 150 A 155 155 0 0 1 1230 460 Z" fill="#F6A93F" transform="rotate(0 1230 460)"/><path d="M1230 460 L1230 150 A 155 155 0 0 1 1230 460 Z" fill="#E0662F" transform="rotate(90 1230 460)"/><path d="M1230 460 L1230 150 A 155 155 0 0 1 1230 460 Z" fill="#2FA283" transform="rotate(180 1230 460)"/><path d="M1230 460 L1230 150 A 155 155 0 0 1 1230 460 Z" fill="#F3DDAA" transform="rotate(270 1230 460)"/>
   </g>
   <g font-family="Geist, 'DejaVu Sans', sans-serif">
     <g transform="translate(96 84)">
