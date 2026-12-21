@@ -192,8 +192,8 @@
         <a href="#why">Compare</a>
         <a href="#patches">22 Patches</a>
         <a href="#engine">Engine Lab</a>
-        <a href="#architecture">Engineering</a>
-        <a href="#evidence">Live Proof</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#evidence">Verification</a>
         <a href="#install">Install</a>
       </nav>
       <div class="nav-actions">
@@ -258,24 +258,25 @@
     <section id="why">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">No Compromises</span>
+          <span class="eyebrow">At a glance</span>
           <h2>How it compares</h2>
-          <p class="lead">Honest feature-by-feature comparison against Stock Google Photos, legacy ReVanced forks, and standard upstream MGP.</p>
+          <p class="lead">What this bundle adds on top of stock Google Photos and of Morphe Google Photos, the 16-patch base it builds on. Everything in the last column that says "optional" is off until you switch it on.</p>
         </div>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Feature comparison table">
           <table>
             <thead>
-              <tr><th>Capability</th><th>Stock Photos</th><th>Legacy Forks</th><th>Upstream MGP</th><th class="col-win">Google Photonest</th></tr>
+              <tr><th>Capability</th><th>Stock Photos</th><th>Morphe Google Photos</th><th class="col-win">Google Photonest</th></tr>
             </thead>
             <tbody>
-              <tr><td>Unlimited Pixel XL / Pixel 5 backup spoofing</td><td>Limited</td><td>Single profile</td><td>Included</td><td class="col-win">Auto + per-mode Pixel XL / Pixel 5</td></tr>
-              <tr><td>Modular 22-patch selection (8.0.0 – 8.4.0)</td><td>—</td><td>Monolithic / stale</td><td>16 patches</td><td class="col-win">Full MGP v1.20 parity + 6 Ultimate patches</td></tr>
-              <tr><td>Background unthrottled transfer + Timed Boost</td><td>Doze throttled</td><td>None</td><td>None</td><td class="col-win">DataSync FGS, 1h/3h Boost, Window, Thermal Guard</td></tr>
-              <tr><td>Backup Health &amp; read-only Pipeline Ledger</td><td>Opaque spinner</td><td>None</td><td>None</td><td class="col-win">Error classifier + SQLite/GmsCore/Doze self-check</td></tr>
-              <tr><td>Storage Rescue dry-run quota &amp; space audit</td><td>No dry-run</td><td>None</td><td>None</td><td class="col-win">Zero-mutation dry-run planner + keep-days/RAW skip</td></tr>
-              <tr><td>Library Power Smart Views, date audit &amp; export</td><td>Manual search</td><td>None</td><td>None</td><td class="col-win">Smart views, &gt;24h drift check, v1 JSON manifest</td></tr>
-              <tr><td>Comfort Declutter (7 switches) &amp; Flag Snapshots</td><td>Forced upsells</td><td>No rollback</td><td>Raw flags only</td><td class="col-win">7 declutter cards + diff/import/export rollback</td></tr>
-              <tr><td>Real dual-APK Android 10 emulator verification</td><td>First-party</td><td>Rare / manual</td><td>Build-only CI</td><td class="col-win">Offline suites + JUnit in CI on every push; emulator E2E last run upstream (GPhotos Ultimate v1.2.1)</td></tr>
+              <tr><td>Device spoofing for backup behaviour</td><td>—</td><td>Included</td><td class="col-win">Included, automatic or per-mode profile</td></tr>
+              <tr><td>Selectable patches (8.0.0 – 8.4.0)</td><td>—</td><td>16</td><td class="col-win">22: the same 16 plus 6 opt-in add-ons from GPhotos Ultimate</td></tr>
+              <tr><td>Background transfer boost</td><td>System-managed</td><td>—</td><td class="col-win">Optional: 1h / 3h boost, schedule window, Wi-Fi, charging and thermal guards</td></tr>
+              <tr><td>Backup health ledger</td><td>—</td><td>—</td><td class="col-win">Optional, read-only</td></tr>
+              <tr><td>Storage Rescue planner</td><td>—</td><td>—</td><td class="col-win">Optional, read-only, estimates only</td></tr>
+              <tr><td>Library Power views, date-drift preview, export</td><td>—</td><td>—</td><td class="col-win">Optional, read-only</td></tr>
+              <tr><td>Declutter switches and flag snapshots</td><td>—</td><td>Flag manager</td><td class="col-win">7 switches, snapshot, diff and restore</td></tr>
+              <tr><td>Morphe Settings layout</td><td>—</td><td>Included</td><td class="col-win">Regrouped and searchable, Storage &amp; Library card, dynamic color switch</td></tr>
+              <tr><td>Testing</td><td>First-party</td><td>Build CI</td><td class="col-win">Offline suites and JUnit in CI on every push; emulator run last done upstream (GPhotos Ultimate v1.2.1)</td></tr>
             </tbody>
           </table>
         </div>
@@ -285,9 +286,9 @@
     <section id="patches">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Modular Bundle Architecture</span>
-          <h2>All 22 Selectable Patches in Morphe Manager</h2>
-          <p class="lead">Every MGP v1.20 patch plus six dedicated opt-in Ultimate patches. All six Ultimate engines default OFF so stock behavior stays pure until enabled.</p>
+          <span class="eyebrow">Patches</span>
+          <h2>All 22 patches</h2>
+          <p class="lead">The 16 Morphe Google Photos patches plus six opt-in add-ons. The six add-ons are off by default and do nothing until you enable them.</p>
         </div>
         <div class="filter-bar">
           <div class="filter-tabs" role="tablist" aria-label="Filter patches by group">
@@ -306,9 +307,9 @@
     <section id="engine">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Full-Speed Network v2 Lab</span>
-          <h2>Simulate Schedule Windows &amp; Thermal Protection</h2>
-          <p class="lead">Interactive browser replica of <code>FullSpeedSchedule.java</code> and <code>ThermalGovernor</code> hysteresis rules shipped in the APK.</p>
+          <span class="eyebrow">Full-speed network</span>
+          <h2>Try the schedule and thermal rules</h2>
+          <p class="lead">A browser model of the schedule and thermal rules in <code>FullSpeedSchedule.java</code> and <code>ThermalGovernor</code>. It shows how the logic decides; it does not measure a real device.</p>
         </div>
         <div class="sim-grid">
           <div class="card">
@@ -346,7 +347,7 @@
     <section id="architecture">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Extreme Optimization</span>
+          <span class="eyebrow">Architecture</span>
           <h2>How the bundle is built</h2>
           <p class="lead">Three layers: Kotlin patches that bind symbols at patch time, a Java runtime extension for the in-app screens, and the toolkit. The size figures below were measured by GPhotos Ultimate against its baseline <code>c68bdb0</code>; they describe that refactor, not work done in this repository.</p>
         </div>
@@ -384,8 +385,8 @@
     <section id="install">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">Zero-Guesswork Setup</span>
-          <h2>Install in Three Minutes &amp; Verify Every Byte</h2>
+          <span class="eyebrow">Setup</span>
+          <h2>Install, then verify the download</h2>
         </div>
         <div class="grid-2" style="margin-bottom:18px">
           <div class="card">
@@ -397,8 +398,8 @@
             </div>
           </div>
           <div class="card">
-            <h3>Verify Signed Release Checksums</h3>
-            <p class="muted">Every release bundle publishes deterministic <code>SHA256SUMS</code> and GitHub build provenance attestations.</p>
+            <h3>Verify release checksums</h3>
+            <p class="muted">Every release publishes <code>SHA256SUMS</code> and a GitHub build provenance attestation.</p>
             <div class="code-box" style="margin-top:12px">
               <pre id="sha256-snippet">$ gh release download --repo likhsout/google-photonest --pattern 'patches-*.mpp' --pattern SHA256SUMS &amp;&amp; sha256sum -c SHA256SUMS</pre>
               <button id="copy-sha-btn" class="btn btn--secondary btn--sm" type="button">Copy Cmd</button>
