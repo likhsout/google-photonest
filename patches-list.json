@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -1165,7 +1165,7 @@
         {
           "key": "package-name",
           "title": "Package name",
-          "description": "Select a preset or tap the field to type a custom package name. Presets: Morphe default (app.morphe.android.apps.photos), Official (com.google.android.apps.photos), Clone (app.morphe.android.apps.photos.clone).",
+          "description": "Select a preset. To type your own name, use \"Custom package name\" below. Presets: Morphe default (app.morphe.android.apps.photos), Official (com.google.android.apps.photos), Clone (app.morphe.android.apps.photos.clone).",
           "required": false,
           "type": "kotlin.String",
           "default": "app.morphe.android.apps.photos",
@@ -1174,6 +1174,15 @@
             "Official package": "com.google.android.apps.photos",
             "Clone variant": "app.morphe.android.apps.photos.clone"
           }
+        },
+        {
+          "key": "custom-package-name",
+          "title": "Custom package name",
+          "description": "Optional. Type your own package name (for example com.example.photos). When filled in, it overrides the \"Package name\" preset above. Leave empty to use the preset. Needs at least two dot-separated parts, each starting with a letter.",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
         }
       ]
     },

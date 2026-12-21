@@ -1,3 +1,10 @@
+## [1.3.0](https://github.com/likhsout/google-photonest/compare/v1.2.2...v1.3.0) (2026-12-21)
+
+### ✨ New Features
+
+* **Google Photos:** add Settings / Toolkit / Queue switcher to Morphe Settings ([a79afe3](https://github.com/likhsout/google-photonest/commit/a79afe354360400488125ce574014feedd506785))
+* **Google Photos:** regroup Morphe Settings, add search, storage card, dynamic color toggle and custom package name ([4019a2e](https://github.com/likhsout/google-photonest/commit/4019a2e0fb0c57b2ac81e08b02574a8251dd1a2a))
+
 ## [1.2.2](https://github.com/mjyoke1111/gphotos-ultimate/compare/v1.2.1...v1.2.2) (2026-12-20)
 
 ### 🐛 Bug Fixes
