@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/likhsout/google-photonest/compare/v1.4.0...v1.4.1) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** Toolkit failed to open with a NullPointerException ([ea3c5a6](https://github.com/likhsout/google-photonest/commit/ea3c5a6a2f9d9a92683543d7004eda4ecf50a0ad))
+
 ## [1.4.0](https://github.com/likhsout/google-photonest/compare/v1.3.0...v1.4.0) (2026-12-21)
 
 ### ✨ New Features

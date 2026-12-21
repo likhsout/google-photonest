@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-21T22:14:21",
-  "description": "## [1.4.0](https://github.com/likhsout/google-photonest/compare/v1.3.0...v1.4.0) (2026-12-21)\n\n### ✨ New Features\n\n* **Google Photos:** add Photonest Original icon style to Custom branding ([9aea654](https://github.com/likhsout/google-photonest/commit/9aea654fd6df73d9f03fc2da16f2178bea5520da))",
-  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.4.0/patches-1.4.0.mpp",
+  "created_at": "2026-12-21T22:40:17",
+  "description": "## [1.4.1](https://github.com/likhsout/google-photonest/compare/v1.4.0...v1.4.1) (2026-12-21)\n\n### 🐛 Bug Fixes\n\n* **Google Photos:** Toolkit failed to open with a NullPointerException ([ea3c5a6](https://github.com/likhsout/google-photonest/commit/ea3c5a6a2f9d9a92683543d7004eda4ecf50a0ad))",
+  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.4.1/patches-1.4.1.mpp",
   "signature_download_url": "",
-  "version": "1.4.0"
+  "version": "1.4.1"
 }
