@@ -85,7 +85,7 @@ The unified Colab E2E harness ([scripts/e2e/colab_e2e.py](../scripts/e2e/colab_e
 
 ## Next milestones (`v1.2+` / `v2.x`)
 
-1. **Backup Health v2:** the item-level "Not backed up" list and retry are in, not yet tested on a device. Still planned: persistent retry history, queue priority, backup schedule, 30-day ledger history.
+1. **Backup Health v2:** the item-level "Not backed up" list and retry are in; the list has run on one real phone (Photos 8.3.0), the uploads a retry starts are not confirmed on a device yet. Still planned: persistent retry history, queue priority, backup schedule, 30-day ledger history.
 2. **Storage Rescue v2:** active on-device Storage Saver re-encode + verified delete execution with undo (`v1.2+`).
 3. **Library Power v2:** live date-restore apply, embedding-based cloud dedup, and custom saved queries (`v1.2+`).
 4. **Automation:** local IF-THIS-THEN rules on new media (`v2.x`).
