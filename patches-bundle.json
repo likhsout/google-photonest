@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-22T09:52:15",
-  "description": "## [1.5.0-dev.4](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-12-22)\n\n### 🐛 Bug Fixes\n\n* **Google Photos:** stop listing uploaded items as not backed up ([8ecc35a](https://github.com/likhsout/google-photonest/commit/8ecc35aa44665179fba22d748cb054e9a3c6f68b))",
-  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.5.0-dev.4/patches-1.5.0-dev.4.mpp",
+  "created_at": "2026-12-22T10:41:58",
+  "description": "## [1.5.0-dev.5](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.4...v1.5.0-dev.5) (2026-12-22)\n\n### ✨ New Features\n\n* **Google Photos:** export and import Morphe settings and flag overrides ([46efbb9](https://github.com/likhsout/google-photonest/commit/46efbb97fff74f1127ee8ea169f5b6c0fecfb78e))\n* **Google Photos:** tidy the Toolkit layout and use a gear icon ([1abec0d](https://github.com/likhsout/google-photonest/commit/1abec0d3e97b1902210dd00daa768a8d64577f47))",
+  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.5.0-dev.5/patches-1.5.0-dev.5.mpp",
   "signature_download_url": "",
-  "version": "1.5.0-dev.4"
+  "version": "1.5.0-dev.5"
 }

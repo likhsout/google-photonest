@@ -1,3 +1,10 @@
+## [1.5.0-dev.5](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.4...v1.5.0-dev.5) (2026-12-22)
+
+### ✨ New Features
+
+* **Google Photos:** export and import Morphe settings and flag overrides ([46efbb9](https://github.com/likhsout/google-photonest/commit/46efbb97fff74f1127ee8ea169f5b6c0fecfb78e))
+* **Google Photos:** tidy the Toolkit layout and use a gear icon ([1abec0d](https://github.com/likhsout/google-photonest/commit/1abec0d3e97b1902210dd00daa768a8d64577f47))
+
 ## [1.5.0-dev.4](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-12-22)
 
 ### 🐛 Bug Fixes
