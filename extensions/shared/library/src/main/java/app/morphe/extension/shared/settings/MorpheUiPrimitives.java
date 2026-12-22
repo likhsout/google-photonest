@@ -494,9 +494,14 @@ public final class MorpheUiPrimitives {
                     ln(c, w, h, .42f, .40f, .42f, .72f); ln(c, w, h, .58f, .40f, .58f, .72f); break;
                 case TYPE_RESTART: c.drawArc(new RectF(w * .20f, h * .20f, w * .80f, h * .80f), 125, 290, false, sp); ln(c, w, h, .50f, .12f, .50f, .46f); break;
                 case TYPE_CHECK: poly(c, w, h, false, false, .20f, .50f, .42f, .72f, .80f, .28f); break;
-                case TYPE_TOOLKIT:
-                    poly(c, w, h, true, false, .68f, .22f, .78f, .32f, .68f, .42f, .38f, .72f, .28f, .62f, .58f, .32f);
-                    ln(c, w, h, .28f, .62f, .22f, .68f); dot(c, w, h, m, .74f, .26f, .08f, true); break;
+                case TYPE_TOOLKIT: // gear: ring, hub and eight teeth
+                    dot(c, w, h, m, .50f, .50f, .25f, false); dot(c, w, h, m, .50f, .50f, .07f, true);
+                    for (int tooth = 0; tooth < 8; tooth++) {
+                        double ang = Math.PI * tooth / 4.0;
+                        float cx = (float) Math.cos(ang), cy = (float) Math.sin(ang);
+                        ln(c, w, h, .50f + cx * .23f, .50f + cy * .23f, .50f + cx * .37f, .50f + cy * .37f);
+                    }
+                    break;
                 case TYPE_LOCK:
                     c.drawArc(new RectF(w * .32f, h * .16f, w * .68f, h * .52f), 180, 180, false, sp);
                     ln(c, w, h, .32f, .34f, .32f, .50f); ln(c, w, h, .68f, .34f, .68f, .50f);

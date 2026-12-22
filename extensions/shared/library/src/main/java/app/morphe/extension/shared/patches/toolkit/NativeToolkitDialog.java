@@ -197,7 +197,8 @@ public class NativeToolkitDialog {
     private static void bindViewClick(Activity a, TextView btnView, float d, Theme theme, ToolkitSessionUi ui, boolean withIcon) {
         clickable(btnView, () -> {
             ui.isGridViewRef[0] = !ui.isGridViewRef[0];
-            btnView.setText(ui.isGridViewRef[0] ? "Grid" : "List");
+            btnView.setText(withIcon ? "" : (ui.isGridViewRef[0] ? "Grid" : "List"));
+            btnView.setContentDescription(ui.isGridViewRef[0] ? "Grid view" : "List view");
             if (withIcon) setLeftIcon(btnView, ui.isGridViewRef[0] ? MaterialVectorDrawable.TYPE_GRID : MaterialVectorDrawable.TYPE_LIST, theme.onPrimaryContainer, d, 14, 5);
             reRenderPage(a, d, theme, ui);
         });
@@ -279,6 +280,8 @@ public class NativeToolkitDialog {
                 if (ui.runScanRef[0] != null) ui.runScanRef[0].run();
             };
             bannerListenerRef[0] = attachExportBanner(activity, leftPane, d, theme, syncHub);
+            TextView tvPresets = tv(activity, "Quick presets", 11.5f, theme.textSecondary, true);
+            tvPresets.setPadding(dp(d, 2), dp(d, 10), 0, dp(d, 2)); leftPane.addView(tvPresets);
             leftPane.addView(buildQuickCleanPresets(activity, d, theme, applyPreset));
             LinearLayout storageContainer = col(activity);
             leftPane.addView(storageContainer);
@@ -349,7 +352,9 @@ public class NativeToolkitDialog {
         TextView tvTitle = tv(activity, "Google Photos Toolkit", 18f, theme.textPrimary, true);
         tvTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         titleCol.addView(tvTitle);
-        titleCol.addView(tv(activity, (currentAccount != null ? currentAccount.accountName : "No Account") + " (Active Account)", 11.5f, theme.textSecondary, false));
+        TextView tvAccount = tv(activity, currentAccount != null ? currentAccount.accountName : "No account", 12f, theme.textSecondary, false);
+        singleLine(tvAccount); tvAccount.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        titleCol.addView(tvAccount);
         topBar.addView(titleCol);
         topBar.addView(createHeaderIconButton(activity,
                 new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_REFRESH, theme.textSecondary),
@@ -393,7 +398,7 @@ public class NativeToolkitDialog {
             return new LinearLayout[]{left, right};
         }
         LinearLayout wf = col(a);
-        mainScrollRef[0] = makeScrollPane(a, wf, tbPad, dp(d, 8), tbPad, dp(d, 16), lp(MATCH, 0, 1f));
+        mainScrollRef[0] = makeScrollPane(a, wf, tbPad, dp(d, 8), tbPad, dp(d, 40), lp(MATCH, 0, 1f));
         root.addView(mainScrollRef[0]);
         return new LinearLayout[]{wf, wf};
     }
@@ -464,8 +469,8 @@ public class NativeToolkitDialog {
         ui.tvResultsStatus.setText(simOn
                 ? st[9] + " duplicate sets (" + st[8] + " duplicates selected, " + (allQueriedItems.size() - st[8])
                         + " kept) • Total " + StorageScanner.formatBytes(st[0]) + " (Consumed " + StorageScanner.formatBytes(st[2]) + ")"
-                : allQueriedItems.size() + " matched (" + StorageScanner.formatBytes(st[0]) + ") • " + st[1]
-                        + " consumed (" + StorageScanner.formatBytes(st[2]) + ") • " + st[3] + " free (" + StorageScanner.formatBytes(st[4]) + ")");
+                : allQueriedItems.size() + " matched · " + StorageScanner.formatBytes(st[0]) + "\n" + st[1]
+                        + " use quota (" + StorageScanner.formatBytes(st[2]) + ") · " + st[3] + " free of quota (" + StorageScanner.formatBytes(st[4]) + ")");
         ui.currentPageRef[0] = 0;
         if (ui.updateSelectionSummaryRef[0] != null) ui.updateSelectionSummaryRef[0].run();
         reRenderPage(activity, d, theme, ui);
@@ -567,18 +572,21 @@ public class NativeToolkitDialog {
     private static LinearLayout buildStepHeader(Activity a, LinearLayout pane, String num, String title, float d, Theme theme,
                                               TextView[] badgeOut, ImageView[] chevOut, boolean chevUp) {
         LinearLayout hdr = row(a, Gravity.CENTER_VERTICAL);
-        hdr.setMinimumHeight(dp(d, 48)); hdr.setPadding(0, dp(d, 10), 0, dp(d, 8));
-        hdr.addView(createStepBadge(a, num, 20, d, theme));
-        TextView tvTitle = tv(a, title, 14f, theme.textPrimary, true);
+        hdr.setMinimumHeight(dp(d, 52)); hdr.setPadding(0, dp(d, 16), 0, dp(d, 10));
+        hdr.addView(createStepBadge(a, num, 22, d, theme));
+        TextView tvTitle = tv(a, title, 15f, theme.textPrimary, true); singleLine(tvTitle);
         if (badgeOut != null && badgeOut.length > 1) badgeOut[1] = tvTitle;
         hdr.addView(tvTitle);
         if (badgeOut != null) {
             TextView b = pad(tv(a, "", 10.5f, theme.onPrimaryContainer, true), dp(d, 7), dp(d, 2));
             b.setBackground(roundedDrawable(theme.primaryContainer, 10 * d)); singleLine(b);
-            b.setLayoutParams(margins(lp(WRAP, WRAP), dp(d, 8), 0, dp(d, 6), 0));
-            badgeOut[0] = b; hdr.addView(b);
+            b.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams blp = lp(0, WRAP, 1f); blp.setMargins(dp(d, 8), 0, dp(d, 6), 0);
+            LinearLayout slot = row(a, Gravity.CENTER_VERTICAL); slot.setLayoutParams(blp); slot.addView(b, lp(WRAP, WRAP));
+            badgeOut[0] = b; hdr.addView(slot);
+        } else {
+            hdr.addView(spacer(a));
         }
-        hdr.addView(spacer(a));
         chevOut[0] = chevronIcon(a, chevUp ? MaterialVectorDrawable.TYPE_CHEVRON_UP : MaterialVectorDrawable.TYPE_CHEVRON_DOWN, d, theme);
         hdr.addView(chevOut[0]); pane.addView(hdr);
         return hdr;
@@ -783,9 +791,9 @@ public class NativeToolkitDialog {
     private static void buildPhoneResultsSection(Activity activity, LinearLayout rightPane, float d, Theme theme,
                                                  ToolkitSessionUi ui, TextView tvSelBadge, Runnable renderCurrentItems) {
         LinearLayout hdr = col(activity); hdr.setPadding(0, dp(d, 8), 0, dp(d, 6));
-        LinearLayout titleRow = row(activity, Gravity.CENTER_VERTICAL); titleRow.setPadding(0, dp(d, 12), 0, dp(d, 8));
-        titleRow.addView(createStepBadge(activity, "4", 20, d, theme));
-        titleRow.addView(tv(activity, "Matched Media Results", 14f, theme.textPrimary, true)); hdr.addView(titleRow);
+        LinearLayout titleRow = row(activity, Gravity.CENTER_VERTICAL); titleRow.setPadding(0, dp(d, 16), 0, dp(d, 10));
+        titleRow.addView(createStepBadge(activity, "4", 22, d, theme));
+        titleRow.addView(tv(activity, "Matched Media Results", 15f, theme.textPrimary, true)); hdr.addView(titleRow);
 
         HorizontalScrollView hCtrl = new HorizontalScrollView(activity); hCtrl.setHorizontalScrollBarEnabled(false);
         hCtrl.setLayoutParams(margins(lp(MATCH, WRAP), 0, dp(d, 1), 0, dp(d, 5)));
@@ -811,29 +819,31 @@ public class NativeToolkitDialog {
         });
         TextView btnSort = ctrlPill(activity, d, theme, currentSortOrder.shortLabel, theme.textPrimary, theme.surfaceContainer, theme.cardBorder, null);
         setLeftIcon(btnSort, MaterialVectorDrawable.TYPE_SORT, theme.primary, d, 14, 5);
-        TextView btnView = ctrlPill(activity, d, theme, ui.isGridViewRef[0] ? "Grid" : "List", theme.onPrimaryContainer, theme.primaryContainer, theme.cardBorderActive, null);
+        TextView btnView = ctrlPill(activity, d, theme, "", theme.onPrimaryContainer, theme.primaryContainer, theme.cardBorderActive, null);
+        btnView.setContentDescription(ui.isGridViewRef[0] ? "Grid view" : "List view");
         ((LinearLayout.LayoutParams) btnView.getLayoutParams()).rightMargin = 0;
-        setLeftIcon(btnView, ui.isGridViewRef[0] ? MaterialVectorDrawable.TYPE_GRID : MaterialVectorDrawable.TYPE_LIST, theme.onPrimaryContainer, d, 14, 5);
+        setLeftIcon(btnView, ui.isGridViewRef[0] ? MaterialVectorDrawable.TYPE_GRID : MaterialVectorDrawable.TYPE_LIST, theme.onPrimaryContainer, d, 16, 0);
         bindSortClick(activity, btnSort, d, theme, ui); bindViewClick(activity, btnView, d, theme, ui, true);
 
-        for (View v : new View[]{btnDup, btnKeep, btnAll, btnBatch, btnNone, btnSort, btnView}) ctrlRow.addView(v);
+        // Selection first (All, None, Smart Batch), then how the list is shown (sort, view).
+        for (View v : new View[]{btnDup, btnKeep, btnAll, btnNone, btnBatch}) ctrlRow.addView(v);
+        View gap = new View(activity); ctrlRow.addView(gap, lp(dp(d, 10), 1));
+        ctrlRow.addView(btnSort); ctrlRow.addView(btnView);
         hCtrl.addView(ctrlRow); hdr.addView(hCtrl);
 
         ui.tvResultsStatus.setText("Scanning items..."); ui.tvResultsStatus.setTextSize(12.5f);
-        ui.tvResultsStatus.setTextColor(theme.textSecondary); ui.tvResultsStatus.setPadding(0, dp(d, 4), 0, 0);
+        ui.tvResultsStatus.setTextColor(theme.textSecondary); ui.tvResultsStatus.setPadding(0, dp(d, 6), 0, dp(d, 4)); ui.tvResultsStatus.setLineSpacing(2 * d, 1.1f);
         hdr.addView(ui.tvResultsStatus); rightPane.addView(hdr); rightPane.addView(ui.resultsListContainer);
 
         ui.updateSelectionSummaryRef[0] = () -> {
             long[] st = computeStats(ui.selectedMediaKeys);
             if (st[5] <= 0) { tvSelBadge.setText("0 selected"); return; }
-            String lbl = st[5] + " sel • " + StorageScanner.formatBytes(st[6]);
-            if (st[7] > 0 && st[7] < st[6]) lbl += " (" + StorageScanner.formatBytes(st[7]) + " quota)";
-            tvSelBadge.setText(lbl);
+            tvSelBadge.setText(st[5] + " selected · " + StorageScanner.formatBytes(st[6]));
         };
     }
 
     private static TextView ctrlPill(Activity a, float d, Theme theme, String label, int fg, int bg, int stroke, Runnable onClick) {
-        TextView btn = smallPill(a, d, theme, label, bg, fg, stroke, 12f, 12f, 40, 12, 8, onClick);
+        TextView btn = smallPill(a, d, theme, label, bg, fg, stroke, 12f, 12f, 40, 10, 8, onClick);
         btn.setLayoutParams(margins(lp(WRAP, WRAP), 0, 0, dp(d, 6), 0));
         return btn;
     }
@@ -1482,7 +1492,8 @@ public class NativeToolkitDialog {
                 int stroke = prim ? theme.cardBorderActive : theme.cardBorder;
                 int tint = prim ? theme.onPrimaryContainer : (trash ? dangerFg(theme) : theme.primary);
                 TextView btn = smallPill(activity, d, theme, label, bg, fg, stroke, 12f, isLand ? 11.5f : 12.5f, isLand ? 36 : 44, isLand ? 8 : 11, isLand ? 6 : 10, null);
-                btn.setGravity(Gravity.CENTER_VERTICAL | Gravity.START); btn.setMaxLines(2); btn.setEllipsize(TextUtils.TruncateAt.END);
+                btn.setGravity(Gravity.CENTER_VERTICAL | Gravity.START); btn.setSingleLine(false); btn.setMaxLines(2); btn.setEllipsize(TextUtils.TruncateAt.END);
+                btn.setLineSpacing(0f, 0.95f);
                 setLeftIcon(btn, Integer.parseInt(def[2]), tint, d, 15, 7);
                 btn.setLayoutParams(margins(lp(0, WRAP, 1f), 0, 0, idx % cols != cols - 1 ? dp(d, 6) : 0, dp(d, 6)));
                 btn.setOnClickListener(v -> handleActionClickWithHint(activity, btn, id, label, itemsProvider, refreshRunner, d, theme));
@@ -2097,6 +2108,16 @@ public class NativeToolkitDialog {
         return btn;
     }
 
+    private static TextView createNavArrow(Activity a, String glyph, String desc, boolean enabled, float d, Theme t, Runnable onClick) {
+        TextView btn = smallPill(a, d, t, glyph, enabled ? t.surfaceContainer : (t.isDark ? 0x12FFFFFF : 0x0A000000),
+                enabled ? t.textPrimary : (t.isDark ? 0x44FFFFFF : 0x44000000), enabled ? t.cardBorder : Color.TRANSPARENT,
+                10f, 16f, 36, 11, 2, enabled ? onClick : null);
+        btn.setClickable(enabled); btn.setFocusable(enabled); btn.setContentDescription(desc); btn.setGravity(Gravity.CENTER);
+        btn.setMinWidth(dp(d, 36));
+        btn.setLayoutParams(margins(lp(WRAP, WRAP), 0, 0, dp(d, 4), 0));
+        return btn;
+    }
+
     private static void addNavButtons(Activity a, LinearLayout row, int[] pageRef, int totalPages, float d, Theme t, Runnable reRender) {
         row.addView(createNavButton(a, "First", pageRef[0] > 0, d, t, () -> { pageRef[0] = 0; if (reRender != null) reRender.run(); }));
         row.addView(createNavButton(a, "Prev", pageRef[0] > 0, d, t, () -> { pageRef[0]--; if (reRender != null) reRender.run(); }));
@@ -2128,12 +2149,22 @@ public class NativeToolkitDialog {
             margins(btnSel, dp(d, 4), 0, 0, 0);
             r.addView(btnSel); bar.addView(r); return bar;
         }
-        LinearLayout r1 = pad(row(a, Gravity.CENTER_VERTICAL), dp(d, 2), 0, dp(d, 2), dp(d, 4));
-        r1.addView(tv(a, infoTxt, 12f, t.textSecondary, true), lp(0, WRAP, 1f));
-        r1.addView(smallPill(a, d, t, selTxt, allPageSel ? t.primaryContainer : t.surfaceContainer,
+        // Phone: one row. Compact arrows and "page / pages" on the left, the page selection toggle on the right.
+        TextView tvRange = tv(a, "Showing " + (start + 1) + "–" + end + " of " + totalItems, 11.5f, t.textSecondary, false);
+        tvRange.setPadding(dp(d, 2), 0, 0, dp(d, 6)); bar.addView(tvRange);
+        LinearLayout r1 = row(a, Gravity.CENTER_VERTICAL);
+        if (totalPages > 1) {
+            r1.addView(createNavArrow(a, "«", "First page", pageRef[0] > 0, d, t, () -> { pageRef[0] = 0; if (reRender != null) reRender.run(); }));
+            r1.addView(createNavArrow(a, "‹", "Previous page", pageRef[0] > 0, d, t, () -> { pageRef[0]--; if (reRender != null) reRender.run(); }));
+            TextView lbl = pad(tv(a, (pageRef[0] + 1) + " / " + totalPages, 12.5f, t.textPrimary, true), dp(d, 8), 0);
+            lbl.setGravity(Gravity.CENTER); singleLine(lbl); r1.addView(lbl);
+            r1.addView(createNavArrow(a, "›", "Next page", pageRef[0] < totalPages - 1, d, t, () -> { pageRef[0]++; if (reRender != null) reRender.run(); }));
+            r1.addView(createNavArrow(a, "»", "Last page", pageRef[0] < totalPages - 1, d, t, () -> { pageRef[0] = totalPages - 1; if (reRender != null) reRender.run(); }));
+        }
+        r1.addView(spacer(a));
+        r1.addView(smallPill(a, d, t, allPageSel ? "Clear page" : "Select page", allPageSel ? t.primaryContainer : t.surfaceContainer,
                 allPageSel ? t.onPrimaryContainer : t.textPrimary, allPageSel ? t.cardBorderActive : t.cardBorder, 10f, 11.5f, 36, 10, 6, togglePageSel));
         bar.addView(r1);
-        if (totalPages > 1) { LinearLayout r2 = row(a, Gravity.CENTER); r2.setPadding(0, dp(d, 4), 0, dp(d, 2)); addNavButtons(a, r2, pageRef, totalPages, d, t, reRender); bar.addView(r2); }
         return bar;
     }
 
@@ -2511,8 +2542,8 @@ public class NativeToolkitDialog {
     private static View addFilterCard(Activity a, LinearLayout container, float d, Theme theme, Set<String> expSet,
                                       String title, String subtitle, FilterStateProvider stateProvider, CardContentBuilder builder) {
         boolean compact = isLargeLand(a);
-        LinearLayout card = pad(col(a), dp(d, compact ? 9 : 14), dp(d, compact ? 5.5f : 10));
-        card.setBackground(createCardDrawable(false, d, theme)); card.setLayoutParams(margins(lp(MATCH, WRAP), 0, 0, 0, dp(d, compact ? 3.5f : 6)));
+        LinearLayout card = pad(col(a), dp(d, compact ? 9 : 14), dp(d, compact ? 5.5f : 9));
+        card.setBackground(createCardDrawable(false, d, theme)); card.setLayoutParams(margins(lp(MATCH, WRAP), 0, 0, 0, dp(d, compact ? 3.5f : 5)));
         LinearLayout topRow = row(a, Gravity.CENTER_VERTICAL);
         topRow.addView(tv(a, title, compact ? 11.5f : 13.5f, theme.textPrimary, true), lp(0, WRAP, 1f));
         TextView tvBadge = pad(tv(a, "", compact ? 9.5f : 10.5f, theme.onPrimary, true), dp(d, compact ? 6 : 8), dp(d, compact ? 2 : 2.5f));
@@ -2524,7 +2555,7 @@ public class NativeToolkitDialog {
         topRow.addView(ivChev); card.addView(topRow);
 
         TextView tvS = nonEmptyOrNull(subtitle) != null ? tv(a, subtitle, 11.5f, theme.textSecondary, false) : null;
-        if (tvS != null) { tvS.setPadding(0, dp(d, 2), 0, 0); if (compact) tvS.setVisibility(expSet.contains(title) ? View.VISIBLE : View.GONE); card.addView(tvS); }
+        if (tvS != null) { tvS.setPadding(0, dp(d, 2), 0, 0); tvS.setVisibility(expSet.contains(title) ? View.VISIBLE : View.GONE); card.addView(tvS); }
         LinearLayout content = col(a); content.setPadding(0, dp(d, 10), 0, dp(d, 4)); content.setVisibility(expSet.contains(title) ? View.VISIBLE : View.GONE);
         Runnable updateBadge = () -> {
             String lbl = stateProvider != null ? stateProvider.getActiveLabel() : null; boolean has = lbl != null && !lbl.isEmpty();
@@ -2533,7 +2564,7 @@ public class NativeToolkitDialog {
         builder.build(content, updateBadge); updateBadge.run(); card.addView(content);
 
         Runnable collapseThis = () -> {
-            expSet.remove(title); content.setVisibility(View.GONE); if (tvS != null && compact) tvS.setVisibility(View.GONE);
+            expSet.remove(title); content.setVisibility(View.GONE); if (tvS != null) tvS.setVisibility(View.GONE);
             ivChev.setImageDrawable(new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_CHEVRON_DOWN, theme.textSecondary));
         };
         card.setTag(collapseThis); card.setClickable(true);
@@ -2546,7 +2577,7 @@ public class NativeToolkitDialog {
                     if (((ViewGroup) ch).getChildAt(j).getTag() instanceof Runnable) ((Runnable) ((ViewGroup) ch).getChildAt(j).getTag()).run();
             }
             expSet.clear(); expSet.add(title); content.setVisibility(View.VISIBLE);
-            if (tvS != null && compact) tvS.setVisibility(View.VISIBLE);
+            if (tvS != null) tvS.setVisibility(View.VISIBLE);
             ivChev.setImageDrawable(new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_CHEVRON_UP, theme.textSecondary));
         });
         return card;
@@ -2752,6 +2783,9 @@ public class NativeToolkitDialog {
         return card;
     }
 
+    /** Remembered for the session only; the card opens expanded after a restart. */
+    private static volatile boolean sStorageCardCollapsed;
+
     public static View buildStorageBreakdownBar(Activity a, float d, Theme theme, StorageScanner.StorageBreakdown b) {
         int cPad = dp(d, 14);
         LinearLayout container = pad(col(a), cPad, cPad, cPad, dp(d, 10));
@@ -2765,17 +2799,40 @@ public class NativeToolkitDialog {
         container.addView(bar);
 
         long devFree = getFreeDeviceBytes();
-        TextView tvTotals = tv(a, "Cloud Total: " + StorageScanner.formatBytes(b.totalBytes) + "  •  Quota: " + StorageScanner.formatBytes(b.quotaBytes)
-                + "  •  Free: " + StorageScanner.formatBytes(b.freeBytes) + (devFree > 0L ? "\nDevice Free: " + StorageScanner.formatBytes(devFree) : ""), 12f, theme.textPrimary, true);
-        tvTotals.setLineSpacing(2 * d, 1.15f); tvTotals.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        tvTotals.setLayoutParams(margins(lp(MATCH, WRAP), 0, 0, 0, dp(d, 8))); container.addView(tvTotals);
+        TextView tvCompact = tv(a, StorageScanner.formatBytes(b.freeBytes) + " free of " + StorageScanner.formatBytes(b.totalBytes) + " · tap for details",
+                11.5f, theme.textSecondary, false);
+        singleLine(tvCompact); container.addView(tvCompact);
+        LinearLayout stats = row(a); stats.setLayoutParams(margins(lp(MATCH, WRAP), 0, 0, 0, dp(d, 10)));
+        stats.addView(createStatCell(a, "Cloud total", StorageScanner.formatBytes(b.totalBytes), d, theme));
+        stats.addView(createStatCell(a, "Uses quota", StorageScanner.formatBytes(b.quotaBytes), d, theme));
+        stats.addView(createStatCell(a, "Cloud free", StorageScanner.formatBytes(b.freeBytes), d, theme));
+        if (devFree > 0L) stats.addView(createStatCell(a, "Device free", StorageScanner.formatBytes(devFree), d, theme));
+        container.addView(stats);
 
         HorizontalScrollView hLeg = new HorizontalScrollView(a); hLeg.setHorizontalScrollBarEnabled(false); LinearLayout legRow = row(a);
         if (b.photoBytes > 0) legRow.addView(createLegendItem(a, MaterialVectorDrawable.TYPE_PHOTO, "Photos: " + StorageScanner.formatBytes(b.photoBytes), cols[0], d, theme));
         if (b.videoBytes > 0) legRow.addView(createLegendItem(a, MaterialVectorDrawable.TYPE_VIDEO, "Videos: " + StorageScanner.formatBytes(b.videoBytes), cols[1], d, theme));
         if (b.screenshotBytes > 0) legRow.addView(createLegendItem(a, MaterialVectorDrawable.TYPE_PHOTO, "Screenshots: " + StorageScanner.formatBytes(b.screenshotBytes), cols[2], d, theme));
         hLeg.addView(legRow); container.addView(hLeg);
+        Runnable syncCollapsed = () -> {
+            tvCompact.setVisibility(sStorageCardCollapsed ? View.VISIBLE : View.GONE);
+            stats.setVisibility(sStorageCardCollapsed ? View.GONE : View.VISIBLE);
+            hLeg.setVisibility(sStorageCardCollapsed ? View.GONE : View.VISIBLE);
+        };
+        syncCollapsed.run();
+        clickable(container, () -> { sStorageCardCollapsed = !sStorageCardCollapsed; syncCollapsed.run(); });
+        container.setContentDescription("Storage summary. Tap to collapse or expand.");
         return container;
+    }
+
+    /** One equal-width figure in the storage card: small label above, value below, each on a single line. */
+    private static View createStatCell(Activity a, String label, String value, float d, Theme theme) {
+        LinearLayout cell = col(a); cell.setLayoutParams(lp(0, WRAP, 1f)); cell.setPadding(0, 0, dp(d, 6), 0);
+        TextView tvLabel = tv(a, label, 10.5f, theme.textSecondary, false); singleLine(tvLabel);
+        TextView tvValue = tv(a, value, 13.5f, theme.textPrimary, true); singleLine(tvValue);
+        tvValue.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD)); tvValue.setPadding(0, dp(d, 2), 0, 0);
+        cell.addView(tvLabel); cell.addView(tvValue);
+        return cell;
     }
 
     private static View createLegendItem(Activity a, int iconType, String label, int dotColor, float d, Theme theme) {
