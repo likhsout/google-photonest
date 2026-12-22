@@ -1,3 +1,9 @@
+## [1.4.3](https://github.com/likhsout/google-photonest/compare/v1.4.2...v1.4.3) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** restore the Decouple DCIM folders switch and hide rows whose patch is not included ([aae4da9](https://github.com/likhsout/google-photonest/commit/aae4da9c5301f8388af8f162eec97b4e4a381271))
+
 ## [1.4.2](https://github.com/likhsout/google-photonest/compare/v1.4.1...v1.4.2) (2026-12-21)
 
 ### 🐛 Bug Fixes
