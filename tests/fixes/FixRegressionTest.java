@@ -55,7 +55,7 @@ public final class FixRegressionTest {
         check(!TimelineSqlRewriter.isFolderQuery(mainGridLikeSql),
                 "Main timeline grid query with LEFT JOIN local_media falsely marked as folder query");
         String rewrittenMainGrid = TimelineSqlRewriter.rewriteTimelineSqlQuery(mainGridLikeSql, Set.of());
-        check(rewrittenMainGrid.split("remote_media WHERE state = 0", -1).length - 1 == 1,
+        check(rewrittenMainGrid.split("remote_media rma WHERE rma.dedup_key = media.dedup_key AND rma.state = 0", -1).length - 1 == 1,
                 "Top-level filter must only be injected once, not into outer LEFT JOIN burst_media");
 
         // 2. Neutralize v8.3 Laauf media.owner_package_name IN(...) and legacy owner_package_name IN(...)
@@ -86,7 +86,7 @@ public final class FixRegressionTest {
                 "has_local bypass survived");
         check(rewrittenDefault.contains("bucket_id NOT IN (" + TimelineSqlRewriter.DEFAULT_CAMERA_BUCKET_ID + ")"),
                 "Default Camera-only query must exclude unselected local_media folders");
-        check(rewrittenDefault.contains("remote_media WHERE state = 0"),
+        check(rewrittenDefault.contains("remote_media rma WHERE rma.dedup_key = media.dedup_key AND rma.state = 0"),
                 "Active cloud condition missing in default query");
 
         // 3. Hide Camera & omit all local folders
