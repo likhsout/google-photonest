@@ -19,8 +19,12 @@ public final class TimelineSqlRewriter {
     private static final String LOCAL_MEDIA_ACTIVE =
             "(state = 0 OR state IS NULL) AND (desired_state != 2 OR desired_state IS NULL) AND (trash_timestamp IS NULL OR trash_timestamp = 0)";
 
+    // Every test against local_media / remote_media below is a keyed lookup for the row at hand
+    // (EXISTS ... dedup_key = media.dedup_key). The earlier IN (SELECT dedup_key FROM ...) form made
+    // SQLite read the whole table once per query, which added seconds to screens that run many
+    // small queries, such as Collections after a cold start.
     private static final String ACTIVE_CLOUD_CONDITION = "(((media.canonical_media_key IS NOT NULL "
-            + "AND media.dedup_key IN (SELECT dedup_key FROM remote_media WHERE state = 0)) "
+            + "AND EXISTS (SELECT 1 FROM remote_media rma WHERE rma.dedup_key = media.dedup_key AND rma.state = 0)) "
             + "OR (media.has_local = 0 "
             + "AND NOT EXISTS (SELECT 1 FROM remote_media rm WHERE rm.dedup_key = media.dedup_key AND rm.state != 0))) "
             + "AND (media.trash_timestamp IS NULL OR media.trash_timestamp = 0) AND media.is_deleted = 0)";
@@ -176,7 +180,7 @@ public final class TimelineSqlRewriter {
         String customMatch = null;
         if (hasCustom) {
             String bucketList = joinBuckets(customNonCamera);
-            customMatch = "(media.dedup_key IN (SELECT dedup_key FROM local_media WHERE bucket_id IN ("
+            customMatch = "(EXISTS (SELECT 1 FROM local_media lmc WHERE lmc.dedup_key = media.dedup_key AND lmc.bucket_id IN ("
                     + bucketList + ") AND " + LOCAL_MEDIA_ACTIVE + ") "
                     + "AND (media.trash_timestamp IS NULL OR media.trash_timestamp = 0) AND media.is_deleted = 0)";
             result = bypassIsHidden(result, customMatch);
@@ -198,9 +202,9 @@ public final class TimelineSqlRewriter {
         if (!hideCamera) {
             Set<String> allAllowed = new HashSet<>(customNonCamera);
             allAllowed.add(DEFAULT_CAMERA_BUCKET_ID);
-            topLevel.append(" OR (media.in_camera_folder = 1 AND media.dedup_key NOT IN ("
-                    + "SELECT dedup_key FROM local_media WHERE bucket_id NOT IN (" + joinBuckets(allAllowed)
-                    + ") AND LOWER(COALESCE(folder_name, '')) != 'camera'))");
+            topLevel.append(" OR (media.in_camera_folder = 1 AND NOT EXISTS ("
+                    + "SELECT 1 FROM local_media lmo WHERE lmo.dedup_key = media.dedup_key AND lmo.bucket_id NOT IN (" + joinBuckets(allAllowed)
+                    + ") AND LOWER(COALESCE(lmo.folder_name, '')) != 'camera'))");
         }
         if (customMatch != null) topLevel.append(" OR ").append(customMatch);
         topLevel.append(')');
@@ -217,7 +221,7 @@ public final class TimelineSqlRewriter {
         if (hasHidden) {
             String hiddenWhere = "bucket_id IN (" + hiddenCsv + ")";
             if (hideCamera) hiddenWhere = "(" + hiddenWhere + " OR LOWER(COALESCE(folder_name, '')) = 'camera')";
-            StringBuilder nh = new StringBuilder("(media.dedup_key NOT IN (SELECT dedup_key FROM local_media WHERE ")
+            StringBuilder nh = new StringBuilder("(NOT EXISTS (SELECT 1 FROM local_media lmh WHERE lmh.dedup_key = media.dedup_key AND ")
                     .append(hiddenWhere).append(" AND ").append(LOCAL_MEDIA_ACTIVE).append(')');
             if (hideCamera) {
                 nh.append(" AND NOT (media.has_local = 1 AND media.in_camera_folder = 1 "
@@ -235,7 +239,7 @@ public final class TimelineSqlRewriter {
         StringBuilder lmWhere = new StringBuilder(LOCAL_MEDIA_ACTIVE);
         if (hasHidden) lmWhere.append(" AND bucket_id NOT IN (").append(hiddenCsv).append(')');
         if (hideCamera) lmWhere.append(" AND LOWER(COALESCE(folder_name, '')) != 'camera'");
-        String nonHiddenLocalMatch = "(media.dedup_key IN (SELECT dedup_key FROM local_media WHERE " + lmWhere
+        String nonHiddenLocalMatch = "(EXISTS (SELECT 1 FROM local_media lmn WHERE lmn.dedup_key = media.dedup_key AND " + lmWhere
                 + ") AND (media.trash_timestamp IS NULL OR media.trash_timestamp = 0) AND media.is_deleted = 0)";
 
         String result = bypassIsHidden(sql, nonHiddenLocalMatch);

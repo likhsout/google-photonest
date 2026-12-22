@@ -103,7 +103,7 @@ public final class FixRegressionTest {
                 v83Sql + " AND local_media.in_camera_folder = 1", customOnly);
         check(rewrittenCustom.contains("local_media.bucket_id IN (540528482)"),
                 "Custom bucket did not rewrite local_media.in_camera_folder");
-        check(rewrittenCustom.contains("(media.is_hidden = 0 OR (media.dedup_key IN (SELECT dedup_key FROM local_media WHERE bucket_id IN (540528482)"),
+        check(rewrittenCustom.contains("(media.is_hidden = 0 OR (EXISTS (SELECT 1 FROM local_media lmc WHERE lmc.dedup_key = media.dedup_key AND lmc.bucket_id IN (540528482)"),
                 "Custom bucket did not bypass media.is_hidden = 0");
 
         // 5. Fallback when burst_media.bucket_id IS NULL is absent (e.g. header count query)
