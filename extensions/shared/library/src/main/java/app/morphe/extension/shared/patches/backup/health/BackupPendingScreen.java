@@ -87,6 +87,7 @@ public final class BackupPendingScreen {
             sb.append("\nErrors logged this session:");
             for (Map.Entry<String, Integer> e : session.entrySet()) sb.append(' ').append(e.getKey()).append(' ').append(e.getValue()).append(';');
         }
+        if (!r.dcimFolderCheck.isEmpty()) sb.append("\nDCIM subfolders (camera flag in the Photos database):\n").append(r.dcimFolderCheck);
         status.setText(sb);
 
         body.addView(MorpheUiPrimitives.bodyTv(activity,
@@ -97,7 +98,7 @@ public final class BackupPendingScreen {
 
         List<String> bulk = BackupPendingPlanner.selectRetryKeys(r.items, photosOnly, BackupPendingPlanner.RETRY_BATCH_CAP);
         boolean canRetry = ManualBackupScheduler.isAvailable() && r.accountId >= 0;
-        String label = !canRetry ? "Retry unavailable (Toolkit patch not included)"
+        String label = !canRetry ? "Retry unavailable on this build"
                 : bulk.isEmpty() ? "Nothing to retry in bulk" : "Retry backup (" + bulk.size() + ")";
         TextView retry = MorpheUiPrimitives.pillButton(activity, d, theme, label, canRetry && !bulk.isEmpty(), null);
         retry.setPadding(MorpheUiPrimitives.dp(d, 16), MorpheUiPrimitives.dp(d, 10), MorpheUiPrimitives.dp(d, 16), MorpheUiPrimitives.dp(d, 10));

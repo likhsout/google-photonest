@@ -32,6 +32,8 @@ public final class BackupPendingScanner {
         public int totalNotBackedUp;
         public int accountId = -1;
         public String error = "";
+        /** One line per DCIM subfolder other than Camera: how many of its items Photos has flagged as camera items. */
+        public String dcimFolderCheck = "";
     }
 
     public static Result scan(Context context) {
@@ -102,6 +104,7 @@ public final class BackupPendingScanner {
                 }
             }
 
+            result.dcimFolderCheck = dcimFolderCheck(db, local, pathCol);
             Map<String, String> status = queueStatus(db, keys);
             for (Object[] r : rows) {
                 String key = (String) r[0];
@@ -139,6 +142,23 @@ public final class BackupPendingScanner {
             } catch (Throwable ignored) {}
         }
         return out;
+    }
+
+    private static String dcimFolderCheck(SQLiteDatabase db, Set<String> local, String pathCol) {
+        if (pathCol == null || !local.contains("in_camera_folder") || !local.contains("folder_name")) return "";
+        StringBuilder sb = new StringBuilder();
+        String sql = "SELECT folder_name, COUNT(*), SUM(CASE WHEN in_camera_folder != 0 THEN 1 ELSE 0 END) FROM local_media"
+                + " WHERE LOWER(" + pathCol + ") LIKE '%/dcim/%' AND LOWER(" + pathCol + ") NOT LIKE '%/dcim/camera/%'"
+                + (local.contains("trash_timestamp") ? " AND (trash_timestamp IS NULL OR trash_timestamp = 0)" : "")
+                + " GROUP BY folder_name ORDER BY COUNT(*) DESC LIMIT 12";
+        try (Cursor c = db.rawQuery(sql, null)) {
+            while (c != null && c.moveToNext()) {
+                if (sb.length() > 0) sb.append('\n');
+                sb.append(c.isNull(0) ? "(no name)" : c.getString(0)).append(": ").append(c.getInt(2)).append(" of ")
+                        .append(c.getInt(1)).append(" flagged as camera");
+            }
+        } catch (Throwable ignored) {}
+        return sb.toString();
     }
 
     private static Set<String> columns(SQLiteDatabase db, String table) {

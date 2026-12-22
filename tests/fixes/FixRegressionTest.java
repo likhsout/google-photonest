@@ -220,6 +220,11 @@ public final class FixRegressionTest {
                         && settingsScreen.contains("if (PhotosOnlyBackupFilter.isPatchIncluded()) addSwitchRow")
                         && settingsScreen.split("if \\(LocalCreationDownloader\\.isPatchIncluded\\(\\)\\) addPrefRow", -1).length == 3,
                 "Morphe Settings rows must be hidden when their patch (or patch option) is not included");
+        String toolkitBindings = Files.readString(
+                repoDir.resolve("patches/src/main/kotlin/app/morphe/patches/googlephotos/misc/flags/ToolkitBindingsPatch.kt"),
+                StandardCharsets.UTF_8);
+        check(toolkitBindings.contains("val uploadAttrDesc = uploadOptionsCtor?.second"),
+                "Upload attribution enum must come from the options constructor (8.3.0 has two MANUAL_BACKUP enums)");
         String seeder = Files.readString(
                 repoDir.resolve("extensions/shared/library/src/main/java/app/morphe/extension/shared/patches/PhotosModelSeeder.java"),
                 StandardCharsets.UTF_8);

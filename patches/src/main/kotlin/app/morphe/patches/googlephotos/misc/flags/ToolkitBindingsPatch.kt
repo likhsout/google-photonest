@@ -346,19 +346,25 @@ val toolkitBindingsPatch = bytecodePatch(
         }
 
         // 16. Manual Backup Upload Scheduler & DedupKey
-        val uploadAttrDesc = allClasses.values.firstOrNull { cd ->
-            cd.methods.any { it.name == "<clinit>" && it.referencesString("MANUAL_BACKUP") && it.referencesString("UNIDENTIFIED_PRIORITY_UPLOAD") }
-        }?.type
+        // Several enums carry MANUAL_BACKUP (8.3.0 has a second, logging-side one), so the attribution
+        // enum is taken from the options constructor instead of from the first enum that matches.
+        fun isManualBackupEnum(desc: String) = allClasses[desc]?.methods?.any {
+            it.name == "<clinit>" && it.referencesString("MANUAL_BACKUP")
+        } == true
+        val uploadOptionsCtor = allClasses.values.firstNotNullOfOrNull { cd ->
+            if (cd.methods.none { m -> m.name == "toString" && m.stringConstants().any { "UploadRequestOptions(uploadAttribution=" in it } }) {
+                return@firstNotNullOfOrNull null
+            }
+            cd.methods.firstOrNull { m ->
+                m.name == "<init>" && m.parameters.size == 7 && isManualBackupEnum(m.parameters[0].type) &&
+                    m.parameters[1].type == "Z" && m.parameters[2].type == "Z" && m.parameters[3].type == "I" &&
+                    m.parameters[4].type == "Z" && m.parameters[5].type == "Z" && m.parameters[6].type == "I"
+            }?.let { cd.type to it.parameters[0].type }
+        }
+        val uploadAttrDesc = uploadOptionsCtor?.second
         if (!uploadAttrDesc.isNullOrEmpty()) {
             bind("getUploadAttributionClass" to descriptorToClassName(uploadAttrDesc))
-            val uploadOptionsDesc = allClasses.values.firstOrNull { cd ->
-                cd.methods.any { m -> m.name == "toString" && m.stringConstants().any { "UploadRequestOptions(uploadAttribution=" in it } } &&
-                    cd.methods.any { m ->
-                        m.name == "<init>" && m.parameters.size == 7 && m.parameters[0].type == uploadAttrDesc &&
-                            m.parameters[1].type == "Z" && m.parameters[2].type == "Z" && m.parameters[3].type == "I" &&
-                            m.parameters[4].type == "Z" && m.parameters[5].type == "Z" && m.parameters[6].type == "I"
-                    }
-            }?.type
+            val uploadOptionsDesc = uploadOptionsCtor.first
             if (!uploadOptionsDesc.isNullOrEmpty()) {
                 bind("getUploadOptionsClass" to descriptorToClassName(uploadOptionsDesc))
                 allClasses.values.firstNotNullOfOrNull { cd ->
