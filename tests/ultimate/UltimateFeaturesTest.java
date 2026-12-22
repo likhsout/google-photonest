@@ -169,6 +169,8 @@ public final class UltimateFeaturesTest {
         check(scanner.contains("!BackupHealth.isEnabled(context)") && scanner.contains("SQLiteDatabase.OPEN_READONLY")
                 && !scanner.contains("OPEN_READWRITE") && !scanner.contains("execSQL"),
                 "pending scan is OFF-gated and read-only");
+        check(scanner.contains("bs.media_key_on_upload IS NOT NULL") && scanner.contains("FROM backup_queue WHERE dedup_key IN"),
+                "items Photos already uploaded are not listed, and the queue comes from backup_queue");
         String screen = new String(Files.readAllBytes(root.resolve("patches/backup/health/BackupPendingScreen.java")), StandardCharsets.UTF_8);
         check(screen.contains("if (!BackupHealth.isEnabled(activity))") && screen.contains("BackupHealth.isEnabled(app) && ManualBackupScheduler.start("),
                 "pending screen and retry are OFF-gated");

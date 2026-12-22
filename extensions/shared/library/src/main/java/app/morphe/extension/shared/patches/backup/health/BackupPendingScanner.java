@@ -66,6 +66,16 @@ public final class BackupPendingScanner {
                     + (remote.contains("state") ? " AND rm.state = 0" : "")
                     + (remote.contains("media_key") ? " AND rm.media_key IS NOT NULL AND rm.media_key NOT LIKE 'local:%'" : "")
                     + ")";
+            // Photos records the cloud key of everything this device has uploaded in its own status
+            // table. Such an item is backed up even when its remote row is filed under another key
+            // (seen with large videos), so it must not be listed here.
+            Set<String> statusCols = columns(db, "backup_item_status");
+            if (statusCols.contains("dedup_key") && statusCols.contains("media_key_on_upload")) {
+                where += " AND NOT EXISTS (SELECT 1 FROM backup_item_status bs WHERE bs.dedup_key = lm.dedup_key"
+                        + " AND bs.media_key_on_upload IS NOT NULL AND bs.media_key_on_upload != ''"
+                        + (statusCols.contains("try_reupload_if_remote_exists") ? " AND bs.try_reupload_if_remote_exists = 0" : "")
+                        + ")";
+            }
             try (Cursor c = db.rawQuery("SELECT COUNT(*) FROM local_media lm WHERE " + where, null)) {
                 if (c != null && c.moveToFirst()) result.totalNotBackedUp = c.getInt(0);
             }
@@ -106,15 +116,34 @@ public final class BackupPendingScanner {
 
             result.dcimFolderCheck = dcimFolderCheck(db, local, pathCol);
             Map<String, String> status = queueStatus(db, keys);
+            // The status table keeps a row for finished items too; the real queue is backup_queue.
+            Set<String> queued = queuedKeys(db, keys);
             for (Object[] r : rows) {
                 String key = (String) r[0];
                 result.items.add(new BackupPendingPlanner.Item(key, (String) r[1], (String) r[2], (Long) r[3], (Long) r[4],
-                        (Boolean) r[5], (Boolean) r[6], (Boolean) r[7], status.containsKey(key), status.get(key)));
+                        (Boolean) r[5], (Boolean) r[6], (Boolean) r[7],
+                        queued != null ? queued.contains(key) : status.containsKey(key), status.get(key)));
             }
         } catch (Throwable t) {
             result.error = "Scan failed: " + (t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
         }
         return result;
+    }
+
+    /** Keys currently in Photos' backup queue, or null when this version has no such table. */
+    private static Set<String> queuedKeys(SQLiteDatabase db, List<String> keys) {
+        if (!columns(db, "backup_queue").contains("dedup_key")) return null;
+        Set<String> out = new HashSet<>();
+        for (int i = 0; i < keys.size(); i += STATUS_CHUNK) {
+            List<String> chunk = keys.subList(i, Math.min(i + STATUS_CHUNK, keys.size()));
+            StringBuilder marks = new StringBuilder();
+            for (int k = 0; k < chunk.size(); k++) marks.append(k == 0 ? "?" : ",?");
+            try (Cursor c = db.rawQuery("SELECT dedup_key FROM backup_queue WHERE dedup_key IN (" + marks + ")",
+                    chunk.toArray(new String[0]))) {
+                while (c != null && c.moveToNext()) out.add(c.getString(0));
+            } catch (Throwable ignored) {}
+        }
+        return out;
     }
 
     /** Photos' own per-item backup status row, rendered as raw {@code column=value} pairs (numbers only). */
