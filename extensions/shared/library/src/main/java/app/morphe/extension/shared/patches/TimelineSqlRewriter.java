@@ -16,6 +16,12 @@ public final class TimelineSqlRewriter {
     private static final Pattern TRASH_QUERY_PATTERN = Pattern.compile(
             "(?i)(?:trash_timestamp\\s*(?:>|!=|<>|IS\\s+NOT\\s+NULL)|is_trashed\\s*=\\s*1|\\b(?:state|desired_state)\\s*=\\s*2\\b)");
 
+    // Album / collection lookups (covers, counts and contents on the Collections tab) name an album
+    // table or the album key column. The main timeline grid never does, so these run as stock SQL.
+    private static final Pattern COLLECTION_QUERY_PATTERN = Pattern.compile(
+            "(?i)\\b(?:collection_id|collection_media_key|envelope_media_key)\\b"
+            + "|\\b(?:FROM|JOIN)\\s+(?:collections?|collection_\\w+|envelopes?|envelope_\\w+|albums?|album_\\w+|shared_media)\\b");
+
     private static final String LOCAL_MEDIA_ACTIVE =
             "(state = 0 OR state IS NULL) AND (desired_state != 2 OR desired_state IS NULL) AND (trash_timestamp IS NULL OR trash_timestamp = 0)";
 
@@ -159,13 +165,18 @@ public final class TimelineSqlRewriter {
         return TRASH_QUERY_PATTERN.matcher(sql).find();
     }
 
+    /** True for album / collection queries, which are never part of the main timeline grid. */
+    public static boolean isCollectionQuery(String sql) {
+        return sql != null && !sql.isEmpty() && COLLECTION_QUERY_PATTERN.matcher(sql).find();
+    }
+
     public static String rewriteTimelineSqlQuery(String sql, Set<String> selectedBuckets) {
         return rewriteTimelineSqlQuery(sql, selectedBuckets, false, true);
     }
 
     public static String rewriteTimelineSqlQuery(String sql, Set<String> buckets,
                                                  boolean excludeMode, boolean autoShowAllUnbacked) {
-        if (sql == null || sql.isEmpty() || isFolderQuery(sql)) return sql;
+        if (sql == null || sql.isEmpty() || isFolderQuery(sql) || isCollectionQuery(sql)) return sql;
         if (excludeMode) return rewriteExcludeMode(sql, buckets, autoShowAllUnbacked);
 
         Set<String> safeSelected = buckets != null ? sanitizeBuckets(buckets) : Collections.singleton(DEFAULT_CAMERA_BUCKET_ID);

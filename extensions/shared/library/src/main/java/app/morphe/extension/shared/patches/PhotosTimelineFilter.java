@@ -225,8 +225,11 @@ public final class PhotosTimelineFilter {
 
     public static boolean isFolderQuery(String sql) { return TimelineSqlRewriter.isFolderQuery(sql); }
 
+    public static boolean isCollectionQuery(String sql) { return TimelineSqlRewriter.isCollectionQuery(sql); }
+
     public static String filterTimelineSqlQuery(String sql) {
-        if (sql == null || sql.isEmpty() || isFolderQuery(sql)) return sql;
+        // Folder, album and collection queries are not the timeline grid: hand them back untouched.
+        if (sql == null || sql.isEmpty() || isFolderQuery(sql) || isCollectionQuery(sql)) return sql;
         boolean ex = isExcludeMode();
         return TimelineSqlRewriter.rewriteTimelineSqlQuery(sql, ex ? getHiddenBucketIds() : getSelectedCustomBucketIds(), ex, isExcludeAutoShowAll());
     }
