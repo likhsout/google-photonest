@@ -1,3 +1,9 @@
+## [1.5.0-dev.1](https://github.com/likhsout/google-photonest/compare/v1.4.3...v1.5.0-dev.1) (2026-12-22)
+
+### ✨ New Features
+
+* **Google Photos:** list items that are not backed up and retry them from Backup Health ([17c28ea](https://github.com/likhsout/google-photonest/commit/17c28ea5161deca69bd2a95f9ece6db91137cdeb))
+
 ## [1.4.3](https://github.com/likhsout/google-photonest/compare/v1.4.2...v1.4.3) (2026-12-22)
 
 ### 🐛 Bug Fixes
