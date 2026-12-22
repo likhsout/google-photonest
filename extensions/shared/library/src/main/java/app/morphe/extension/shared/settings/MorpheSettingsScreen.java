@@ -50,6 +50,8 @@ import app.morphe.extension.shared.patches.comfort.ComfortCleanup;
 import app.morphe.extension.shared.patches.comfort.ComfortCleanupScreen;
 import app.morphe.extension.shared.patches.developer.FlagSnapshotManager;
 import app.morphe.extension.shared.patches.developer.FlagSnapshotScreen;
+import app.morphe.extension.shared.patches.developer.SettingsBackupCodec;
+import app.morphe.extension.shared.patches.developer.SettingsBackupManager;
 import app.morphe.extension.shared.patches.library.LibraryPowerManager;
 import app.morphe.extension.shared.patches.library.LibraryPowerScreen;
 import app.morphe.extension.shared.patches.network.FullSpeedNetworkManager;
@@ -478,6 +480,33 @@ public final class MorpheSettingsScreen {
         LinearLayout aboutGroup = startSection(activity, content, d, theme, "About Morphe");
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_info_vd_theme_24", MaterialVectorDrawable.TYPE_TAG,
                 "Google Photonest", MORPHE_VERSION + " • Unofficial • Based on GPhotos Ultimate & Morphe Google Photos (GPL-3.0)", theme.primary, null);
+        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_content_copy_vd_theme_24", MaterialVectorDrawable.TYPE_CLIPBOARD,
+                "Export settings", "Copy all Morphe switches and flag overrides as text, to paste back after a reinstall", theme.primary, () -> {
+                    String text = SettingsBackupManager.exportText(activity);
+                    SettingsBackupCodec.Backup check = SettingsBackupCodec.decode(text);
+                    if (check == null) { Toast.makeText(activity, "Nothing to export yet", Toast.LENGTH_SHORT).show(); return; }
+                    int[] n = SettingsBackupManager.count(check);
+                    MorpheUiPrimitives.copyToClipboard(activity, "Photonest settings", text,
+                            "Copied " + n[0] + " settings and " + n[1] + " flags. Paste it somewhere safe.");
+                });
+        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_restore_vd_theme_24", MaterialVectorDrawable.TYPE_RESTART,
+                "Import settings", "Paste a settings export from the clipboard. Folder backup choices and accounts are not part of it", theme.primary, () -> {
+                    String raw = MorpheUiPrimitives.readClipboardText(activity);
+                    SettingsBackupCodec.Backup backup = SettingsBackupCodec.decode(raw);
+                    if (backup == null) { Toast.makeText(activity, "No settings export found in the clipboard", Toast.LENGTH_SHORT).show(); return; }
+                    int[] n = SettingsBackupManager.count(backup);
+                    showConfirm(activity, "Import settings?",
+                            "This will write " + n[0] + " settings and " + n[1] + " flag overrides from the clipboard.\n\n"
+                                    + "• Values already set here are replaced where the export has them.\n"
+                                    + "• Settings the export does not mention are kept.\n"
+                                    + "• Google Photos restarts to apply them.",
+                            "Import", () -> {
+                                int applied = SettingsBackupManager.apply(activity, backup);
+                                Toast.makeText(activity, "Imported " + applied + " values. Restarting…", Toast.LENGTH_SHORT).show();
+                                app.morphe.extension.shared.Utils.runOnMainThreadDelayed(
+                                        () -> app.morphe.extension.shared.Utils.restartApp(activity.getApplicationContext()), 900);
+                            });
+                });
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_open_in_new_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
                 "GitHub Repository", "View source code, report issues, and download updates", theme.primary, () -> {
                     try {

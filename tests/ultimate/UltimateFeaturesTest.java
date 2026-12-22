@@ -1,5 +1,6 @@
 import app.morphe.extension.shared.patches.backup.health.BackupFailureParser;
 import app.morphe.extension.shared.patches.backup.DcimFlagPlanner;
+import app.morphe.extension.shared.patches.developer.SettingsBackupCodec;
 import app.morphe.extension.shared.patches.backup.health.BackupPendingPlanner;
 import app.morphe.extension.shared.patches.developer.FlagSnapshotCodec;
 import app.morphe.extension.shared.patches.library.LibraryDateParser;
@@ -102,6 +103,56 @@ public final class UltimateFeaturesTest {
         check(FullSpeedSchedule.formatBytes(1536).contains("KB"), "format KB");
         check(FullSpeedSchedule.formatBytes(5 * 1024 * 1024L).contains("MB"), "format MB");
         check(FullSpeedSchedule.formatBytesPerSec(2 * 1024 * 1024L).contains("MB/s"), "format MB/s");
+    }
+
+    private static void testSettingsBackupCodec() throws Exception {
+        java.util.Map<String, Object> settings = new java.util.LinkedHashMap<>();
+        settings.put("morphe_dcim_decoupling_enabled", Boolean.TRUE);
+        settings.put("morphe_storage_rescue_keep_days", 30);
+        settings.put("morphe_backup_profile", "pixel_xl\n#flags");
+        settings.put("morphe_hidden_timeline_buckets", "123,456");
+        settings.put("morphe_full_speed_timed_until_ms", 99L);
+        settings.put("selected_account_index", 2);
+        java.util.Map<String, Object> flags = new java.util.LinkedHashMap<>();
+        flags.put("45762698", 1L);
+        flags.put("_morphe_flags_seeded", Boolean.TRUE);
+        java.util.Map<String, Object> ids = new java.util.LinkedHashMap<>();
+        ids.put("45762698", Boolean.TRUE);
+        java.util.Map<String, java.util.Map<String, ?>> sections = new java.util.LinkedHashMap<>();
+        sections.put("morphe_settings", settings);
+        sections.put("flags", flags);
+        sections.put("custom_flag_ids", ids);
+        sections.put("accounts", settings);
+        String text = SettingsBackupCodec.encode(1L, sections);
+        SettingsBackupCodec.Backup b = SettingsBackupCodec.decode(text);
+        check(b != null && text.startsWith(SettingsBackupCodec.HEADER), "settings export round-trips");
+        java.util.Map<String, Object> s2 = b.sections.get("morphe_settings");
+        check(Boolean.TRUE.equals(s2.get("morphe_dcim_decoupling_enabled")) && Integer.valueOf(30).equals(s2.get("morphe_storage_rescue_keep_days")),
+                "settings export keeps value types");
+        check("pixel_xl\n#flags".equals(s2.get("morphe_backup_profile")), "a value containing a section marker cannot break the format");
+        check(!s2.containsKey("morphe_hidden_timeline_buckets") && !s2.containsKey("morphe_full_speed_timed_until_ms")
+                && !s2.containsKey("selected_account_index"), "folder, timer and account state is never exported");
+        check(Long.valueOf(1L).equals(b.sections.get("flags").get("45762698")) && !b.sections.get("flags").containsKey("_morphe_flags_seeded"),
+                "flag overrides are exported without internal markers");
+        check(b.sections.get("custom_flag_ids").containsKey("45762698") && !b.sections.containsKey("accounts"),
+                "custom flag ids travel and unknown preference files are dropped");
+        check(SettingsBackupCodec.decode("{\"label\":\"x\",\"entries\":[]}") == null && SettingsBackupCodec.decode(null) == null,
+                "text without the header is rejected");
+        String foreign = SettingsBackupCodec.HEADER + "\n#accounts\n{\"label\":\"a\",\"timestampMs\":1,\"entries\":[{\"k\":\"x\",\"t\":\"B\",\"v\":\"true\"}]}\n"
+                + "#morphe_settings\n{\"label\":\"a\",\"timestampMs\":1,\"entries\":[{\"k\":\"bad key!\",\"t\":\"B\",\"v\":\"true\"},{\"k\":\"ok_key\",\"t\":\"B\",\"v\":\"true\"}]}\n";
+        SettingsBackupCodec.Backup f = SettingsBackupCodec.decode(foreign);
+        check(f != null && f.sections.size() == 1 && f.sections.get("morphe_settings").size() == 1, "import ignores unknown files and malformed keys");
+        StringBuilder big = new StringBuilder(SettingsBackupCodec.HEADER).append('\n');
+        while (big.length() <= SettingsBackupCodec.MAX_BYTES) big.append("#morphe_settings\n");
+        check(SettingsBackupCodec.decode(big.toString()) == null, "oversized clipboard text is rejected");
+        java.nio.file.Path src = java.nio.file.Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared");
+        String manager = Files.readString(src.resolve("patches/developer/SettingsBackupManager.java"));
+        check(!manager.contains("Service") && !manager.contains("AlarmManager") && !manager.contains("coerceToText"),
+                "settings backup starts no service or alarm and never coerces clipboard items");
+        String screen = Files.readString(src.resolve("settings/MorpheSettingsScreen.java"));
+        check(screen.indexOf("SettingsBackupManager.apply(") == screen.lastIndexOf("SettingsBackupManager.apply(")
+                && screen.indexOf("SettingsBackupManager.apply(") > screen.indexOf("\"Import settings?\""),
+                "settings import writes only after the confirmation dialog");
     }
 
     private static void testDcimFlagPlanner() throws Exception {
@@ -566,6 +617,7 @@ public final class UltimateFeaturesTest {
         testBackupFailureParser();
         testBackupPendingPlanner();
         testDcimFlagPlanner();
+        testSettingsBackupCodec();
         testFlagSnapshotCodec();
         testStorageRescuePlanner();
         testLibraryDateParser();
