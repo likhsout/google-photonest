@@ -1,3 +1,9 @@
+## [1.6.3-dev.1](https://github.com/likhsout/google-photonest/compare/v1.6.2...v1.6.3-dev.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** explain "Not backed up" items in the report without slowing the list ([9cae238](https://github.com/likhsout/google-photonest/commit/9cae238562dab6cbbad2ae13358b01f96b6a865e))
+
 ## [1.6.2](https://github.com/likhsout/google-photonest/compare/v1.6.1...v1.6.2) (2026-12-22)
 
 ### 🐛 Bug Fixes

@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-22T11:36:44",
-  "description": "## [1.6.2](https://github.com/likhsout/google-photonest/compare/v1.6.1...v1.6.2) (2026-12-22)\n\n### 🐛 Bug Fixes\n\n* **Google Photos:** save the settings export as a JSON file ([977257f](https://github.com/likhsout/google-photonest/commit/977257fd1222244f81ea2b4a2a6d93bb323c905c))",
-  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.6.2/patches-1.6.2.mpp",
+  "created_at": "2026-12-22T15:00:45",
+  "description": "## [1.6.3-dev.1](https://github.com/likhsout/google-photonest/compare/v1.6.2...v1.6.3-dev.1) (2026-12-22)\n\n### 🐛 Bug Fixes\n\n* **Google Photos:** explain \"Not backed up\" items in the report without slowing the list ([9cae238](https://github.com/likhsout/google-photonest/commit/9cae238562dab6cbbad2ae13358b01f96b6a865e))",
+  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.6.3-dev.1/patches-1.6.3-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.6.2"
+  "version": "1.6.3-dev.1"
 }
