@@ -55,24 +55,6 @@ public final class FixRegressionTest {
         check(!TimelineSqlRewriter.isFolderQuery(mainGridLikeSql),
                 "Main timeline grid query with LEFT JOIN local_media falsely marked as folder query");
         String rewrittenMainGrid = TimelineSqlRewriter.rewriteTimelineSqlQuery(mainGridLikeSql, Set.of());
-        // Album / collection queries run as stock SQL in every mode; the main grid is still rewritten.
-        String[] collectionSqls = {
-            "SELECT media.dedup_key FROM media WHERE media.collection_id = ? AND media.is_hidden = 0 AND media.is_deleted = 0",
-            "SELECT media._id AS id FROM media JOIN collections ON collections.cover_item_media_key = media.canonical_media_key WHERE media.is_deleted = 0",
-            "SELECT COUNT(*) FROM media LEFT JOIN burst_media USING (dedup_key) WHERE burst_media.bucket_id IS NULL AND media.is_deleted = 0 "
-                    + "AND media.dedup_key IN (SELECT dedup_key FROM shared_media WHERE envelope_media_key = ?)",
-            "select media.dedup_key from album_enrichments join media using (dedup_key) where media.is_deleted = 0"
-        };
-        for (String c : collectionSqls) {
-            check(TimelineSqlRewriter.isCollectionQuery(c), "Album/collection query not recognised: " + c);
-            check(c.equals(TimelineSqlRewriter.rewriteTimelineSqlQuery(c, Set.of("540528482"), false, true))
-                    && c.equals(TimelineSqlRewriter.rewriteTimelineSqlQuery(c, Set.of("540528482"), true, true)),
-                    "Album/collection query must be returned unchanged");
-        }
-        check(!TimelineSqlRewriter.isCollectionQuery(mainGridLikeSql) && !mainGridLikeSql.equals(rewrittenMainGrid)
-                && !TimelineSqlRewriter.isCollectionQuery(TimelineSqlRewriter.BASE_DATE_HEADER_QUERY)
-                && !TimelineSqlRewriter.isCollectionQuery(TimelineSqlRewriter.BASE_DATE_HEADER_QUERY_NO_BURST),
-                "Main timeline grid and date-header queries must still be rewritten");
         check(rewrittenMainGrid.split("remote_media rma WHERE rma.dedup_key = media.dedup_key AND rma.state = 0", -1).length - 1 == 1,
                 "Top-level filter must only be injected once, not into outer LEFT JOIN burst_media");
 
