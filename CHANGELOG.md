@@ -1,3 +1,10 @@
+## [1.6.4-dev.2](https://github.com/likhsout/google-photonest/compare/v1.6.4-dev.1...v1.6.4-dev.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** keep the timeline folder filter on album and collection queries ([8805169](https://github.com/likhsout/google-photonest/commit/8805169be736cdc019c4f4d6f7adc1b0e079586c))
+* **Google Photos:** run album and collection queries as stock SQL ([2b06fb4](https://github.com/likhsout/google-photonest/commit/2b06fb43974bd70a9350b5315192ff3e0e60b476))
+
 ## [1.6.4-dev.1](https://github.com/likhsout/google-photonest/compare/v1.6.3...v1.6.4-dev.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
