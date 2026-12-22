@@ -1,3 +1,9 @@
+## [1.5.0-dev.3](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.2...v1.5.0-dev.3) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** apply the DCIM decoupling switch to indexed items and show retry results ([9dcc56c](https://github.com/likhsout/google-photonest/commit/9dcc56cb2891737a5bd588a472135eccb15e436b))
+
 ## [1.5.0-dev.2](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.1...v1.5.0-dev.2) (2026-12-22)
 
 ### 🐛 Bug Fixes
