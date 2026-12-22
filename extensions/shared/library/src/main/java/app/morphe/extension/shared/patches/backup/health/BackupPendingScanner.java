@@ -24,6 +24,7 @@ public final class BackupPendingScanner {
     /** Rows listed on screen; the total count is always reported separately. */
     public static final int MAX_LISTED = 300;
     private static final int STATUS_CHUNK = 150;
+    private static final int MAX_PROBED = 60;
 
     private BackupPendingScanner() {}
 
@@ -128,6 +129,146 @@ public final class BackupPendingScanner {
             result.error = "Scan failed: " + (t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
         }
         return result;
+    }
+
+    /**
+     * Report-only detail: for items Photos treats as its own to upload (camera or queued), adds
+     * what the remote, merged and queue tables say about the same key (counts and flags only), so
+     * a wrong "not backed up" can be explained. Runs when the user asks for the report, never when
+     * the list opens. Read-only; returns the list unchanged when Backup Health is off or the
+     * database cannot be read.
+     */
+    public static List<BackupPendingPlanner.Item> withProbe(Context context, List<BackupPendingPlanner.Item> items) {
+        if (context == null || items == null || items.isEmpty() || !BackupHealth.isEnabled(context)) return items;
+        List<BackupPendingPlanner.Item> picked = new ArrayList<>();
+        for (BackupPendingPlanner.Item it : items) {
+            if (picked.size() >= MAX_PROBED) break;
+            if (it.inCameraFolder || it.hasQueueRow) picked.add(it);
+        }
+        if (picked.isEmpty()) return items;
+        try {
+            StorageScanner.AccountInfo account = StorageScanner.getActiveAccount(context);
+            if (account == null || account.dbPath == null) return items;
+            Map<String, String> extra;
+            try (SQLiteDatabase db = SQLiteDatabase.openDatabase(account.dbPath, null, SQLiteDatabase.OPEN_READONLY)) {
+                extra = probe(db, picked);
+            }
+            List<BackupPendingPlanner.Item> out = new ArrayList<>(items.size());
+            for (BackupPendingPlanner.Item it : items) {
+                String add = extra.get(it.dedupKey);
+                if (add == null) { out.add(it); continue; }
+                out.add(new BackupPendingPlanner.Item(it.dedupKey, it.filename, it.folder, it.sizeBytes, it.captureTimeMs,
+                        it.inCameraFolder, it.isVideo, it.fileExists, it.hasQueueRow,
+                        it.statusDetail.isEmpty() ? add : it.statusDetail + "; " + add));
+            }
+            return out;
+        } catch (Throwable t) {
+            return items;
+        }
+    }
+
+    /** One grouped query per table for all picked keys, instead of a dozen queries per item. */
+    private static Map<String, String> probe(SQLiteDatabase db, List<BackupPendingPlanner.Item> picked) {
+        Set<String> keySet = new HashSet<>(), nameSet = new HashSet<>();
+        for (BackupPendingPlanner.Item it : picked) { keySet.add(it.dedupKey); nameSet.add(it.filename); }
+        String[] keys = keySet.toArray(new String[0]), names = nameSet.toArray(new String[0]);
+        String inKeys = " WHERE dedup_key IN (" + marks(keys.length) + ")";
+        String byKey = " GROUP BY dedup_key";
+
+        Set<String> remote = columns(db, "remote_media"), media = columns(db, "media"),
+                st = columns(db, "backup_item_status"), q = columns(db, "backup_queue");
+        boolean rState = remote.contains("state"), rMediaKey = remote.contains("media_key");
+        boolean rName = remote.contains("filename"), rTime = rName && remote.contains("capture_timestamp");
+        boolean mediaKey = media.contains("dedup_key"), mediaCloud = media.contains("canonical_media_key");
+        boolean uploaded = st.contains("dedup_key") && st.contains("media_key_on_upload");
+        boolean queue = q.contains("dedup_key"), designation = q.contains("designation");
+        boolean requests = columns(db, "upload_requests").contains("dedup_key");
+
+        Map<String, String[]> remoteRows = grouped(db, "SELECT dedup_key, COUNT(*), "
+                + (rState ? "GROUP_CONCAT(state)" : "NULL") + ", "
+                + (rMediaKey ? "SUM(CASE WHEN media_key LIKE 'local:%' THEN 1 ELSE 0 END)" : "NULL")
+                + " FROM remote_media" + inKeys + byKey, keys, 3);
+        // filename has no index, so this is one pass over remote_media for every name at once.
+        Map<String, Long> sameName = null, sameNameTime = null;
+        if (rName) {
+            sameName = new HashMap<>();
+            if (rTime) sameNameTime = new HashMap<>();
+            try (Cursor c = db.rawQuery("SELECT filename, " + (rTime ? "capture_timestamp" : "NULL") + ", COUNT(*) FROM remote_media"
+                    + " WHERE filename IN (" + marks(names.length) + ") GROUP BY 1, 2", names)) {
+                while (c != null && c.moveToNext()) {
+                    String name = c.getString(0);
+                    long n = c.getLong(2);
+                    Long sum = sameName.get(name);
+                    sameName.put(name, (sum != null ? sum : 0L) + n);
+                    if (rTime && !c.isNull(1)) sameNameTime.put(name + '\n' + c.getLong(1), n);
+                }
+            } catch (Throwable t) { sameName = null; sameNameTime = null; rName = false; rTime = false; }
+        }
+        Map<String, String[]> mediaRows = !mediaKey ? null : grouped(db, "SELECT dedup_key, COUNT(*), "
+                + (mediaCloud ? "SUM(CASE WHEN canonical_media_key IS NOT NULL AND canonical_media_key != '' THEN 1 ELSE 0 END)" : "NULL")
+                + " FROM media" + inKeys + byKey, keys, 2);
+        Map<String, String[]> uploadedRows = !uploaded ? null : grouped(db, "SELECT dedup_key, COUNT(*) FROM backup_item_status" + inKeys
+                + " AND media_key_on_upload IS NOT NULL AND media_key_on_upload != ''" + byKey, keys, 1);
+        Map<String, String[]> queueRows = !queue ? null : grouped(db, "SELECT dedup_key, COUNT(*), "
+                + (designation ? "GROUP_CONCAT(designation)" : "NULL") + " FROM backup_queue" + inKeys + byKey, keys, 2);
+        Map<String, String[]> requestRows = !requests ? null : grouped(db,
+                "SELECT dedup_key, COUNT(*) FROM upload_requests" + inKeys + byKey, keys, 1);
+
+        Map<String, String> out = new HashMap<>();
+        for (BackupPendingPlanner.Item it : picked) {
+            String key = it.dedupKey;
+            StringBuilder sb = new StringBuilder();
+            sb.append("remote_rows=").append(cell(remoteRows, key, 0, "0"));
+            if (rState) sb.append(" remote_states=").append(cell(remoteRows, key, 1, "-"));
+            if (rMediaKey) sb.append(" remote_local_keys=").append(cell(remoteRows, key, 2, "0"));
+            if (rTime) {
+                Long n = sameNameTime.get(it.filename + '\n' + it.captureTimeMs);
+                sb.append(" remote_same_name_time=").append(n != null ? n : 0L);
+            }
+            if (rName) {
+                Long n = sameName.get(it.filename);
+                sb.append(" remote_same_name=").append(n != null ? n : 0L);
+            }
+            if (mediaKey) {
+                sb.append(" media_rows=").append(cell(mediaRows, key, 0, "0"));
+                if (mediaCloud) sb.append(" media_has_cloud_key=").append(cell(mediaRows, key, 1, "0"));
+            }
+            if (uploaded) sb.append(" uploaded_key_set=").append(cell(uploadedRows, key, 0, "0"));
+            if (queue) {
+                sb.append(" queue_rows=").append(cell(queueRows, key, 0, "0"));
+                if (designation) sb.append(" queue_designation=").append(cell(queueRows, key, 1, "-"));
+            }
+            if (requests) sb.append(" upload_requests=").append(cell(requestRows, key, 0, "0"));
+            out.put(key, sb.toString());
+        }
+        return out;
+    }
+
+    /** Rows of a {@code GROUP BY dedup_key} query keyed by column 0, or null when the query failed. */
+    private static Map<String, String[]> grouped(SQLiteDatabase db, String sql, String[] args, int valueCols) {
+        Map<String, String[]> out = new HashMap<>();
+        try (Cursor c = db.rawQuery(sql, args)) {
+            while (c != null && c.moveToNext()) {
+                String[] v = new String[valueCols];
+                for (int i = 0; i < valueCols; i++) v[i] = c.isNull(i + 1) ? null : c.getString(i + 1);
+                out.put(c.getString(0), v);
+            }
+        } catch (Throwable t) { return null; }
+        return out;
+    }
+
+    /** "?" when the query failed, {@code absent} when the key has no rows, "-" for a NULL value. */
+    private static String cell(Map<String, String[]> rows, String key, int col, String absent) {
+        if (rows == null) return "?";
+        String[] v = rows.get(key);
+        if (v == null) return absent;
+        return v[col] != null ? v[col] : "-";
+    }
+
+    private static String marks(int n) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++) sb.append(i == 0 ? "?" : ",?");
+        return sb.toString();
     }
 
     /** Keys currently in Photos' backup queue, or null when this version has no such table. */

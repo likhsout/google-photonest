@@ -46,6 +46,8 @@ public final class BackupPendingScreen {
         layout.addView(body);
 
         final BackupPendingScanner.Result[] latest = new BackupPendingScanner.Result[1];
+        final boolean[] copying = {false};
+        final Context app = activity.getApplicationContext();
         // One scroll area for summary, retry button and rows, capped so the dialog's own buttons always fit on screen.
         android.util.DisplayMetrics dm = activity.getResources().getDisplayMetrics();
         ScrollView outer = MorpheUiPrimitives.fadedScroll(activity, d, Math.max(220, (int) (dm.heightPixels / d * 0.55f)));
@@ -56,12 +58,42 @@ public final class BackupPendingScreen {
                 Toast.makeText(activity, "Nothing to copy", Toast.LENGTH_SHORT).show();
                 return;
             }
-            MorpheUiPrimitives.copyToClipboard(activity, "Not backed up",
-                    BackupPendingPlanner.formatReport(r.items, r.totalNotBackedUp, photosOnly()), "Report copied");
+            if (copying[0]) return;
+            copying[0] = true;
+            boolean photosOnly = photosOnly();
+            Toast.makeText(app, "Preparing report…", Toast.LENGTH_SHORT).show();
+            // The cross-table detail and the file write both stay off the UI thread; only the
+            // clipboard and the toast come back to it.
+            Utils.runOnBackgroundThread(() -> {
+                String text;
+                boolean wrote = false;
+                try {
+                    text = BackupPendingPlanner.formatReport(BackupPendingScanner.withProbe(app, r.items), r.totalNotBackedUp, photosOnly);
+                } catch (Throwable t) {
+                    text = BackupPendingPlanner.formatReport(r.items, r.totalNotBackedUp, photosOnly);
+                }
+                // Also kept as a file in the app's own external folder (no permission needed), so a
+                // long report can be read without the clipboard. Overwritten each time.
+                try {
+                    java.io.File dir = app.getExternalFilesDir(null);
+                    if (dir != null) {
+                        try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(dir, "not_backed_up_report.txt"))) {
+                            out.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                            wrote = true;
+                        }
+                    }
+                } catch (Throwable ignored) {}
+                final String report = text;
+                final boolean saved = wrote;
+                Utils.runOnMainThread(() -> {
+                    copying[0] = false;
+                    MorpheUiPrimitives.copyToClipboard(app, "Not backed up", report,
+                            saved ? "Report copied and saved to this app's files folder" : "Report copied");
+                });
+            });
         }, false);
         dialog.show();
 
-        Context app = activity.getApplicationContext();
         Utils.runOnBackgroundThread(() -> {
             BackupPendingScanner.Result r = BackupPendingScanner.scan(app);
             Utils.runOnMainThread(() -> {

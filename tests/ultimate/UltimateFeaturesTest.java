@@ -228,6 +228,13 @@ public final class UltimateFeaturesTest {
         check(scanner.contains("bs.media_key_on_upload IS NOT NULL") && scanner.contains("FROM backup_queue WHERE dedup_key IN"),
                 "items Photos already uploaded are not listed, and the queue comes from backup_queue");
         String screen = new String(Files.readAllBytes(root.resolve("patches/backup/health/BackupPendingScreen.java")), StandardCharsets.UTF_8);
+        int scanAt = scanner.indexOf("public static Result scan("), probeAt = scanner.indexOf("public static List<BackupPendingPlanner.Item> withProbe(");
+        check(scanAt >= 0 && probeAt > scanAt && !scanner.substring(scanAt, probeAt).contains("probe(")
+                && scanner.substring(probeAt).contains("!BackupHealth.isEnabled(context)") && !scanner.contains("WHERE filename = ?"),
+                "report detail is OFF-gated, batched, and never runs when the list opens");
+        int bg = screen.indexOf("BackupPendingScanner.withProbe(app"), write = screen.indexOf("not_backed_up_report.txt"), main = screen.indexOf("MorpheUiPrimitives.copyToClipboard(app");
+        check(bg > screen.indexOf("Utils.runOnBackgroundThread(") && write > bg && main > screen.indexOf("Utils.runOnMainThread(", write),
+                "report is built and saved off the UI thread, and the clipboard copy returns to it");
         check(screen.contains("if (!BackupHealth.isEnabled(activity))") && screen.contains("BackupHealth.isEnabled(app) && ManualBackupScheduler.start("),
                 "pending screen and retry are OFF-gated");
         check(screen.contains("outer.addView(layout)") && !screen.contains("fadedScroll(activity, d, 260)"),
