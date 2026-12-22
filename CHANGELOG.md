@@ -1,3 +1,9 @@
+## [1.6.2](https://github.com/likhsout/google-photonest/compare/v1.6.1...v1.6.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** save the settings export as a JSON file ([977257f](https://github.com/likhsout/google-photonest/commit/977257fd1222244f81ea2b4a2a6d93bb323c905c))
+
 ## [1.6.1](https://github.com/likhsout/google-photonest/compare/v1.6.0...v1.6.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
