@@ -1484,7 +1484,7 @@ public class NativeToolkitDialog {
             }
             int itemCount = group.length - 1; LinearLayout curRow = null;
             for (int idx = 0; idx < itemCount; idx++) {
-                if (idx % cols == 0) { curRow = row(activity); curRow.setLayoutParams(lp(MATCH, WRAP)); container.addView(curRow); }
+                if (idx % cols == 0) { curRow = row(activity); curRow.setBaselineAligned(false); curRow.setLayoutParams(lp(MATCH, WRAP)); container.addView(curRow); }
                 String[] def = group[idx + 1]; String id = def[0], label = def[1];
                 boolean prim = "safeOffload".equals(id) || "exportDcim".equals(id), trash = "toTrash".equals(id);
                 int fg = prim ? theme.onPrimaryContainer : (trash ? dangerFg(theme) : theme.textPrimary);
@@ -1495,7 +1495,7 @@ public class NativeToolkitDialog {
                 btn.setGravity(Gravity.CENTER_VERTICAL | Gravity.START); btn.setSingleLine(false); btn.setMaxLines(2); btn.setEllipsize(TextUtils.TruncateAt.END);
                 btn.setLineSpacing(0f, 0.95f);
                 setLeftIcon(btn, Integer.parseInt(def[2]), tint, d, 15, 7);
-                btn.setLayoutParams(margins(lp(0, WRAP, 1f), 0, 0, idx % cols != cols - 1 ? dp(d, 6) : 0, dp(d, 6)));
+                btn.setLayoutParams(margins(lp(0, MATCH, 1f), 0, 0, idx % cols != cols - 1 ? dp(d, 6) : 0, dp(d, 6)));
                 btn.setOnClickListener(v -> handleActionClickWithHint(activity, btn, id, label, itemsProvider, refreshRunner, d, theme));
                 if (out != null) out.put(id, btn); if (curRow != null) curRow.addView(btn);
             }
