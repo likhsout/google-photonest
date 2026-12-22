@@ -1,3 +1,9 @@
+## [1.5.0-dev.4](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** stop listing uploaded items as not backed up ([8ecc35a](https://github.com/likhsout/google-photonest/commit/8ecc35aa44665179fba22d748cb054e9a3c6f68b))
+
 ## [1.5.0-dev.3](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.2...v1.5.0-dev.3) (2026-12-22)
 
 ### 🐛 Bug Fixes
