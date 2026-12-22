@@ -13,6 +13,7 @@ Google Photonest continues GPhotos Ultimate from its `v1.2.2`. Releases below we
 | `v1.4.0` | Custom branding gains an "Icon style" option: Photonest Original (default) or Morphe classic. New logo, banner and README. |
 | `v1.4.1` | Fix: the Toolkit failed to open (NullPointerException in 16 margin call sites inherited from the `c429834` consolidation). Found on a real phone via logcat. |
 | `v1.4.2` | Fixes: Morphe Settings opened from Toolkit/Queue no longer draws under the camera cut-out; AI model seeding works with custom package names of any length; GmsCore map killswitch hook is safe with several matches per method and registers above `v15`. |
+| `v1.4.3` | Fixes: the runtime "Decouple DCIM folders" switch is back under Backup & Storage (present in Morphe Google Photos, lost in an earlier merge); Backup Storage Profile, Upload photos only and the two creation save-status resets are hidden when their patch or patch option is not included. |
 
 ### Verification for this repository
 

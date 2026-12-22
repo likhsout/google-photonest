@@ -75,6 +75,8 @@ Google Photonest continues GPhotos Ultimate from its `v1.2.2`. Added here so far
 - Fix: the Toolkit failed to open (found on a real phone)
 - Fix: Morphe Settings no longer draws under the camera cut-out
 - Fix: AI model seeding with custom package names of any length
+- Fix: the "Decouple DCIM folders" switch is back in Morphe Settings (it was lost in an earlier merge)
+- Fix: settings rows are hidden when their patch is not included
 
 Full history is in [CHANGELOG.md](CHANGELOG.md).
 
