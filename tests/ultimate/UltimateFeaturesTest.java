@@ -1,4 +1,5 @@
 import app.morphe.extension.shared.patches.backup.health.BackupFailureParser;
+import app.morphe.extension.shared.patches.backup.DcimFlagPlanner;
 import app.morphe.extension.shared.patches.backup.health.BackupPendingPlanner;
 import app.morphe.extension.shared.patches.developer.FlagSnapshotCodec;
 import app.morphe.extension.shared.patches.library.LibraryDateParser;
@@ -103,6 +104,26 @@ public final class UltimateFeaturesTest {
         check(FullSpeedSchedule.formatBytesPerSec(2 * 1024 * 1024L).contains("MB/s"), "format MB/s");
     }
 
+    private static void testDcimFlagPlanner() throws Exception {
+        String root = "/storage/emulated/0/DCIM/";
+        check(DcimFlagPlanner.needsChange(root + "Restored/a.jpg", 1, true), "decouple ON clears the camera flag of a DCIM subfolder item");
+        check(DcimFlagPlanner.expectedFlag(root + "CamScanner/b.jpg", 1, true) == 0, "decoupled DCIM subfolder item is not a camera item");
+        check(DcimFlagPlanner.needsChange(root + "Restored/a.jpg", 0, false), "decouple OFF puts a DCIM subfolder item back under Camera");
+        check(!DcimFlagPlanner.needsChange(root + "Restored/a.jpg", 0, true), "already decoupled item is left alone");
+        check(!DcimFlagPlanner.needsChange(root + "Camera/IMG_1.jpg", 1, true), "Camera roll items are never decoupled");
+        check(!DcimFlagPlanner.needsChange(root + "100ANDRO/IMG_1.jpg", 1, true), "100* camera folders are never decoupled");
+        check(!DcimFlagPlanner.needsChange(root + "IMG_root.jpg", 1, true), "files directly in DCIM are never decoupled");
+        check(!DcimFlagPlanner.needsChange("/storage/emulated/0/Pictures/x.jpg", 0, false), "folders outside DCIM are never touched");
+        check(!DcimFlagPlanner.needsChange(root + "Restored/a.jpg", -1, true), "rows with an undecided flag are never touched");
+        check(DcimFlagPlanner.needsChange(root + "Restored/camera1.jpg", 1, true), "a filename starting with camera does not exempt its folder");
+        java.nio.file.Path src = java.nio.file.Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared");
+        String resync = Files.readString(src.resolve("patches/toolkit/DcimFlagResync.java"));
+        check(resync.contains("DcimFlagPlanner.needsChange(") && resync.contains("beginTransaction"), "DCIM resync uses the planner inside one transaction");
+        String settings = Files.readString(src.resolve("settings/MorpheSettingsScreen.java"));
+        check(settings.indexOf("DcimFlagResync.run(") == settings.lastIndexOf("DcimFlagResync.run(") && settings.indexOf("DcimFlagResync.run(") > settings.indexOf("setDcimDecouplingEnabled(activity, c)"),
+                "DCIM resync runs only from the switch handler");
+    }
+
     private static void testBackupPendingPlanner() throws Exception {
         BackupPendingPlanner.resetAttempts();
         BackupPendingPlanner.Item cam = new BackupPendingPlanner.Item("k1", "IMG_1.jpg", "Camera", 2048, 1L, true, false, true, false, "");
@@ -151,6 +172,8 @@ public final class UltimateFeaturesTest {
         String screen = new String(Files.readAllBytes(root.resolve("patches/backup/health/BackupPendingScreen.java")), StandardCharsets.UTF_8);
         check(screen.contains("if (!BackupHealth.isEnabled(activity))") && screen.contains("BackupHealth.isEnabled(app) && ManualBackupScheduler.start("),
                 "pending screen and retry are OFF-gated");
+        check(screen.contains("outer.addView(layout)") && !screen.contains("fadedScroll(activity, d, 260)"),
+                "pending screen scrolls as one capped area so the dialog buttons are never pushed off screen");
     }
 
     private static void testBackupFailureParser() {
@@ -540,6 +563,7 @@ public final class UltimateFeaturesTest {
         testTimedBoostHelpers();
         testBackupFailureParser();
         testBackupPendingPlanner();
+        testDcimFlagPlanner();
         testFlagSnapshotCodec();
         testStorageRescuePlanner();
         testLibraryDateParser();

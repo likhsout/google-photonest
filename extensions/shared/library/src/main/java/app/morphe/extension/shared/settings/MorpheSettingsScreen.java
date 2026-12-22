@@ -34,6 +34,7 @@ import app.morphe.extension.gphotos.usbscanner.UsbScannerActivity;
 import app.morphe.extension.gphotos.usbscanner.UsbScannerConfig;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.DiagnosticsDialog;
+import app.morphe.extension.shared.patches.toolkit.DcimFlagResync;
 import app.morphe.extension.shared.patches.DeviceSpoofHelper;
 import app.morphe.extension.shared.patches.FloatingTabBarHelper;
 import app.morphe.extension.shared.patches.LocalCreationDownloader;
@@ -255,8 +256,20 @@ public final class MorpheSettingsScreen {
                         "OFF — Subfolders under DCIM inherit Camera backup",
                         LocalCreationDownloader.isDcimDecouplingEnabled(), c -> {
                             LocalCreationDownloader.setDcimDecouplingEnabled(activity, c);
-                            Toast.makeText(activity, c ? "DCIM folder decoupling: ON" : "DCIM folder decoupling: OFF",
-                                    Toast.LENGTH_SHORT).show();
+                            Toast.makeText(activity, c ? "DCIM folder decoupling: ON — refreshing library…"
+                                    : "DCIM folder decoupling: OFF — refreshing library…", Toast.LENGTH_SHORT).show();
+                            final boolean decoupled = c;
+                            final android.content.Context appCtx = activity.getApplicationContext();
+                            app.morphe.extension.shared.Utils.runOnBackgroundThread(() -> {
+                                final int n = DcimFlagResync.run(appCtx, decoupled);
+                                app.morphe.extension.shared.Utils.runOnMainThread(() -> {
+                                    try {
+                                        Toast.makeText(appCtx, n < 0 ? "Could not refresh the library; folders update on the next Photos rescan"
+                                                : n == 0 ? "DCIM folders were already up to date"
+                                                : "Updated " + n + " item(s) in DCIM subfolders", Toast.LENGTH_SHORT).show();
+                                    } catch (Throwable ignored) {}
+                                });
+                            });
                         });
             }
             if (BackupHealth.isPatchIncluded()) {

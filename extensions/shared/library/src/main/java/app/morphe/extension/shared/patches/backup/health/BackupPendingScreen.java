@@ -26,6 +26,8 @@ import app.morphe.extension.shared.settings.MorpheUiPrimitives.Theme;
 public final class BackupPendingScreen {
 
     private static final int MAX_ROWS = 80;
+    /** Result line of the last retry, shown once at the top of the reopened list. */
+    private static volatile String pendingNotice;
 
     private BackupPendingScreen() {}
 
@@ -44,7 +46,11 @@ public final class BackupPendingScreen {
         layout.addView(body);
 
         final BackupPendingScanner.Result[] latest = new BackupPendingScanner.Result[1];
-        Dialog dialog = MorpheUiPrimitives.createM3ActionDialog(activity, "Not backed up", layout, "Copy report", () -> {
+        // One scroll area for summary, retry button and rows, capped so the dialog's own buttons always fit on screen.
+        android.util.DisplayMetrics dm = activity.getResources().getDisplayMetrics();
+        ScrollView outer = MorpheUiPrimitives.fadedScroll(activity, d, Math.max(220, (int) (dm.heightPixels / d * 0.55f)));
+        outer.addView(layout);
+        Dialog dialog = MorpheUiPrimitives.createM3ActionDialog(activity, "Not backed up", outer, "Copy report", () -> {
             BackupPendingScanner.Result r = latest[0];
             if (r == null || r.items.isEmpty()) {
                 Toast.makeText(activity, "Nothing to copy", Toast.LENGTH_SHORT).show();
@@ -77,7 +83,11 @@ public final class BackupPendingScreen {
         if (r.items.isEmpty()) { status.setText("Every local item in the Photos library has a cloud copy."); return; }
 
         boolean photosOnly = photosOnly();
-        StringBuilder sb = new StringBuilder().append(r.totalNotBackedUp).append(" local items have no cloud copy");
+        StringBuilder sb = new StringBuilder();
+        String notice = pendingNotice;
+        pendingNotice = null;
+        if (notice != null) sb.append(notice).append("\n\n");
+        sb.append(r.totalNotBackedUp).append(" local items have no cloud copy");
         if (r.totalNotBackedUp > r.items.size()) sb.append(" (newest ").append(r.items.size()).append(" listed)");
         for (Map.Entry<String, Integer> e : BackupPendingPlanner.summarize(r.items, photosOnly).entrySet()) {
             sb.append("\n• ").append(e.getKey()).append(": ").append(e.getValue());
@@ -107,7 +117,7 @@ public final class BackupPendingScreen {
                     "Ask Google Photos to back up " + bulk.size() + " items now, using its own \"Back up now\" scheduler.\n\n"
                             + "Only camera items and items already in the Photos queue are included. Device folders you have not turned on for backup"
                             + (photosOnly ? ", and videos while Upload photos only is ON," : "") + " are left alone.",
-                    "Retry", () -> { dialog.dismiss(); submit(activity, r.accountId, bulk); }, false).show());
+                    "Retry", () -> { dialog.dismiss(); submit(activity, theme, r.accountId, bulk); }, false).show());
         } else {
             retry.setAlpha(0.55f);
         }
@@ -115,7 +125,6 @@ public final class BackupPendingScreen {
                 MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
                 0, 0, 0, MorpheUiPrimitives.dp(d, 10)));
 
-        ScrollView scroll = MorpheUiPrimitives.fadedScroll(activity, d, 260);
         LinearLayout rows = MorpheUiPrimitives.col(activity);
         int shown = Math.min(r.items.size(), MAX_ROWS);
         for (int i = 0; i < shown; i++) {
@@ -128,25 +137,34 @@ public final class BackupPendingScreen {
             if (canRetry && BackupPendingPlanner.isManuallyRetryable(item)) {
                 row.setOnClickListener(v -> MorpheUiPrimitives.createM3MessageDialog(activity, "Back up this item?",
                         item.filename + "\n\n" + reason + "\n\nGoogle Photos will be asked to back up this one item now, even if its folder is not turned on for backup.",
-                        "Back up", () -> { dialog.dismiss(); submit(activity, r.accountId, Collections.singletonList(item.dedupKey)); }, false).show());
+                        "Back up", () -> { dialog.dismiss(); submit(activity, theme, r.accountId, Collections.singletonList(item.dedupKey)); }, false).show());
             }
             rows.addView(row);
         }
         if (r.items.size() > shown) {
             rows.addView(MorpheUiPrimitives.tv(activity, "+ " + (r.items.size() - shown) + " more in Copy report", 11.5f, theme.textSecondary, false));
         }
-        scroll.addView(rows);
-        body.addView(scroll);
+        body.addView(rows);
     }
 
-    private static void submit(Activity activity, int accountId, List<String> keys) {
+    private static void submit(Activity activity, Theme theme, int accountId, List<String> keys) {
         Context app = activity.getApplicationContext();
+        Toast.makeText(app, "Asking Photos to back up " + keys.size() + (keys.size() == 1 ? " item…" : " items…"), Toast.LENGTH_SHORT).show();
         Utils.runOnBackgroundThread(() -> {
             boolean ok = BackupHealth.isEnabled(app) && ManualBackupScheduler.start(app, accountId, keys);
             if (ok) BackupPendingPlanner.recordAttempts(keys);
-            Utils.runOnMainThread(() -> Toast.makeText(app, ok
-                    ? "Asked Photos to back up " + keys.size() + (keys.size() == 1 ? " item" : " items") + ". Reopen this list later to see what is left."
-                    : "Photos did not accept the retry request", Toast.LENGTH_LONG).show());
+            Utils.runOnMainThread(() -> {
+                pendingNotice = ok
+                        ? "Photos accepted " + keys.size() + (keys.size() == 1 ? " item" : " items")
+                        + " for backup. Uploading happens in the background; reopen this list in a few minutes to see what is left."
+                        : "Photos did not accept the retry request.";
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                    Toast.makeText(app, pendingNotice, Toast.LENGTH_LONG).show();
+                    pendingNotice = null;
+                } else {
+                    show(activity, theme);
+                }
+            });
         });
     }
 }
