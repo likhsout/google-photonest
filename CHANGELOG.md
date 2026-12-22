@@ -1,3 +1,9 @@
+## [1.5.0-dev.2](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.1...v1.5.0-dev.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** bind the manual backup scheduler on 8.3.0 and show a DCIM folder check ([8132eb6](https://github.com/likhsout/google-photonest/commit/8132eb6ac21f8657fb5e1d6af06a57d2f8d6462c))
+
 ## [1.5.0-dev.1](https://github.com/likhsout/google-photonest/compare/v1.4.3...v1.5.0-dev.1) (2026-12-22)
 
 ### ✨ New Features
