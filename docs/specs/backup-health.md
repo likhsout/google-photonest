@@ -103,5 +103,6 @@ Fingerprint risk: **Medium**. Read paths ride on already-anchored classes; the r
 ## Milestone
 
 - **v1.0.0 (shipped)** — Backup Health master toggle (OFF by default), classified error console over the `MORPHE_BACKUP` log path, category summary + copy-all, and the on-device **Pipeline & Storage Ledger** (spoof/GmsCore/Toolkit bindings/Doze self-check + read-only Photos SQLite item counts).
-- **v1.x (planned)** — item-level failure capture, one-tap retry with 2-attempt cap, queue priority, per-row **Open in Photos** deep link, and 30-day ledger history.
+- **Google Photonest (shipped, not yet device-tested)** — **Not backed up** list: read-only scan of the active account database for local items with no cloud copy, reason derived from the database (camera item waiting, in the Photos queue, device folder, video skipped by Upload photos only, source file missing), bulk retry of camera/queued items and single-item retry through the Toolkit `ManualBackupScheduler`, 2 bulk attempts per item per app session, copyable report. Differences from the plan above: no `morphe_backup_health.db` (attempt counts are in memory only), no server failure class per item, no thumbnails.
+- **v1.x (planned)** — persistent failure history, queue priority, backup schedule, per-row **Open in Photos** deep link, and 30-day ledger history.
 - **v2.x (planned)** — retry failures become a trigger source for Automation rules.

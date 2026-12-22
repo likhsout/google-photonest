@@ -1,4 +1,5 @@
 import app.morphe.extension.shared.patches.backup.health.BackupFailureParser;
+import app.morphe.extension.shared.patches.backup.health.BackupPendingPlanner;
 import app.morphe.extension.shared.patches.developer.FlagSnapshotCodec;
 import app.morphe.extension.shared.patches.library.LibraryDateParser;
 import app.morphe.extension.shared.patches.network.FullSpeedSchedule;
@@ -100,6 +101,56 @@ public final class UltimateFeaturesTest {
         check(FullSpeedSchedule.formatBytes(1536).contains("KB"), "format KB");
         check(FullSpeedSchedule.formatBytes(5 * 1024 * 1024L).contains("MB"), "format MB");
         check(FullSpeedSchedule.formatBytesPerSec(2 * 1024 * 1024L).contains("MB/s"), "format MB/s");
+    }
+
+    private static void testBackupPendingPlanner() throws Exception {
+        BackupPendingPlanner.resetAttempts();
+        BackupPendingPlanner.Item cam = new BackupPendingPlanner.Item("k1", "IMG_1.jpg", "Camera", 2048, 1L, true, false, true, false, "");
+        BackupPendingPlanner.Item queued = new BackupPendingPlanner.Item("k2", "IMG_2.jpg", "Camera", 10, 2L, true, false, true, true, "state=3");
+        BackupPendingPlanner.Item folder = new BackupPendingPlanner.Item("k3", "wa.jpg", "WhatsApp Images", 10, 3L, false, false, true, false, "");
+        BackupPendingPlanner.Item video = new BackupPendingPlanner.Item("k4", "VID_1.mp4", "Camera", 10, 4L, true, true, true, false, "");
+        BackupPendingPlanner.Item gone = new BackupPendingPlanner.Item("k5", "old.jpg", "Camera", 10, 5L, true, false, false, true, "");
+        List<BackupPendingPlanner.Item> all = Arrays.asList(cam, queued, folder, video, gone, cam);
+
+        check(BackupPendingPlanner.REASON_WAITING.equals(BackupPendingPlanner.classify(cam, false)), "camera item waits");
+        check(BackupPendingPlanner.REASON_QUEUED.equals(BackupPendingPlanner.classify(queued, false)), "queue row wins over waiting");
+        check(BackupPendingPlanner.REASON_FOLDER.equals(BackupPendingPlanner.classify(folder, false)), "device folder reason");
+        check(BackupPendingPlanner.REASON_WAITING.equals(BackupPendingPlanner.classify(video, false)), "video backs up when photos-only is off");
+        check(BackupPendingPlanner.REASON_VIDEO_SKIPPED.equals(BackupPendingPlanner.classify(video, true)), "video skipped when photos-only is on");
+        check(BackupPendingPlanner.REASON_MISSING.equals(BackupPendingPlanner.classify(gone, false)), "missing source beats queue row");
+        check(BackupPendingPlanner.isVideoName("a.MOV", null) && BackupPendingPlanner.isVideoName("x", "video/mp4")
+                && !BackupPendingPlanner.isVideoName("a.jpg", "image/jpeg"), "video detection");
+
+        check(BackupPendingPlanner.selectRetryKeys(all, false, 200).equals(Arrays.asList("k1", "k2", "k4")),
+                "bulk retry: unique camera + queued keys only, never device folders or missing files");
+        check(BackupPendingPlanner.selectRetryKeys(all, true, 200).equals(Arrays.asList("k1", "k2")), "bulk retry respects Upload photos only");
+        check(BackupPendingPlanner.selectRetryKeys(all, false, 1).equals(Collections.singletonList("k1")), "bulk retry honours the cap");
+        check(BackupPendingPlanner.selectRetryKeys(null, false, 200).isEmpty(), "null list is empty");
+        check(BackupPendingPlanner.isManuallyRetryable(folder) && !BackupPendingPlanner.isManuallyRetryable(gone),
+                "single explicit retry allowed for folder items, refused for missing source");
+
+        BackupPendingPlanner.recordAttempts(Arrays.asList("k1"));
+        check(BackupPendingPlanner.isBulkRetryable(cam, false), "one attempt still retryable");
+        BackupPendingPlanner.recordAttempts(Arrays.asList("k1"));
+        check(BackupPendingPlanner.REASON_REVIEW.equals(BackupPendingPlanner.classify(cam, false))
+                && !BackupPendingPlanner.isBulkRetryable(cam, false), "two attempts then manual review");
+        BackupPendingPlanner.resetAttempts();
+
+        Map<String, Integer> sum = BackupPendingPlanner.summarize(all, true);
+        check(sum.get(BackupPendingPlanner.REASON_WAITING) == 2 && sum.get(BackupPendingPlanner.REASON_VIDEO_SKIPPED) == 1, "summary counts");
+        String report = BackupPendingPlanner.formatReport(all, 42, false);
+        check(report.contains("Total: 42 (listing 6)") && report.contains("wa.jpg") && !report.contains("k3"),
+                "report lists filenames and never dedup keys");
+        check("2.0 KB".equals(BackupPendingPlanner.formatSize(2048)) && "10 B".equals(BackupPendingPlanner.formatSize(10)), "size format");
+
+        Path root = Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared");
+        String scanner = new String(Files.readAllBytes(root.resolve("patches/backup/health/BackupPendingScanner.java")), StandardCharsets.UTF_8);
+        check(scanner.contains("!BackupHealth.isEnabled(context)") && scanner.contains("SQLiteDatabase.OPEN_READONLY")
+                && !scanner.contains("OPEN_READWRITE") && !scanner.contains("execSQL"),
+                "pending scan is OFF-gated and read-only");
+        String screen = new String(Files.readAllBytes(root.resolve("patches/backup/health/BackupPendingScreen.java")), StandardCharsets.UTF_8);
+        check(screen.contains("if (!BackupHealth.isEnabled(activity))") && screen.contains("BackupHealth.isEnabled(app) && ManualBackupScheduler.start("),
+                "pending screen and retry are OFF-gated");
     }
 
     private static void testBackupFailureParser() {
@@ -488,6 +539,7 @@ public final class UltimateFeaturesTest {
         testFullSpeedSchedule();
         testTimedBoostHelpers();
         testBackupFailureParser();
+        testBackupPendingPlanner();
         testFlagSnapshotCodec();
         testStorageRescuePlanner();
         testLibraryDateParser();

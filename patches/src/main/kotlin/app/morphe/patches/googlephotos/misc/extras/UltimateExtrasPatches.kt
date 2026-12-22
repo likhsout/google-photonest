@@ -34,8 +34,9 @@ val fullSpeedNetworkPatch = bytecodePatch(
 @Suppress("unused")
 val backupHealthPatch = bytecodePatch(
     name = "Backup Health & Pipeline Ledger",
-    description = "Adds a read-only Backup Health console for failed uploads plus a local pipeline & storage " +
-        "ledger self-check (spoofed profile, GmsCore binding, local/cloud counts, Doze status).",
+    description = "Adds a Backup Health console for failed uploads, a list of local items that have no cloud copy " +
+        "with the likely reason and a retry through Photos' own Back up now scheduler (retry needs the Toolkit patch), " +
+        "plus a local pipeline & storage ledger self-check (spoofed profile, GmsCore binding, local/cloud counts, Doze status).",
     default = false,
 ) {
     compatibleWith(AppCompatibilities.GOOGLE_PHOTOS)

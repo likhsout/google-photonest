@@ -271,7 +271,7 @@
               <tr><td>Device spoofing for backup behaviour</td><td>—</td><td>Included</td><td class="col-win">Included, automatic or per-mode profile</td></tr>
               <tr><td>Selectable patches (8.0.0 – 8.4.0)</td><td>—</td><td>16</td><td class="col-win">22: the same 16 plus 6 opt-in add-ons from GPhotos Ultimate</td></tr>
               <tr><td>Background transfer boost</td><td>System-managed</td><td>—</td><td class="col-win">Optional: 1h / 3h boost, schedule window, Wi-Fi, charging and thermal guards</td></tr>
-              <tr><td>Backup health ledger</td><td>—</td><td>—</td><td class="col-win">Optional, read-only</td></tr>
+              <tr><td>Backup health ledger and not-backed-up list</td><td>—</td><td>—</td><td class="col-win">Optional; the list is read-only, retry asks Photos to back up</td></tr>
               <tr><td>Storage Rescue planner</td><td>—</td><td>—</td><td class="col-win">Optional, read-only, estimates only</td></tr>
               <tr><td>Library Power views, date-drift preview, export</td><td>—</td><td>—</td><td class="col-win">Optional, read-only</td></tr>
               <tr><td>Declutter switches and flag snapshots</td><td>—</td><td>Flag manager</td><td class="col-win">7 switches, snapshot, diff and restore</td></tr>
@@ -459,7 +459,7 @@
         { name: 'DCIM & backup folder control', def: true, grp: 'core', opts: ['decouple-dcim', 'photos-only-backup'], desc: 'Decouples Camera/DCIM auto-backup, restores per-folder controls, and adds photos-only upload.' },
         { name: 'Timeline folder filter', def: true, grp: 'core', opts: [], desc: 'Per-folder allowlist / blocklist filtering to customize local device folders shown in the timeline.' },
         { name: 'Full-Speed Background Network', def: false, grp: 'ultimate', opts: ['Opt-in'], desc: 'DataSync FGS + Wi-Fi Low-Latency + WakeLock, Timed Boost (1h/3h), Window Scheduler & Thermal Guard.' },
-        { name: 'Backup Health & Pipeline Ledger', def: false, grp: 'ultimate', opts: ['Opt-in'], desc: 'Read-only backup failure classifier plus SQLite, spoof, GmsCore & Doze ledger self-check.' },
+        { name: 'Backup Health & Pipeline Ledger', def: false, grp: 'ultimate', opts: ['Opt-in'], desc: 'Backup failure classifier, a list of items with no cloud copy with retry through Photos, plus SQLite, spoof, GmsCore & Doze ledger self-check.' },
         { name: 'Storage Rescue Planner', def: false, grp: 'ultimate', opts: ['Opt-in'], desc: 'Read-only dry-run quota and verified space audit with keep-recent-days & RAW/video rules.' },
         { name: 'Library Power', def: false, grp: 'ultimate', opts: ['Opt-in'], desc: 'Smart Views, >24h filename/Takeout date-drift audit & atomic v1 JSON manifest export.' },
         { name: 'Comfort & Cleanup', def: false, grp: 'ultimate', opts: ['Opt-in'], desc: '7 reversible declutter toggles for promos, hero banners, photo puzzles & Google One rings.' },

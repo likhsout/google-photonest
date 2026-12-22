@@ -77,6 +77,7 @@ Google Photonest continues GPhotos Ultimate from its `v1.2.2`. Added here so far
 - Fix: AI model seeding with custom package names of any length
 - Fix: the "Decouple DCIM folders" switch is back in Morphe Settings (it was lost in an earlier merge)
 - Fix: settings rows are hidden when their patch is not included
+- Backup Health: "Not backed up" list (local items with no cloud copy, the likely reason) with retry through Photos' own Back up now scheduler. Off by default, not yet tested on a device
 
 Full history is in [CHANGELOG.md](CHANGELOG.md).
 
