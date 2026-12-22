@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-22T11:09:10",
-  "description": "## [1.6.0](https://github.com/likhsout/google-photonest/compare/v1.5.0...v1.6.0) (2026-12-22)\n\n### ✨ New Features\n\n* **Google Photos:** export and import Morphe settings and flag overrides ([46efbb9](https://github.com/likhsout/google-photonest/commit/46efbb97fff74f1127ee8ea169f5b6c0fecfb78e))\n* **Google Photos:** tidy the Toolkit layout and use a gear icon ([1abec0d](https://github.com/likhsout/google-photonest/commit/1abec0d3e97b1902210dd00daa768a8d64577f47))\n\n### 🐛 Bug Fixes\n\n* **Google Photos:** fit Toolkit storage figures and selection badge on narrow screens ([8d01742](https://github.com/likhsout/google-photonest/commit/8d01742d56e889bfbd34817d6c200b382bad3426))\n* **Google Photos:** stop Toolkit action buttons being clipped at the top ([95d5f84](https://github.com/likhsout/google-photonest/commit/95d5f84ca20a4158606a2a23719d8e661f83006b))",
-  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.6.0/patches-1.6.0.mpp",
+  "created_at": "2026-12-22T11:28:54",
+  "description": "## [1.6.1](https://github.com/likhsout/google-photonest/compare/v1.6.0...v1.6.1) (2026-12-22)\n\n### 🐛 Bug Fixes\n\n* **Google Photos:** export and import settings through a file instead of the clipboard ([5bec9bb](https://github.com/likhsout/google-photonest/commit/5bec9bbbbddf8e62efa8207f31b37f1d95ea5954))\n* **Google Photos:** keep Toolkit action buttons inside their row ([21b9334](https://github.com/likhsout/google-photonest/commit/21b9334916195f03051c6404343b276be491ede2))",
+  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.6.1/patches-1.6.1.mpp",
   "signature_download_url": "",
-  "version": "1.6.0"
+  "version": "1.6.1"
 }

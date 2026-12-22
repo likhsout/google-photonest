@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/likhsout/google-photonest/compare/v1.6.0...v1.6.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** export and import settings through a file instead of the clipboard ([5bec9bb](https://github.com/likhsout/google-photonest/commit/5bec9bbbbddf8e62efa8207f31b37f1d95ea5954))
+* **Google Photos:** keep Toolkit action buttons inside their row ([21b9334](https://github.com/likhsout/google-photonest/commit/21b9334916195f03051c6404343b276be491ede2))
+
 ## [1.6.0](https://github.com/likhsout/google-photonest/compare/v1.5.0...v1.6.0) (2026-12-22)
 
 ### ✨ New Features
