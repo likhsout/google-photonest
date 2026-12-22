@@ -481,10 +481,10 @@ public final class MorpheSettingsScreen {
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_info_vd_theme_24", MaterialVectorDrawable.TYPE_TAG,
                 "Google Photonest", MORPHE_VERSION + " • Unofficial • Based on GPhotos Ultimate & Morphe Google Photos (GPL-3.0)", theme.primary, null);
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_content_copy_vd_theme_24", MaterialVectorDrawable.TYPE_CLIPBOARD,
-                "Export settings", "Save all Morphe switches and flag overrides to a file you choose, to import after a reinstall", theme.primary,
+                "Export settings", "Save all Morphe switches and flag overrides to a .json file you choose, to import after a reinstall", theme.primary,
                 () -> exportSettingsToFile(activity));
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_restore_vd_theme_24", MaterialVectorDrawable.TYPE_RESTART,
-                "Import settings", "Pick a saved settings file. Folder backup choices and accounts are not part of it", theme.primary,
+                "Import settings", "Pick a saved settings .json file. Folder backup choices and accounts are not part of it", theme.primary,
                 () -> importSettingsFromFile(activity));
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_open_in_new_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
                 "GitHub Repository", "View source code, report issues, and download updates", theme.primary, () -> {
@@ -906,7 +906,7 @@ public final class MorpheSettingsScreen {
                 }, "photonest-settings-export").start();
             });
             String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(new java.util.Date());
-            f.createDocument("photonest-settings-" + stamp + ".txt", "text/plain");
+            f.createDocument("photonest-settings-" + stamp + ".json", "application/json");
         } catch (Throwable t) {
             Toast.makeText(activity, "Could not open the file saver on this device", Toast.LENGTH_LONG).show();
         }
@@ -951,7 +951,7 @@ public final class MorpheSettingsScreen {
                     });
                 }, "photonest-settings-import").start();
             });
-            f.openDocument(new String[]{"text/plain", "application/json", "application/octet-stream"});
+            f.openDocument(new String[]{"application/json", "text/plain", "application/octet-stream"});
         } catch (Throwable t) {
             Toast.makeText(activity, "Could not open the file picker on this device", Toast.LENGTH_LONG).show();
         }

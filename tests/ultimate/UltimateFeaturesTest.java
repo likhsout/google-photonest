@@ -109,7 +109,7 @@ public final class UltimateFeaturesTest {
         java.util.Map<String, Object> settings = new java.util.LinkedHashMap<>();
         settings.put("morphe_dcim_decoupling_enabled", Boolean.TRUE);
         settings.put("morphe_storage_rescue_keep_days", 30);
-        settings.put("morphe_backup_profile", "pixel_xl\n#flags");
+        settings.put("morphe_backup_profile", "pixel_xl\n\"flags\":{}}");
         settings.put("morphe_hidden_timeline_buckets", "123,456");
         settings.put("morphe_full_speed_timed_until_ms", 99L);
         settings.put("selected_account_index", 2);
@@ -125,11 +125,11 @@ public final class UltimateFeaturesTest {
         sections.put("accounts", settings);
         String text = SettingsBackupCodec.encode(1L, sections);
         SettingsBackupCodec.Backup b = SettingsBackupCodec.decode(text);
-        check(b != null && text.startsWith(SettingsBackupCodec.HEADER), "settings export round-trips");
+        check(b != null && text.startsWith("{") && text.trim().endsWith("}") && text.contains("\"format\":\"" + SettingsBackupCodec.HEADER + "\""), "settings export round-trips as one JSON object");
         java.util.Map<String, Object> s2 = b.sections.get("morphe_settings");
         check(Boolean.TRUE.equals(s2.get("morphe_dcim_decoupling_enabled")) && Integer.valueOf(30).equals(s2.get("morphe_storage_rescue_keep_days")),
                 "settings export keeps value types");
-        check("pixel_xl\n#flags".equals(s2.get("morphe_backup_profile")), "a value containing a section marker cannot break the format");
+        check("pixel_xl\n\"flags\":{}}".equals(s2.get("morphe_backup_profile")), "a value containing awkward characters cannot break the format");
         check(!s2.containsKey("morphe_hidden_timeline_buckets") && !s2.containsKey("morphe_full_speed_timed_until_ms")
                 && !s2.containsKey("selected_account_index"), "folder, timer and account state is never exported");
         check(Long.valueOf(1L).equals(b.sections.get("flags").get("45762698")) && !b.sections.get("flags").containsKey("_morphe_flags_seeded"),
@@ -137,14 +137,16 @@ public final class UltimateFeaturesTest {
         check(b.sections.get("custom_flag_ids").containsKey("45762698") && !b.sections.containsKey("accounts"),
                 "custom flag ids travel and unknown preference files are dropped");
         check(SettingsBackupCodec.decode("{\"label\":\"x\",\"entries\":[]}") == null && SettingsBackupCodec.decode(null) == null,
-                "text without the header is rejected");
-        String foreign = SettingsBackupCodec.HEADER + "\n#accounts\n{\"label\":\"a\",\"timestampMs\":1,\"entries\":[{\"k\":\"x\",\"t\":\"B\",\"v\":\"true\"}]}\n"
-                + "#morphe_settings\n{\"label\":\"a\",\"timestampMs\":1,\"entries\":[{\"k\":\"bad key!\",\"t\":\"B\",\"v\":\"true\"},{\"k\":\"ok_key\",\"t\":\"B\",\"v\":\"true\"}]}\n";
+                "JSON without the format tag is rejected");
+        String foreign = "{ \"format\" : \"" + SettingsBackupCodec.HEADER + "\", \"sections\" : {\n \"accounts\": {\"label\":\"a\",\"timestampMs\":1,\"entries\":[{\"k\":\"x\",\"t\":\"B\",\"v\":\"true\"}]},\n"
+                + " \"morphe_settings\": {\"label\":\"a\",\"timestampMs\":1,\"entries\":[{\"k\":\"bad key!\",\"t\":\"B\",\"v\":\"true\"},{\"k\":\"ok_key\",\"t\":\"B\",\"v\":\"true\"}]} } }";
         SettingsBackupCodec.Backup f = SettingsBackupCodec.decode(foreign);
         check(f != null && f.sections.size() == 1 && f.sections.get("morphe_settings").size() == 1, "import ignores unknown files and malformed keys");
-        StringBuilder big = new StringBuilder(SettingsBackupCodec.HEADER).append('\n');
-        while (big.length() <= SettingsBackupCodec.MAX_BYTES) big.append("#morphe_settings\n");
-        check(SettingsBackupCodec.decode(big.toString()) == null, "oversized clipboard text is rejected");
+        StringBuilder big = new StringBuilder(text.trim());
+        while (big.length() <= SettingsBackupCodec.MAX_BYTES) big.append("          ");
+        check(SettingsBackupCodec.decode(big.toString()) == null, "oversized settings file is rejected");
+        check(SettingsBackupCodec.decode(text.replace(SettingsBackupCodec.HEADER, "OTHER-FORMAT")) == null
+                && SettingsBackupCodec.decode(text.substring(0, text.length() / 2)) == null, "wrong format tag or a cut-off file is rejected");
         java.nio.file.Path src = java.nio.file.Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared");
         String manager = Files.readString(src.resolve("patches/developer/SettingsBackupManager.java"));
         check(!manager.contains("Service") && !manager.contains("AlarmManager") && !manager.contains("coerceToText"),
@@ -153,7 +155,7 @@ public final class UltimateFeaturesTest {
         check(screen.indexOf("SettingsBackupManager.apply(") == screen.lastIndexOf("SettingsBackupManager.apply(")
                 && screen.indexOf("SettingsBackupManager.apply(") > screen.indexOf("\"Import settings?\""),
                 "settings import writes only after the confirmation dialog");
-        check(screen.contains("f.createDocument(\"photonest-settings-") && screen.contains("bos.size() <= SettingsBackupCodec.MAX_BYTES")
+        check(screen.contains("f.createDocument(\"photonest-settings-") && screen.contains("\".json\", \"application/json\")") && screen.contains("bos.size() <= SettingsBackupCodec.MAX_BYTES")
                 && !screen.contains("readClipboardText(activity)"),
                 "settings export goes to a picked file and import reads a size-capped file, not the clipboard");
     }

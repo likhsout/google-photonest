@@ -8,8 +8,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Pure text format for moving Morphe settings and flag overrides between installs.
- * One header line, then one marker line and one {@link FlagSnapshotCodec} document per section.
+ * Pure JSON format for moving Morphe settings and flag overrides between installs.
+ * One object holding a format tag and one {@link FlagSnapshotCodec} document per section.
  * Nothing here touches Android; validation of untrusted input lives here so it can be tested offline.
  */
 public final class SettingsBackupCodec {
@@ -81,40 +81,85 @@ public final class SettingsBackupCodec {
         return SECTION_FLAGS.equals(section) || SECTION_CUSTOM_FLAG_IDS.equals(section) || SETTINGS_STORES.contains(section);
     }
 
+    /**
+     * One JSON object: {"format": HEADER, "created": ms, "sections": {"<name>": <snapshot>, ...}},
+     * where each snapshot is a {@link FlagSnapshotCodec} document.
+     */
     public static String encode(long timestampMs, Map<String, ? extends Map<String, ?>> sections) {
-        StringBuilder sb = new StringBuilder(HEADER).append('\n');
+        StringBuilder sb = new StringBuilder("{\n\"format\":\"").append(HEADER).append("\",\n\"created\":")
+                .append(timestampMs).append(",\n\"sections\":{");
+        boolean first = true;
         if (sections != null) {
             for (Map.Entry<String, ? extends Map<String, ?>> e : sections.entrySet()) {
                 if (!isKnownSection(e.getKey())) continue;
                 Map<String, Object> clean = filter(e.getKey(), e.getValue());
                 if (clean.isEmpty()) continue;
-                sb.append('#').append(e.getKey()).append('\n')
-                  .append(FlagSnapshotCodec.encode(e.getKey(), timestampMs, clean)).append('\n');
+                sb.append(first ? "\n" : ",\n").append('"').append(e.getKey()).append("\":")
+                  .append(FlagSnapshotCodec.encode(e.getKey(), timestampMs, clean));
+                first = false;
             }
         }
-        return sb.toString();
+        return sb.append("\n}\n}\n").toString();
     }
 
     /** Returns null when the text is not a settings export or breaks a size limit. */
     public static Backup decode(String text) {
         if (text == null || text.length() > MAX_BYTES) return null;
         String t = text.trim();
-        if (!t.startsWith(HEADER) || t.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) return null;
+        if (!t.startsWith("{") || t.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) return null;
+        int fmt = valueStart(t, "format", 0);
+        if (fmt < 0 || !t.startsWith("\"" + HEADER + "\"", fmt)) return null;
+        int secs = valueStart(t, "sections", 0);
+        if (secs < 0 || t.charAt(secs) != '{') return null;
+        int secsEnd = matchingBrace(t, secs);
+        if (secsEnd < 0) return null;
         Backup backup = new Backup();
-        String section = null;
-        for (String line : t.split("\n")) {
-            line = line.trim();
-            if (line.isEmpty() || line.equals(HEADER)) continue;
-            if (line.startsWith("#")) { section = line.substring(1).trim(); continue; }
-            if (section == null || !isKnownSection(section) || backup.sections.containsKey(section)) { section = null; continue; }
-            if (!line.startsWith("{") || !line.endsWith("}")) { section = null; continue; }
-            FlagSnapshotCodec.Snapshot snap = FlagSnapshotCodec.decode(line);
-            if (snap != null) {
-                Map<String, Object> clean = filter(section, snap.flags);
-                if (!clean.isEmpty()) backup.sections.put(section, clean);
-            }
-            section = null;
+        List<String> names = new java.util.ArrayList<>(SETTINGS_STORES);
+        names.add(SECTION_FLAGS); names.add(SECTION_CUSTOM_FLAG_IDS);
+        for (String section : names) {
+            int start = valueStart(t, section, secs + 1);
+            if (start < 0 || start >= secsEnd || t.charAt(start) != '{') continue;
+            int end = matchingBrace(t, start);
+            if (end < 0 || end > secsEnd) continue;
+            FlagSnapshotCodec.Snapshot snap = FlagSnapshotCodec.decode(t.substring(start, end + 1));
+            if (snap == null) continue;
+            Map<String, Object> clean = filter(section, snap.flags);
+            if (!clean.isEmpty()) backup.sections.put(section, clean);
         }
         return backup.sections.isEmpty() ? null : backup;
+    }
+
+    /** Index of the first value character after {@code "key":}, searching from {@code from}; -1 if absent. */
+    private static int valueStart(String t, String key, int from) {
+        String quoted = "\"" + key + "\"";
+        int at = from;
+        while ((at = t.indexOf(quoted, at)) >= 0) {
+            int i = at + quoted.length();
+            boolean escaped = at > 0 && t.charAt(at - 1) == '\\';
+            while (i < t.length() && Character.isWhitespace(t.charAt(i))) i++;
+            if (!escaped && i < t.length() && t.charAt(i) == ':') {
+                i++;
+                while (i < t.length() && Character.isWhitespace(t.charAt(i))) i++;
+                return i < t.length() ? i : -1;
+            }
+            at += quoted.length();
+        }
+        return -1;
+    }
+
+    /** Position of the brace closing the object opened at {@code open}, skipping string contents; -1 if unbalanced. */
+    private static int matchingBrace(String t, int open) {
+        int depth = 0;
+        boolean inString = false;
+        for (int i = open; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (inString) {
+                if (c == '\\') i++;
+                else if (c == '"') inString = false;
+            } else if (c == '"') inString = true;
+            else if (c == '{') depth++;
+            else if (c == '}' && --depth == 0) return i;
+        }
+        return -1;
     }
 }
