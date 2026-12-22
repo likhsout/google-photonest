@@ -1,3 +1,15 @@
+## [1.5.0](https://github.com/likhsout/google-photonest/compare/v1.4.3...v1.5.0) (2026-12-22)
+
+### ✨ New Features
+
+* **Google Photos:** list items that are not backed up and retry them from Backup Health ([17c28ea](https://github.com/likhsout/google-photonest/commit/17c28ea5161deca69bd2a95f9ece6db91137cdeb))
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** apply the DCIM decoupling switch to indexed items and show retry results ([9dcc56c](https://github.com/likhsout/google-photonest/commit/9dcc56cb2891737a5bd588a472135eccb15e436b))
+* **Google Photos:** bind the manual backup scheduler on 8.3.0 and show a DCIM folder check ([8132eb6](https://github.com/likhsout/google-photonest/commit/8132eb6ac21f8657fb5e1d6af06a57d2f8d6462c))
+* **Google Photos:** stop listing uploaded items as not backed up ([8ecc35a](https://github.com/likhsout/google-photonest/commit/8ecc35aa44665179fba22d748cb054e9a3c6f68b))
+
 ## [1.5.0-dev.4](https://github.com/likhsout/google-photonest/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-12-22)
 
 ### 🐛 Bug Fixes
