@@ -153,6 +153,9 @@ public final class UltimateFeaturesTest {
         check(screen.indexOf("SettingsBackupManager.apply(") == screen.lastIndexOf("SettingsBackupManager.apply(")
                 && screen.indexOf("SettingsBackupManager.apply(") > screen.indexOf("\"Import settings?\""),
                 "settings import writes only after the confirmation dialog");
+        check(screen.contains("f.createDocument(\"photonest-settings-") && screen.contains("bos.size() <= SettingsBackupCodec.MAX_BYTES")
+                && !screen.contains("readClipboardText(activity)"),
+                "settings export goes to a picked file and import reads a size-capped file, not the clipboard");
     }
 
     private static void testDcimFlagPlanner() throws Exception {

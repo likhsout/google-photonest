@@ -481,32 +481,11 @@ public final class MorpheSettingsScreen {
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_info_vd_theme_24", MaterialVectorDrawable.TYPE_TAG,
                 "Google Photonest", MORPHE_VERSION + " • Unofficial • Based on GPhotos Ultimate & Morphe Google Photos (GPL-3.0)", theme.primary, null);
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_content_copy_vd_theme_24", MaterialVectorDrawable.TYPE_CLIPBOARD,
-                "Export settings", "Copy all Morphe switches and flag overrides as text, to paste back after a reinstall", theme.primary, () -> {
-                    String text = SettingsBackupManager.exportText(activity);
-                    SettingsBackupCodec.Backup check = SettingsBackupCodec.decode(text);
-                    if (check == null) { Toast.makeText(activity, "Nothing to export yet", Toast.LENGTH_SHORT).show(); return; }
-                    int[] n = SettingsBackupManager.count(check);
-                    MorpheUiPrimitives.copyToClipboard(activity, "Photonest settings", text,
-                            "Copied " + n[0] + " settings and " + n[1] + " flags. Paste it somewhere safe.");
-                });
+                "Export settings", "Save all Morphe switches and flag overrides to a file you choose, to import after a reinstall", theme.primary,
+                () -> exportSettingsToFile(activity));
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_restore_vd_theme_24", MaterialVectorDrawable.TYPE_RESTART,
-                "Import settings", "Paste a settings export from the clipboard. Folder backup choices and accounts are not part of it", theme.primary, () -> {
-                    String raw = MorpheUiPrimitives.readClipboardText(activity);
-                    SettingsBackupCodec.Backup backup = SettingsBackupCodec.decode(raw);
-                    if (backup == null) { Toast.makeText(activity, "No settings export found in the clipboard", Toast.LENGTH_SHORT).show(); return; }
-                    int[] n = SettingsBackupManager.count(backup);
-                    showConfirm(activity, "Import settings?",
-                            "This will write " + n[0] + " settings and " + n[1] + " flag overrides from the clipboard.\n\n"
-                                    + "• Values already set here are replaced where the export has them.\n"
-                                    + "• Settings the export does not mention are kept.\n"
-                                    + "• Google Photos restarts to apply them.",
-                            "Import", () -> {
-                                int applied = SettingsBackupManager.apply(activity, backup);
-                                Toast.makeText(activity, "Imported " + applied + " values. Restarting…", Toast.LENGTH_SHORT).show();
-                                app.morphe.extension.shared.Utils.runOnMainThreadDelayed(
-                                        () -> app.morphe.extension.shared.Utils.restartApp(activity.getApplicationContext()), 900);
-                            });
-                });
+                "Import settings", "Pick a saved settings file. Folder backup choices and accounts are not part of it", theme.primary,
+                () -> importSettingsFromFile(activity));
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_open_in_new_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
                 "GitHub Repository", "View source code, report issues, and download updates", theme.primary, () -> {
                     try {
@@ -889,5 +868,92 @@ public final class MorpheSettingsScreen {
         layout.addView(MorpheUiPrimitives.mediumTv(a, notice, 11.5f, theme.primary));
 
         MorpheUiPrimitives.createM3ActionDialog(a, title, layout, applyLabel, () -> onApply.accept(selected[0]), false).show();
+    }
+
+    private static app.morphe.extension.shared.patches.PhenotypeFlagManager.SafHelperFragment attachFilePicker(Activity activity, String tag) {
+        app.morphe.extension.shared.patches.PhenotypeFlagManager.SafHelperFragment f =
+                new app.morphe.extension.shared.patches.PhenotypeFlagManager.SafHelperFragment();
+        activity.getFragmentManager().beginTransaction().add(f, tag).commitAllowingStateLoss();
+        activity.getFragmentManager().executePendingTransactions();
+        return f;
+    }
+
+    /** Export: the system "save file" screen picks the place, then the text is written off the UI thread. */
+    private static void exportSettingsToFile(Activity activity) {
+        try {
+            app.morphe.extension.shared.patches.PhenotypeFlagManager.SafHelperFragment f = attachFilePicker(activity, "photonest_settings_export");
+            f.setCreateCallback(uri -> {
+                if (uri == null) return;
+                new Thread(() -> {
+                    String msg;
+                    try {
+                        String text = SettingsBackupManager.exportText(activity);
+                        SettingsBackupCodec.Backup check = SettingsBackupCodec.decode(text);
+                        if (check == null) {
+                            msg = "Nothing to export yet";
+                        } else {
+                            java.io.OutputStream os = activity.getContentResolver().openOutputStream(uri, "wt");
+                            if (os == null) throw new java.io.IOException("no stream");
+                            try { os.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)); os.flush(); } finally { os.close(); }
+                            int[] n = SettingsBackupManager.count(check);
+                            msg = "Saved " + n[0] + " settings and " + n[1] + " flags to the file";
+                        }
+                    } catch (Throwable t) {
+                        msg = "Could not save the settings file";
+                    }
+                    final String shown = msg;
+                    activity.runOnUiThread(() -> Toast.makeText(activity, shown, Toast.LENGTH_LONG).show());
+                }, "photonest-settings-export").start();
+            });
+            String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(new java.util.Date());
+            f.createDocument("photonest-settings-" + stamp + ".txt", "text/plain");
+        } catch (Throwable t) {
+            Toast.makeText(activity, "Could not open the file saver on this device", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Import: reads at most the codec's size cap from the picked file, off the UI thread, then asks before writing. */
+    private static void importSettingsFromFile(Activity activity) {
+        try {
+            app.morphe.extension.shared.patches.PhenotypeFlagManager.SafHelperFragment f = attachFilePicker(activity, "photonest_settings_import");
+            f.setOpenCallback(uri -> {
+                if (uri == null) return;
+                new Thread(() -> {
+                    SettingsBackupCodec.Backup parsed = null;
+                    try {
+                        java.io.InputStream is = activity.getContentResolver().openInputStream(uri);
+                        if (is != null) {
+                            try {
+                                java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                                byte[] buf = new byte[8192]; int r;
+                                while ((r = is.read(buf)) > 0 && bos.size() <= SettingsBackupCodec.MAX_BYTES) bos.write(buf, 0, r);
+                                if (bos.size() <= SettingsBackupCodec.MAX_BYTES)
+                                    parsed = SettingsBackupCodec.decode(new String(bos.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
+                            } finally { is.close(); }
+                        }
+                    } catch (Throwable ignored) {}
+                    final SettingsBackupCodec.Backup backup = parsed;
+                    activity.runOnUiThread(() -> {
+                        if (activity.isFinishing()) return;
+                        if (backup == null) { Toast.makeText(activity, "That file is not a Photonest settings export", Toast.LENGTH_LONG).show(); return; }
+                        int[] n = SettingsBackupManager.count(backup);
+                        showConfirm(activity, "Import settings?",
+                                "This will write " + n[0] + " settings and " + n[1] + " flag overrides from the file.\n\n"
+                                        + "• Values already set here are replaced where the file has them.\n"
+                                        + "• Settings the file does not mention are kept.\n"
+                                        + "• Google Photos restarts to apply them.",
+                                "Import", () -> {
+                                    int applied = SettingsBackupManager.apply(activity, backup);
+                                    Toast.makeText(activity, "Imported " + applied + " values. Restarting…", Toast.LENGTH_SHORT).show();
+                                    app.morphe.extension.shared.Utils.runOnMainThreadDelayed(
+                                            () -> app.morphe.extension.shared.Utils.restartApp(activity.getApplicationContext()), 900);
+                                });
+                    });
+                }, "photonest-settings-import").start();
+            });
+            f.openDocument(new String[]{"text/plain", "application/json", "application/octet-stream"});
+        } catch (Throwable t) {
+            Toast.makeText(activity, "Could not open the file picker on this device", Toast.LENGTH_LONG).show();
+        }
     }
 }
