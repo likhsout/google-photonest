@@ -55,7 +55,7 @@ Morphe Manager reads [`patches-bundle.json`](patches-bundle.json) from `main`, s
 ## Patches
 
 <!-- PATCHES_START -->
-Currently **`22` patches** across **1 package** — full details and options in [**`PATCHES.md`**](PATCHES.md). · **v1.5.0-dev.5** (`dev`)
+Currently **`22` patches** across **1 package** — full details and options in [**`PATCHES.md`**](PATCHES.md). · **v1.6.0-dev.1** (`dev`)
 
 | # | App | Patches | Versions | Package |
 |---:|---|---:|---|---|
