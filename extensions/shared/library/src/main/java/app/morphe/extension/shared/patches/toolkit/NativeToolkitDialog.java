@@ -583,6 +583,7 @@ public class NativeToolkitDialog {
             b.setEllipsize(android.text.TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams blp = lp(0, WRAP, 1f); blp.setMargins(dp(d, 8), 0, dp(d, 6), 0);
             LinearLayout slot = row(a, Gravity.CENTER_VERTICAL); slot.setLayoutParams(blp); slot.addView(b, lp(WRAP, WRAP));
+            fitTextToWidth(b, slot, 10.5f, 8.5f);
             badgeOut[0] = b; hdr.addView(slot);
         } else {
             hdr.addView(spacer(a));
@@ -2826,12 +2827,33 @@ public class NativeToolkitDialog {
     }
 
     /** One equal-width figure in the storage card: small label above, value below, each on a single line. */
+    /** Shrinks single-line text (never below minSp) until it fits the space its parent gives it. */
+    private static void fitTextToWidth(TextView tv, View bounds, float maxSp, float minSp) {
+        bounds.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int avail = (r - l) - bounds.getPaddingLeft() - bounds.getPaddingRight() - tv.getPaddingLeft() - tv.getPaddingRight();
+            CharSequence text = tv.getText();
+            if (avail <= 0 || text == null || text.length() == 0) return;
+            android.util.DisplayMetrics dm = tv.getResources().getDisplayMetrics();
+            android.graphics.Paint p = new android.graphics.Paint(tv.getPaint());
+            float sp = maxSp;
+            while (true) {
+                p.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, dm));
+                if (sp <= minSp || p.measureText(text, 0, text.length()) <= avail) break;
+                sp -= 0.5f;
+            }
+            final float target = sp;
+            float px = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, target, dm);
+            if (Math.abs(tv.getTextSize() - px) > 0.5f) tv.post(() -> tv.setTextSize(target));
+        });
+    }
+
     private static View createStatCell(Activity a, String label, String value, float d, Theme theme) {
         LinearLayout cell = col(a); cell.setLayoutParams(lp(0, WRAP, 1f)); cell.setPadding(0, 0, dp(d, 6), 0);
         TextView tvLabel = tv(a, label, 10.5f, theme.textSecondary, false); singleLine(tvLabel);
         TextView tvValue = tv(a, value, 13.5f, theme.textPrimary, true); singleLine(tvValue);
         tvValue.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD)); tvValue.setPadding(0, dp(d, 2), 0, 0);
         cell.addView(tvLabel); cell.addView(tvValue);
+        fitTextToWidth(tvValue, cell, 13.5f, 9.5f);
         return cell;
     }
 
