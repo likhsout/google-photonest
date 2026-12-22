@@ -1,3 +1,9 @@
+## [1.6.3-dev.2](https://github.com/likhsout/google-photonest/compare/v1.6.3-dev.1...v1.6.3-dev.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** stop the timeline folder filter slowing down Collections ([6792ac4](https://github.com/likhsout/google-photonest/commit/6792ac48a504efcb8e8233dcd989d8c81cc6eb7b))
+
 ## [1.6.3-dev.1](https://github.com/likhsout/google-photonest/compare/v1.6.2...v1.6.3-dev.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
