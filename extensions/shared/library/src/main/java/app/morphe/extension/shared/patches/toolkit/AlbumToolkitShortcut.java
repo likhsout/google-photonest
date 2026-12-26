@@ -6,14 +6,22 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.SystemClock;
+import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
-import android.widget.TextView;
+import android.widget.ImageView;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -25,7 +33,7 @@ import app.morphe.extension.shared.settings.MorpheUiPrimitives;
 import app.morphe.extension.shared.settings.MorpheUiPrimitives.Theme;
 
 /**
- * Optional "Toolkit" button on the Photos album screen. One tap opens the Toolkit on the Albums
+ * Optional Toolkit icon in the top bar of the Photos album screen. One tap opens the Toolkit on the Albums
  * source with that album ticked. OFF by default: while off, the album screen is left untouched
  * and this class does nothing beyond reading one preference.
  */
@@ -37,6 +45,12 @@ public final class AlbumToolkitShortcut {
     private static final String[] KEY_EXTRAS = {"envelope_media_key", "album_media_key"};
     private static final String COLLECTION_EXTRA = "com.google.android.apps.photos.core.media_collection";
     private static final int MAX_TEXTS = 200, MAX_DEPTH = 3;
+    private static final int MENU_ITEM_ID = 0x6d74626b;
+    private static final long FALLBACK_AFTER_MS = 2500;
+    /** Photos' top bar (its class name is kept), plus the usual names in case that changes. */
+    private static final String[] TOP_BAR_CLASSES = {"android.support.v7.widget.Toolbar",
+            "androidx.appcompat.widget.Toolbar", "android.widget.Toolbar"};
+    private static final String[] STOCK_ICONS = {"gs_construction_vd_theme_24", "gs_build_vd_theme_24"};
 
     private AlbumToolkitShortcut() {}
 
@@ -55,35 +69,153 @@ public final class AlbumToolkitShortcut {
     public static void onAlbumCreate(Activity activity) {
         try {
             if (activity == null || !ToolkitBindings.isPatchIncluded() || !isEnabled(activity)) return;
-            // The screen has no content yet; add the button once this launch has been laid out.
-            new Handler(Looper.getMainLooper()).post(() -> attach(activity, true));
+            // The screen has no content yet; start once this launch has been laid out.
+            new Handler(Looper.getMainLooper()).post(() -> new Placer(activity).start());
         } catch (Throwable ignored) {}
     }
 
-    private static void attach(Activity activity, boolean mayRetry) {
-        try {
-            if (activity.isFinishing() || activity.isDestroyed()) return;
-            View found = activity.findViewById(android.R.id.content);
-            if (!(found instanceof FrameLayout) || found.getHeight() == 0) {
-                if (mayRetry) new Handler(Looper.getMainLooper()).postDelayed(() -> attach(activity, false), 600);
-                return;
-            }
-            FrameLayout content = (FrameLayout) found;
-            if (content.findViewWithTag(BUTTON_TAG) != null) return;
+    /**
+     * Keeps one Toolkit icon in the album screen's own top bar, beside Photos' icons. Photos
+     * rebuilds that bar's menu whenever the album changes, so the icon is put back when it is
+     * missing. Only if the screen has no such bar does a small round button appear instead.
+     */
+    private static final class Placer implements ViewTreeObserver.OnGlobalLayoutListener, Runnable {
+        private final Activity activity;
+        private final Handler handler = new Handler(Looper.getMainLooper());
+        private final long startedAt = SystemClock.uptimeMillis();
+        private View content;
+        private boolean queued;
 
+        Placer(Activity activity) { this.activity = activity; }
+
+        void start() {
+            try {
+                content = activity.findViewById(android.R.id.content);
+                if (content == null) return;
+                content.getViewTreeObserver().addOnGlobalLayoutListener(this);
+                handler.postDelayed(this, FALLBACK_AFTER_MS + 100);
+                queue();
+            } catch (Throwable ignored) {}
+        }
+
+        @Override public void onGlobalLayout() { queue(); }
+
+        /** Layout passes come in bursts; look at most once per burst, and never inside a pass. */
+        private void queue() {
+            if (queued) return;
+            queued = true;
+            handler.postDelayed(this, 120);
+        }
+
+        @Override public void run() {
+            queued = false;
+            try {
+                if (activity.isDestroyed()) {
+                    content.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                    return;
+                }
+                if (activity.isFinishing() || !isEnabled(activity)) return;
+                View fallback = content.findViewWithTag(BUTTON_TAG);
+                if (addToTopBar(content)) {
+                    if (fallback != null) ((ViewGroup) fallback.getParent()).removeView(fallback);
+                } else if (fallback == null && content instanceof FrameLayout && content.getHeight() > 0
+                        && SystemClock.uptimeMillis() - startedAt >= FALLBACK_AFTER_MS) {
+                    addFallbackButton((FrameLayout) content);
+                }
+            } catch (Throwable ignored) {}
+        }
+
+        /** True when a visible top bar now holds the Toolkit icon. */
+        private boolean addToTopBar(View root) {
+            List<View> bars = new ArrayList<>();
+            findTopBars(root, bars);
+            for (View bar : bars) {
+                Menu menu = menuOf(bar);
+                if (menu == null) continue;
+                if (menu.findItem(MENU_ITEM_ID) != null) return true;
+                MenuItem item = menu.add(Menu.NONE, MENU_ITEM_ID, 0, "Toolkit");
+                item.setIcon(icon(bar.getContext()));
+                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+                item.setOnMenuItemClickListener(clicked -> { open(activity); return true; });
+                return true;
+            }
+            return false;
+        }
+
+        private void addFallbackButton(FrameLayout frame) {
             float d = activity.getResources().getDisplayMetrics().density;
-            TextView button = MorpheUiPrimitives.pillButton(activity, d, Theme.get(activity), "Toolkit", true, () -> open(activity));
+            Theme theme = Theme.get(activity);
+            int size = MorpheUiPrimitives.dp(d, 48), pad = MorpheUiPrimitives.dp(d, 12);
+            ImageView button = new ImageView(activity);
             button.setTag(BUTTON_TAG);
             button.setContentDescription("Open this album in the Toolkit");
-            button.setElevation(6 * d);
-            int side = MorpheUiPrimitives.dp(d, 16);
-            button.setPadding(side, MorpheUiPrimitives.dp(d, 10), side, MorpheUiPrimitives.dp(d, 10));
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
-            lp.setMarginStart(side);
-            lp.bottomMargin = MorpheUiPrimitives.dp(d, 20) + navigationBarOverlap(activity, content);
-            content.addView(button, lp);
+            button.setImageDrawable(icon(activity));
+            button.setPadding(pad, pad, pad, pad);
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            circle.setColor(theme.card);
+            button.setBackground(circle);
+            button.setElevation(4 * d);
+            button.setOnClickListener(v -> open(activity));
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size, Gravity.BOTTOM | Gravity.END);
+            lp.setMarginEnd(MorpheUiPrimitives.dp(d, 16));
+            lp.bottomMargin = MorpheUiPrimitives.dp(d, 24) + navigationBarOverlap(activity, frame);
+            frame.addView(button, lp);
+        }
+    }
+
+    private static void findTopBars(View view, List<View> out) {
+        if (view == null || view.getVisibility() != View.VISIBLE) return;
+        if (isTopBar(view.getClass())) {
+            if (view.getWidth() > 0 && view.getHeight() > 0) out.add(view);
+            return;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) findTopBars(group.getChildAt(i), out);
+        }
+    }
+
+    private static boolean isTopBar(Class<?> type) {
+        for (Class<?> c = type; c != null && c != ViewGroup.class && c != Object.class; c = c.getSuperclass()) {
+            for (String name : TOP_BAR_CLASSES) if (name.equals(c.getName())) return true;
+        }
+        return false;
+    }
+
+    /** The bar's menu. Its getter is renamed in Photos, so it is found by what it returns. */
+    private static Menu menuOf(View bar) {
+        try {
+            if (bar instanceof android.widget.Toolbar) return ((android.widget.Toolbar) bar).getMenu();
+            for (Class<?> c = bar.getClass(); c != null && c != ViewGroup.class; c = c.getSuperclass()) {
+                for (Method method : c.getDeclaredMethods()) {
+                    if (method.getReturnType() == Menu.class && method.getParameterTypes().length == 0
+                            && Modifier.isPublic(method.getModifiers()) && !Modifier.isStatic(method.getModifiers())) {
+                        return (Menu) method.invoke(bar);
+                    }
+                }
+            }
         } catch (Throwable ignored) {}
+        return null;
+    }
+
+    /** Photos' own tools icon, coloured by the bar's theme like its neighbours; else our gear. */
+    private static Drawable icon(Context themed) {
+        try {
+            for (String name : STOCK_ICONS) {
+                int id = themed.getResources().getIdentifier(name, "drawable", themed.getPackageName());
+                Drawable stock = id != 0 ? themed.getDrawable(id) : null;
+                if (stock != null) return stock;
+            }
+        } catch (Throwable ignored) {}
+        TypedValue value = new TypedValue();
+        int color = themed.getTheme().resolveAttribute(android.R.attr.textColorPrimary, value, true) && value.resourceId != 0
+                ? themed.getColor(value.resourceId) : 0xFF5F6368;
+        int size = (int) (24 * themed.getResources().getDisplayMetrics().density);
+        return new MorpheUiPrimitives.MaterialVectorDrawable(MorpheUiPrimitives.MaterialVectorDrawable.TYPE_TOOLKIT, color) {
+            @Override public int getIntrinsicWidth() { return size; }
+            @Override public int getIntrinsicHeight() { return size; }
+        };
     }
 
     /** How much of the bottom of {@code content} sits under the navigation bar, in pixels. */

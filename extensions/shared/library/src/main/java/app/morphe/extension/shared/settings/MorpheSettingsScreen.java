@@ -446,12 +446,12 @@ public final class MorpheSettingsScreen {
                         "Launch Google Photos Toolkit", "Batch creation downloader, deduplication, and media filtering", theme.primary,
                         () -> { if (isDialog && onBack != null) onBack.run(); NativeToolkitDialog.show(activity); });
                 addSwitchRow(activity, g, d, theme, "quantum_gm_ic_photo_album_vd_theme_24", MaterialVectorDrawable.TYPE_FOLDER,
-                        "Toolkit button in albums", "ON — Album screens show a Toolkit button that opens that album in the Toolkit",
+                        "Toolkit shortcut in albums", "ON — The top bar of an album has a Toolkit icon that opens that album in the Toolkit",
                         "OFF — Album screens are unchanged",
                         AlbumToolkitShortcut.isEnabled(activity), c -> {
                             AlbumToolkitShortcut.setEnabled(activity, c);
-                            Toast.makeText(activity, c ? "Toolkit button in albums: ON — reopen an album to see it"
-                                    : "Toolkit button in albums: OFF", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(activity, c ? "Toolkit shortcut in albums: ON — reopen an album to see it"
+                                    : "Toolkit shortcut in albums: OFF", Toast.LENGTH_SHORT).show();
                         });
                 addPrefRow(activity, g, d, theme, "quantum_gm_ic_delete_vd_theme_24", MaterialVectorDrawable.TYPE_DELETE,
                         "Storage & Cache Cleaner", "Purge thumbnail memory cache and transient download artifacts", theme.primary, () -> {
