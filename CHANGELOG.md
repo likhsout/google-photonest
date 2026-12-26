@@ -1,3 +1,11 @@
+## [1.8.0](https://github.com/likhsout/google-photonest/compare/v1.7.0...v1.8.0) (2026-12-26)
+
+### ✨ New Features
+
+* **Google Photos:** add an optional Toolkit button on album screens ([390981d](https://github.com/likhsout/google-photonest/commit/390981db3ecaadab4f070842994640abefe86d09)), closes [#2](https://github.com/likhsout/google-photonest/issues/2)
+* **Google Photos:** move the album Toolkit shortcut into the album's top bar ([12d6300](https://github.com/likhsout/google-photonest/commit/12d63006dda87463c450035cf457321c4325d7f9)), closes [#2](https://github.com/likhsout/google-photonest/issues/2)
+* **Google Photos:** search the Toolkit album list and open the Toolkit on one album ([4d0be2e](https://github.com/likhsout/google-photonest/commit/4d0be2e765e582bc6cc83925e0a7d230242dcdfa)), closes [#2](https://github.com/likhsout/google-photonest/issues/2)
+
 ## [1.8.0-dev.3](https://github.com/likhsout/google-photonest/compare/v1.8.0-dev.2...v1.8.0-dev.3) (2026-12-26)
 
 ### ✨ New Features
