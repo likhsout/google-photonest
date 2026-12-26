@@ -6,6 +6,7 @@ import app.morphe.extension.shared.patches.developer.FlagSnapshotCodec;
 import app.morphe.extension.shared.patches.library.LibraryDateParser;
 import app.morphe.extension.shared.patches.network.FullSpeedSchedule;
 import app.morphe.extension.shared.patches.storage.StorageRescuePlanner;
+import app.morphe.extension.shared.patches.toolkit.AlbumSearch;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -178,6 +179,29 @@ public final class UltimateFeaturesTest {
         String settings = Files.readString(src.resolve("settings/MorpheSettingsScreen.java"));
         check(settings.indexOf("DcimFlagResync.run(") == settings.lastIndexOf("DcimFlagResync.run(") && settings.indexOf("DcimFlagResync.run(") > settings.indexOf("setDcimDecouplingEnabled(activity, c)"),
                 "DCIM resync runs only from the switch handler");
+    }
+
+    private static void testAlbumSearch() throws Exception {
+        List<String> titles = Arrays.asList("Summer Trip 2024", "Family", "summer bbq", "Übung", "Trip to Cox's Bazar", null);
+        check(AlbumSearch.matches("Summer Trip 2024", "SUMMER") && AlbumSearch.matches("Summer Trip 2024", "  trip   summer ")
+                && !AlbumSearch.matches("Summer Trip 2024", "summer family"), "album search ignores case and needs every word");
+        check(AlbumSearch.matches("Family", "") && AlbumSearch.matches("Family", null) && AlbumSearch.matches(null, " ")
+                && !AlbumSearch.matches(null, "x") && AlbumSearch.matches("Übung", "übu"), "empty query matches all; null title is safe");
+        check(AlbumSearch.order(titles, null, "").equals(Arrays.asList(0, 1, 2, 3, 4, 5)), "no query and nothing ticked keeps the list order");
+        List<Boolean> ticked = Arrays.asList(false, true, false, false, true, false);
+        check(AlbumSearch.order(titles, ticked, "").equals(Arrays.asList(1, 4, 0, 2, 3, 5)), "ticked albums are listed first");
+        check(AlbumSearch.order(titles, ticked, "trip").equals(Arrays.asList(4, 0)), "search shows only matches, ticked first");
+        check(AlbumSearch.order(titles, ticked, "zzz").isEmpty() && AlbumSearch.order(null, null, "a").isEmpty()
+                && AlbumSearch.order(titles, Arrays.asList(true), "summer").equals(Arrays.asList(0, 2)), "no match, null list and short ticked list are safe");
+
+        Path root = Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared");
+        String dialog = new String(Files.readAllBytes(root.resolve("patches/toolkit/NativeToolkitDialog.java")), StandardCharsets.UTF_8);
+        check(dialog.contains("AlbumSearch.order(titles, ticked, query)") && dialog.contains("albums.size() >= AlbumSearch.MIN_ALBUMS_FOR_SEARCH"),
+                "Toolkit album list is searchable through AlbumSearch");
+        check(dialog.contains("public static void showForAlbum(Activity activity, String albumKey)")
+                && dialog.contains("public static void show(Activity activity) { open(activity, null); }")
+                && dialog.contains("currentCriteria.source = StorageScanner.SourceType.ALBUMS;\n            currentCriteria.albumsInclude.add(presetAlbum);"),
+                "Toolkit can open with one album ticked, and a plain open never inherits a preset");
     }
 
     private static void testBackupPendingPlanner() throws Exception {
@@ -628,6 +652,7 @@ public final class UltimateFeaturesTest {
         testTimedBoostHelpers();
         testBackupFailureParser();
         testBackupPendingPlanner();
+        testAlbumSearch();
         testDcimFlagPlanner();
         testSettingsBackupCodec();
         testFlagSnapshotCodec();
