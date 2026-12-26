@@ -220,6 +220,10 @@ public final class UltimateFeaturesTest {
         check(shortcut.contains("if (activity == null || !ToolkitBindings.isPatchIncluded() || !isEnabled(activity)) return;")
                 && shortcut.indexOf("!isEnabled(activity)) return;") < shortcut.indexOf("new Handler("),
                 "album screen is left untouched while the Toolkit button is OFF");
+        check(shortcut.contains("\"android.support.v7.widget.Toolbar\"") && shortcut.contains("method.getReturnType() == Menu.class")
+                && shortcut.contains("if (menu.findItem(MENU_ITEM_ID) != null) return true;")
+                && shortcut.contains("if (activity.isFinishing() || !isEnabled(activity)) return;"),
+                "album shortcut sits in Photos' own top bar once, and stops when switched OFF");
         check(!shortcut.contains("java.util.function") && !shortcut.contains("List.of(") && !shortcut.contains("startService")
                 && !shortcut.contains("AlarmManager") && !shortcut.contains("registerReceiver"),
                 "album shortcut uses no API 24+ functional types and starts no background work");
