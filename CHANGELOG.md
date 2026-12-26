@@ -1,3 +1,9 @@
+## [1.8.1](https://github.com/likhsout/google-photonest/compare/v1.8.0...v1.8.1) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** make the album Toolkit shortcut a Material 3 Expressive button ([62f15a7](https://github.com/likhsout/google-photonest/commit/62f15a743f9227ed8714ded39d014efcc6e4e220)), closes [#2](https://github.com/likhsout/google-photonest/issues/2)
+
 ## [1.8.0](https://github.com/likhsout/google-photonest/compare/v1.7.0...v1.8.0) (2026-12-26)
 
 ### ✨ New Features
