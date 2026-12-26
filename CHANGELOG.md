@@ -1,3 +1,9 @@
+## [1.8.0-dev.1](https://github.com/likhsout/google-photonest/compare/v1.7.0...v1.8.0-dev.1) (2026-12-26)
+
+### ✨ New Features
+
+* **Google Photos:** search the Toolkit album list and open the Toolkit on one album ([4d0be2e](https://github.com/likhsout/google-photonest/commit/4d0be2e765e582bc6cc83925e0a7d230242dcdfa)), closes [#2](https://github.com/likhsout/google-photonest/issues/2)
+
 ## [1.7.0](https://github.com/likhsout/google-photonest/compare/v1.6.4...v1.7.0) (2026-12-26)
 
 ### ✨ New Features
