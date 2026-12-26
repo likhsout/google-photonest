@@ -1,3 +1,9 @@
+## [1.7.0](https://github.com/likhsout/google-photonest/compare/v1.6.4...v1.7.0) (2026-12-26)
+
+### ✨ New Features
+
+* **Google Photos:** add gms-provider option for Morphe MicroG 8.0+ ([51f43ef](https://github.com/likhsout/google-photonest/commit/51f43ef714e5356a5b93d02e2a02eb044e08d274))
+
 ## [1.6.4](https://github.com/likhsout/google-photonest/compare/v1.6.3...v1.6.4) (2026-12-22)
 
 ### 🐛 Bug Fixes
