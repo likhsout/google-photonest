@@ -1,3 +1,9 @@
+## [1.8.2](https://github.com/likhsout/google-photonest/compare/v1.8.1...v1.8.2) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** hide the album Toolkit shortcut while a single photo or video is open ([3341379](https://github.com/likhsout/google-photonest/commit/33413796fc74369181e173d2ce2cd5231b0a775d)), closes [#2](https://github.com/likhsout/google-photonest/issues/2)
+
 ## [1.8.2-dev.1](https://github.com/likhsout/google-photonest/compare/v1.8.1...v1.8.2-dev.1) (2026-12-26)
 
 ### 🐛 Bug Fixes
