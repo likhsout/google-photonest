@@ -9,6 +9,7 @@ public final class AlbumSearch {
 
     /** Lists shorter than this show no search box. */
     public static final int MIN_ALBUMS_FOR_SEARCH = 7;
+    private static final int MIN_KEY_LENGTH_FOR_CONTAINS = 12;
 
     private AlbumSearch() {}
 
@@ -22,6 +23,26 @@ public final class AlbumSearch {
             if (!t.contains(word)) return false;
         }
         return true;
+    }
+
+    /**
+     * The album key that {@code texts} identify, or null. An exact match wins; otherwise the
+     * longest key that appears inside one of the texts. Short keys are only matched exactly,
+     * so a few characters cannot pick an album by accident.
+     */
+    public static String pickKey(List<String> albumKeys, List<String> texts) {
+        if (albumKeys == null || texts == null) return null;
+        for (String text : texts) {
+            if (text != null && !text.isEmpty() && albumKeys.contains(text)) return text;
+        }
+        String best = null;
+        for (String key : albumKeys) {
+            if (key == null || key.length() < MIN_KEY_LENGTH_FOR_CONTAINS || (best != null && key.length() <= best.length())) continue;
+            for (String text : texts) {
+                if (text != null && text.contains(key)) { best = key; break; }
+            }
+        }
+        return best;
     }
 
     /**
