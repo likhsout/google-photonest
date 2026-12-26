@@ -1,3 +1,9 @@
+## [1.8.0-dev.3](https://github.com/likhsout/google-photonest/compare/v1.8.0-dev.2...v1.8.0-dev.3) (2026-12-26)
+
+### ✨ New Features
+
+* **Google Photos:** move the album Toolkit shortcut into the album's top bar ([918710f](https://github.com/likhsout/google-photonest/commit/918710ff5355f0767db341e94df5a50c1e4e3854)), closes [#2](https://github.com/likhsout/google-photonest/issues/2)
+
 ## [1.8.0-dev.2](https://github.com/likhsout/google-photonest/compare/v1.8.0-dev.1...v1.8.0-dev.2) (2026-12-26)
 
 ### ✨ New Features

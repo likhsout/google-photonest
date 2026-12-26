@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-26T20:01:05",
-  "description": "## [1.8.0-dev.2](https://github.com/likhsout/google-photonest/compare/v1.8.0-dev.1...v1.8.0-dev.2) (2026-12-26)\n\n### ✨ New Features\n\n* **Google Photos:** add an optional Toolkit button on album screens ([13174d7](https://github.com/likhsout/google-photonest/commit/13174d70c3b75dba1f70b9123caaa69b8376d689)), closes [#2](https://github.com/likhsout/google-photonest/issues/2)",
-  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.8.0-dev.2/patches-1.8.0-dev.2.mpp",
+  "created_at": "2026-12-26T20:19:08",
+  "description": "## [1.8.0-dev.3](https://github.com/likhsout/google-photonest/compare/v1.8.0-dev.2...v1.8.0-dev.3) (2026-12-26)\n\n### ✨ New Features\n\n* **Google Photos:** move the album Toolkit shortcut into the album's top bar ([918710f](https://github.com/likhsout/google-photonest/commit/918710ff5355f0767db341e94df5a50c1e4e3854)), closes [#2](https://github.com/likhsout/google-photonest/issues/2)",
+  "download_url": "https://github.com/likhsout/google-photonest/releases/download/v1.8.0-dev.3/patches-1.8.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.8.0-dev.2"
+  "version": "1.8.0-dev.3"
 }
