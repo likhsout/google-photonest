@@ -8,8 +8,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.os.SystemClock;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -134,7 +135,7 @@ public final class AlbumToolkitShortcut {
                 if (menu == null) continue;
                 if (menu.findItem(MENU_ITEM_ID) != null) return true;
                 MenuItem item = menu.add(Menu.NONE, MENU_ITEM_ID, 0, "Toolkit");
-                item.setIcon(icon(bar.getContext()));
+                item.setIcon(expressiveButton(activity, 32, 20));
                 item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
                 item.setOnMenuItemClickListener(clicked -> { open(activity); return true; });
                 return true;
@@ -144,18 +145,12 @@ public final class AlbumToolkitShortcut {
 
         private void addFallbackButton(FrameLayout frame) {
             float d = activity.getResources().getDisplayMetrics().density;
-            Theme theme = Theme.get(activity);
-            int size = MorpheUiPrimitives.dp(d, 48), pad = MorpheUiPrimitives.dp(d, 12);
+            int size = MorpheUiPrimitives.dp(d, 56);
             ImageView button = new ImageView(activity);
             button.setTag(BUTTON_TAG);
             button.setContentDescription("Open this album in the Toolkit");
-            button.setImageDrawable(icon(activity));
-            button.setPadding(pad, pad, pad, pad);
-            GradientDrawable circle = new GradientDrawable();
-            circle.setShape(GradientDrawable.OVAL);
-            circle.setColor(theme.card);
-            button.setBackground(circle);
-            button.setElevation(4 * d);
+            button.setImageDrawable(expressiveButton(activity, 56, 24));
+            button.setElevation(3 * d);
             button.setOnClickListener(v -> open(activity));
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size, Gravity.BOTTOM | Gravity.END);
             lp.setMarginEnd(MorpheUiPrimitives.dp(d, 16));
@@ -199,19 +194,49 @@ public final class AlbumToolkitShortcut {
         return null;
     }
 
-    /** Photos' own tools icon, coloured by the bar's theme like its neighbours; else our gear. */
-    private static Drawable icon(Context themed) {
+    /**
+     * A Material 3 Expressive filled icon button: the theme's primary colour as a solid round
+     * container that turns into a rounded square while pressed, with the icon in the on-primary
+     * colour. Album covers can be any colour, so it carries its own contrast instead of the
+     * bar's tint.
+     */
+    private static Drawable expressiveButton(Activity activity, int containerDp, int iconDp) {
+        float d = activity.getResources().getDisplayMetrics().density;
+        Theme theme = Theme.get(activity);
+        int size = (int) (containerDp * d), icon = (int) (iconDp * d);
+        StateListDrawable button = new StateListDrawable();
+        button.setExitFadeDuration(180);
+        button.setEnterFadeDuration(90);
+        button.addState(new int[] {android.R.attr.state_pressed}, face(activity, theme, size, icon, size * 0.28f));
+        button.addState(new int[0], face(activity, theme, size, icon, size / 2f));
+        return button;
+    }
+
+    private static Drawable face(Activity activity, Theme theme, int size, int icon, float cornerRadius) {
+        GradientDrawable container = new GradientDrawable();
+        container.setShape(GradientDrawable.RECTANGLE);
+        container.setCornerRadius(cornerRadius);
+        container.setColor(theme.primary);
+        container.setSize(size, size);
+        LayerDrawable face = new LayerDrawable(new Drawable[] {container, glyph(activity, icon, theme.onPrimary)});
+        int inset = (size - icon) / 2;
+        face.setLayerInset(1, inset, inset, inset, inset);
+        return face;
+    }
+
+    /** Photos' own tools icon in the given colour; else our gear. */
+    private static Drawable glyph(Context context, int size, int color) {
         try {
             for (String name : STOCK_ICONS) {
-                int id = themed.getResources().getIdentifier(name, "drawable", themed.getPackageName());
-                Drawable stock = id != 0 ? themed.getDrawable(id) : null;
-                if (stock != null) return stock;
+                int id = context.getResources().getIdentifier(name, "drawable", context.getPackageName());
+                Drawable stock = id != 0 ? context.getDrawable(id) : null;
+                if (stock != null) {
+                    stock = stock.mutate();
+                    stock.setTint(color);
+                    return stock;
+                }
             }
         } catch (Throwable ignored) {}
-        TypedValue value = new TypedValue();
-        int color = themed.getTheme().resolveAttribute(android.R.attr.textColorPrimary, value, true) && value.resourceId != 0
-                ? themed.getColor(value.resourceId) : 0xFF5F6368;
-        int size = (int) (24 * themed.getResources().getDisplayMetrics().density);
         return new MorpheUiPrimitives.MaterialVectorDrawable(MorpheUiPrimitives.MaterialVectorDrawable.TYPE_TOOLKIT, color) {
             @Override public int getIntrinsicWidth() { return size; }
             @Override public int getIntrinsicHeight() { return size; }
