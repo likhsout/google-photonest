@@ -51,6 +51,8 @@ public final class AlbumToolkitShortcut {
     /** Photos' top bar (its class name is kept), plus the usual names in case that changes. */
     private static final String[] TOP_BAR_CLASSES = {"android.support.v7.widget.Toolbar",
             "androidx.appcompat.widget.Toolbar", "android.widget.Toolbar"};
+    /** Views that exist only while a single photo or video is open (Google Photos 8.x). */
+    private static final String[] VIEWER_VIEW_IDS = {"photo_pager", "photo_pager_container", "media_pager_container_view"};
     private static final String[] STOCK_ICONS = {"gs_construction_vd_theme_24", "gs_build_vd_theme_24"};
 
     private AlbumToolkitShortcut() {}
@@ -85,7 +87,8 @@ public final class AlbumToolkitShortcut {
         private final Handler handler = new Handler(Looper.getMainLooper());
         private final long startedAt = SystemClock.uptimeMillis();
         private View content;
-        private boolean queued;
+        private boolean queued, barSeen;
+        private int[] viewerIds;
 
         Placer(Activity activity) { this.activity = activity; }
 
@@ -117,13 +120,51 @@ public final class AlbumToolkitShortcut {
                 }
                 if (activity.isFinishing() || !isEnabled(activity)) return;
                 View fallback = content.findViewWithTag(BUTTON_TAG);
-                if (addToTopBar(content)) {
-                    if (fallback != null) ((ViewGroup) fallback.getParent()).removeView(fallback);
-                } else if (fallback == null && content instanceof FrameLayout && content.getHeight() > 0
+                if (viewerIsOpen(content)) {
+                    // A single photo or video is on screen: the shortcut is about the album, so it
+                    // leaves both the viewer's bar and the full-screen picture alone.
+                    removeFromTopBars(content);
+                    remove(fallback);
+                } else if (addToTopBar(content)) {
+                    barSeen = true;
+                    remove(fallback);
+                } else if (!barSeen && fallback == null && content instanceof FrameLayout && content.getHeight() > 0
                         && SystemClock.uptimeMillis() - startedAt >= FALLBACK_AFTER_MS) {
+                    // Only for a screen that never had a top bar; a bar that is merely hidden
+                    // (scrolled away) must not bring the round button out.
                     addFallbackButton((FrameLayout) content);
                 }
             } catch (Throwable ignored) {}
+        }
+
+        /** True while Photos' single photo / video viewer is showing on top of the album. */
+        private boolean viewerIsOpen(View root) {
+            if (viewerIds == null) {
+                viewerIds = new int[VIEWER_VIEW_IDS.length];
+                for (int i = 0; i < viewerIds.length; i++) {
+                    viewerIds[i] = activity.getResources().getIdentifier(VIEWER_VIEW_IDS[i], "id", activity.getPackageName());
+                }
+            }
+            for (int id : viewerIds) {
+                View view = id != 0 ? root.findViewById(id) : null;
+                if (view == null || !view.isShown() || view.getWidth() == 0 || view.getHeight() == 0) continue;
+                // An empty holder that is always in the layout does not count as an open viewer.
+                if (!(view instanceof ViewGroup) || ((ViewGroup) view).getChildCount() > 0) return true;
+            }
+            return false;
+        }
+
+        private void removeFromTopBars(View root) {
+            List<View> bars = new ArrayList<>();
+            findTopBars(root, bars);
+            for (View bar : bars) {
+                Menu menu = menuOf(bar);
+                if (menu != null && menu.findItem(MENU_ITEM_ID) != null) menu.removeItem(MENU_ITEM_ID);
+            }
+        }
+
+        private void remove(View fallback) {
+            if (fallback != null && fallback.getParent() instanceof ViewGroup) ((ViewGroup) fallback.getParent()).removeView(fallback);
         }
 
         /** True when a visible top bar now holds the Toolkit icon. */

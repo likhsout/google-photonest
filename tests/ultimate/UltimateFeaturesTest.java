@@ -224,6 +224,10 @@ public final class UltimateFeaturesTest {
                 && shortcut.contains("if (menu.findItem(MENU_ITEM_ID) != null) return true;")
                 && shortcut.contains("if (activity.isFinishing() || !isEnabled(activity)) return;"),
                 "album shortcut sits in Photos' own top bar once, and stops when switched OFF");
+        check(shortcut.indexOf("if (viewerIsOpen(content)) {") > 0
+                && shortcut.indexOf("if (viewerIsOpen(content)) {") < shortcut.indexOf("} else if (addToTopBar(content)) {")
+                && shortcut.contains("menu.removeItem(MENU_ITEM_ID)") && shortcut.contains("} else if (!barSeen && fallback == null"),
+                "album shortcut is taken away while a single photo is open, and a hidden bar does not bring out the round button");
         check(!shortcut.contains("java.util.function") && !shortcut.contains("List.of(") && !shortcut.contains("startService")
                 && !shortcut.contains("AlarmManager") && !shortcut.contains("registerReceiver"),
                 "album shortcut uses no API 24+ functional types and starts no background work");
