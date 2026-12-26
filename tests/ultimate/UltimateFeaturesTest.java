@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -202,6 +203,32 @@ public final class UltimateFeaturesTest {
                 && dialog.contains("public static void show(Activity activity) { open(activity, null); }")
                 && dialog.contains("currentCriteria.source = StorageScanner.SourceType.ALBUMS;\n            currentCriteria.albumsInclude.add(presetAlbum);"),
                 "Toolkit can open with one album ticked, and a plain open never inherits a preset");
+
+        List<String> keys = Arrays.asList("AF1QipShortKeyAAAAAAAA", "AF1QipShortKeyAAAAAAAABBBB", "abc", null, "AF1QipOtherAlbumKey99");
+        check("abc".equals(AlbumSearch.pickKey(keys, Arrays.asList("zzz", "abc")))
+                && AlbumSearch.pickKey(keys, Arrays.asList("xxabcxx")) == null, "a short album key is only matched exactly");
+        check("AF1QipShortKeyAAAAAAAABBBB".equals(AlbumSearch.pickKey(keys, Arrays.asList(null, "Collection{key=AF1QipShortKeyAAAAAAAABBBB, account=1}")))
+                && "AF1QipShortKeyAAAAAAAA".equals(AlbumSearch.pickKey(keys, Arrays.asList("Collection{key=AF1QipShortKeyAAAAAAAA}", "AF1QipShortKeyAAAAAAAA"))),
+                "the longest contained album key wins, and an exact match wins over it");
+        check(AlbumSearch.pickKey(keys, Arrays.asList("nothing here", "")) == null && AlbumSearch.pickKey(null, Arrays.asList("abc")) == null
+                && AlbumSearch.pickKey(keys, null) == null && AlbumSearch.pickKey(new ArrayList<String>(), Arrays.asList("abc")) == null,
+                "an unknown album resolves to nothing instead of a guess");
+
+        String shortcut = new String(Files.readAllBytes(root.resolve("patches/toolkit/AlbumToolkitShortcut.java")), StandardCharsets.UTF_8);
+        check(shortcut.contains("getBoolean(KEY_ENABLED, false)") && shortcut.contains("KEY_ENABLED = \"morphe_album_toolkit_shortcut\""),
+                "Toolkit button in albums is OFF by default");
+        check(shortcut.contains("if (activity == null || !ToolkitBindings.isPatchIncluded() || !isEnabled(activity)) return;")
+                && shortcut.indexOf("!isEnabled(activity)) return;") < shortcut.indexOf("new Handler("),
+                "album screen is left untouched while the Toolkit button is OFF");
+        check(!shortcut.contains("java.util.function") && !shortcut.contains("List.of(") && !shortcut.contains("startService")
+                && !shortcut.contains("AlarmManager") && !shortcut.contains("registerReceiver"),
+                "album shortcut uses no API 24+ functional types and starts no background work");
+        String settings = new String(Files.readAllBytes(root.resolve("settings/MorpheSettingsScreen.java")), StandardCharsets.UTF_8);
+        check(settings.contains("AlbumToolkitShortcut.isEnabled(activity), c -> {") && settings.contains("\"OFF — Album screens are unchanged\""),
+                "Morphe Settings has the Toolkit-button-in-albums switch");
+        String patch = new String(Files.readAllBytes(Paths.get("patches/src/main/kotlin/app/morphe/patches/googlephotos/misc/flags/ToolkitBindingsPatch.kt")), StandardCharsets.UTF_8);
+        check(patch.contains("AlbumActivityOnCreateFingerprint.methodOrNull?.addInstruction("),
+                "a Photos build without the album screen keeps the Toolkit patch working");
     }
 
     private static void testBackupPendingPlanner() throws Exception {
