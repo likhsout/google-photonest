@@ -807,7 +807,7 @@ public final class UltimateFeaturesTest {
                 && hub.indexOf("attachSection(advSection);") < hub.indexOf("startSection(hub, \"About Morphe\")"), "Advanced is drawn after the everyday categories, above About");
         int filterAt = hub.indexOf("private static void applySearchFilter(");
         String filter = hub.substring(filterAt, hub.indexOf("Storage & Library overview", filterAt));
-        check(filter.contains("shown > 0 && (!q.isEmpty() || section.expanded)") && filter.contains("!isFavorites && (headerMatch || ((RowTag) rowTag).text.contains(q))"),
+        check(filter.contains("boolean open = shown > 0 && (!q.isEmpty() || section.expanded);") && filter.contains("!isFavorites && (headerMatch || ((RowTag) rowTag).text.contains(q))"),
                 "search still finds rows inside closed categories, and never lists a Favorites duplicate");
         int favAt = hub.indexOf("private static void rebuildFavorites(");
         String favCode = hub.substring(favAt, hub.indexOf("private static void registerRow(", favAt));
@@ -817,6 +817,18 @@ public final class UltimateFeaturesTest {
         String toggleCode = hub.substring(toggleAt, hub.indexOf("private static void refreshHub(", toggleAt));
         check(toggleCode.contains("PREF_KEY_TOGGLED_SECTIONS") && !toggleCode.contains("setEnabled(") && !favCode.contains("setEnabled("),
                 "opening a category or pinning a row stores layout only and switches no feature");
+        check(hub.contains("isTimelineCustomized() ? \"Customize timeline folders\" : null") && hub.contains("if (PhotosTimelineFilter.isExcludeMode()) return true;")
+                && hub.contains("LibraryPowerManager.isEnabled(activity) ? \"Smart Views & Date Audit\" : null")
+                && hub.contains("StorageRescueManager.isEnabled(activity) ? \"Storage Rescue Planner\" : null")
+                && hub.contains("BackupHold.isActive(activity) ? \"Backup delay & guards\" : null")
+                && hub.contains("ComfortCleanup.activeCount(activity) > 0 ? \"Quiet Google Photos\" : null"),
+                "a category never says \"All off\" while a non-switch setting in it is changed from stock");
+        int styleAt = hub.indexOf("private static void styleSection(");
+        String style = hub.substring(styleAt, hub.indexOf("private static void attachSection(", styleAt));
+        check(style.contains("open ? theme.primary : theme.cardBorder") && style.contains("s.titleView.setTextColor(open ? theme.primary : theme.textPrimary);")
+                && style.contains("open ? theme.primaryContainer : theme.card") && style.contains("s.divider.setVisibility(open ? View.VISIBLE : View.GONE);")
+                && style.contains("Build.VERSION.SDK_INT >= 21") && filter.contains("styleSection(section, open);"),
+                "an open category is drawn differently from a closed one: outline, header tint, title colour, icon well and lift");
     }
 
     private static void testBackupHistory() throws Exception {

@@ -90,6 +90,7 @@ public final class MorpheSettingsScreen {
     // View tags used by the hub search filter.
     private static final Object TAG_TOP_CARD = new Object(), TAG_ROW_DIVIDER = new Object();
     private static final String PREFS_NAME = "morphe_settings";
+    private static final float SECTION_RADIUS_DP = 20f;
 
     /** Names something that counts as "on" in a category summary although it has no switch row; null when off. */
     private interface LabelProbe { String label(); }
@@ -105,11 +106,16 @@ public final class MorpheSettingsScreen {
         }
     }
 
-    /** One collapsible category: a header (title, summary, chevron) and the card with its rows. Tag of both views. */
+    /**
+     * One collapsible category, drawn as a single card: a header (icon, title, summary, chevron) and,
+     * below a divider, the rows. An open category gets a primary outline, a tinted header and a lift,
+     * so open and closed categories are told apart at a glance. {@code card} holds the rows.
+     */
     private static final class Section {
         final Hub hub; final String title; final boolean defaultOpen;
         final List<LabelProbe> probes = new ArrayList<>();
-        LinearLayout header, card; TextView summary; ImageView chevron; boolean expanded;
+        LinearLayout container, header, card; TextView titleView, summary; ImageView chevron; View well, divider;
+        boolean expanded, animateNext; Boolean styledOpen;
         Section(Hub hub, String title, boolean defaultOpen) { this.hub = hub; this.title = title; this.defaultOpen = defaultOpen; }
     }
 
@@ -355,6 +361,7 @@ public final class MorpheSettingsScreen {
                         theme.primary, () -> QuotaLedgerScreen.showLedgerAndSelfCheck(activity, theme));
             }
             if (StorageRescueManager.isPatchIncluded()) {
+                probe(g, () -> StorageRescueManager.isEnabled(activity) ? "Storage Rescue Planner" : null);
                 TextView[] subRef = new TextView[1];
                 subRef[0] = addPrefRow(activity, g, d, theme, "quantum_gm_ic_sd_storage_vd_theme_24", MaterialVectorDrawable.TYPE_ARCHIVE,
                         "Storage Rescue Planner", StorageRescueManager.getSummary(activity) + " — dry-run quota & verified space audit",
@@ -403,6 +410,7 @@ public final class MorpheSettingsScreen {
         if (PhotosTimelineFilter.isPatchIncluded() || LibraryPowerManager.isPatchIncluded() || ComfortCleanup.isPatchIncluded()) {
             LinearLayout g = startSection(hub, "Library & Timeline");
             if (PhotosTimelineFilter.isPatchIncluded()) {
+                probe(g, () -> isTimelineCustomized() ? "Customize timeline folders" : null);
                 addPrefRow(activity, g, d, theme, "quantum_gm_ic_folder_vd_theme_24", MaterialVectorDrawable.TYPE_GRID,
                         "Customize timeline folders", "Choose device folders (Camera, Screenshots, etc.) to show on your main Photos timeline",
                         theme.primary, () -> PhotosTimelineFilter.showFolderPickerDialog(activity, theme));
@@ -413,6 +421,7 @@ public final class MorpheSettingsScreen {
                 }
             }
             if (LibraryPowerManager.isPatchIncluded()) {
+                probe(g, () -> LibraryPowerManager.isEnabled(activity) ? "Smart Views & Date Audit" : null);
                 TextView[] subRef = new TextView[1];
                 subRef[0] = addPrefRow(activity, g, d, theme, "quantum_gm_ic_collections_bookmark_vd_theme_24", MaterialVectorDrawable.TYPE_PHOTO,
                         "Smart Views & Date Audit", LibraryPowerManager.getSummary(activity), theme.primary,
@@ -621,21 +630,45 @@ public final class MorpheSettingsScreen {
         return card;
     }
 
-    /** Builds a category (header + empty card) without adding it to the screen yet. */
+    private static int sectionIcon(String title) {
+        if (title.startsWith("Favorites")) return MaterialVectorDrawable.TYPE_STAR;
+        if (title.startsWith("Backup")) return MaterialVectorDrawable.TYPE_CLOUD;
+        if (title.startsWith("Network")) return MaterialVectorDrawable.TYPE_SYNC;
+        if (title.startsWith("Library")) return MaterialVectorDrawable.TYPE_PHOTO;
+        if (title.startsWith("Privacy")) return MaterialVectorDrawable.TYPE_SHIELD;
+        if (title.startsWith("Interface")) return MaterialVectorDrawable.TYPE_PRESETS;
+        if (title.startsWith("Tools")) return MaterialVectorDrawable.TYPE_TOOLKIT;
+        if (title.startsWith("Advanced")) return MaterialVectorDrawable.TYPE_TUNE;
+        return MaterialVectorDrawable.TYPE_TAG;
+    }
+
+    /** Builds a category (header + empty row list in one card) without adding it to the screen yet. */
     private static Section newSection(Hub hub, String title, boolean defaultOpen) {
         Activity a = hub.activity; float d = hub.d; Theme theme = hub.theme;
         Section s = new Section(hub, title, defaultOpen);
         s.expanded = SettingsHubModel.isExpanded(defaultOpen, SettingsHubModel.decode(
                 a.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(SettingsHubModel.PREF_KEY_TOGGLED_SECTIONS, "")), title);
+        LinearLayout container = MorpheUiPrimitives.col(a);
+        container.setLayoutParams(MorpheUiPrimitives.margins(
+                MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+                0, 0, 0, MorpheUiPrimitives.dp(d, 10)));
+        MorpheUiPrimitives.clipToRoundedRect(container, SECTION_RADIUS_DP * d);
+
         LinearLayout header = MorpheUiPrimitives.pad(MorpheUiPrimitives.row(a),
-                MorpheUiPrimitives.dp(d, 16), MorpheUiPrimitives.dp(d, 12), MorpheUiPrimitives.dp(d, 12), MorpheUiPrimitives.dp(d, 8));
+                MorpheUiPrimitives.dp(d, 14), MorpheUiPrimitives.dp(d, 12), MorpheUiPrimitives.dp(d, 14), MorpheUiPrimitives.dp(d, 12));
         header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setMinimumHeight(MorpheUiPrimitives.dp(d, 64));
+        s.well = MorpheUiPrimitives.iconWell(a, d, new MaterialVectorDrawable(sectionIcon(title), theme.primary), theme.card, 12f, 40, 22);
+        header.addView(s.well, MorpheUiPrimitives.margins(MorpheUiPrimitives.lp(MorpheUiPrimitives.dp(d, 40), MorpheUiPrimitives.dp(d, 40)),
+                0, 0, MorpheUiPrimitives.dp(d, 14), 0));
         LinearLayout text = MorpheUiPrimitives.col(a);
-        text.addView(MorpheUiPrimitives.mediumTv(a, title, 14f, theme.primary));
+        s.titleView = MorpheUiPrimitives.mediumTv(a, title, 15.5f, theme.textPrimary);
+        text.addView(s.titleView);
         s.summary = MorpheUiPrimitives.tv(a, "", 12f, theme.textSecondary, false);
         s.summary.setSingleLine(true);
         s.summary.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        text.addView(s.summary);
+        text.addView(s.summary, MorpheUiPrimitives.margins(
+                MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, MorpheUiPrimitives.dp(d, 1), 0, 0));
         header.addView(text, MorpheUiPrimitives.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         s.chevron = new ImageView(a);
         s.chevron.setImageDrawable(resolveIcon(a, "quantum_gm_ic_keyboard_arrow_down_vd_theme_24", MaterialVectorDrawable.TYPE_CHEVRON_DOWN, theme.textSecondary));
@@ -643,19 +676,45 @@ public final class MorpheSettingsScreen {
         header.addView(s.chevron, MorpheUiPrimitives.margins(MorpheUiPrimitives.lp(sz, sz), MorpheUiPrimitives.dp(d, 8), 0, 0, 0));
         header.setClickable(true);
         header.setFocusable(true);
-        header.setMinimumHeight(MorpheUiPrimitives.dp(d, 48));
-        header.setBackground(MorpheUiPrimitives.ripplePillDrawable(Color.TRANSPARENT, theme.cardActive, Color.TRANSPARENT, 0, 14 * d));
         header.setOnClickListener(v -> toggleSection(s));
-        header.setTag(s);
         s.header = header;
-        s.card = createCardContainer(a, d, theme);
+        container.addView(header, MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        s.divider = MorpheUiPrimitives.addDivider(a, container, d, theme, 0, 0);
+        s.card = MorpheUiPrimitives.col(a);
         s.card.setTag(s);
+        container.addView(s.card, MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        container.setTag(s);
+        s.container = container;
         return s;
     }
 
+    /** Draws a category as open (outlined, tinted header, lifted) or closed (plain card). */
+    private static void styleSection(Section s, boolean open) {
+        if (s.styledOpen != null && s.styledOpen == open) return;
+        Theme theme = s.hub.theme; float d = s.hub.d;
+        boolean animate = s.animateNext && s.styledOpen != null;
+        s.animateNext = false;
+        s.styledOpen = open;
+        s.container.setBackground(MorpheUiPrimitives.outlinedDrawable(theme.surfaceContainer, open ? theme.primary : theme.cardBorder,
+                (int) Math.max(1, (open ? 1.5f : 1f) * d), SECTION_RADIUS_DP * d));
+        s.header.setBackground(MorpheUiPrimitives.ripplePillDrawable(open ? (theme.isDark ? 0x224CDAC6 : 0x16006A60) : Color.TRANSPARENT,
+                theme.cardActive, Color.TRANSPARENT, 0, 0f));
+        s.titleView.setTextColor(open ? theme.primary : theme.textPrimary);
+        s.well.setBackground(MorpheUiPrimitives.roundedDrawable(open ? theme.primaryContainer : theme.card, 12 * d));
+        s.divider.setVisibility(open ? View.VISIBLE : View.GONE);
+        if (Build.VERSION.SDK_INT >= 21) s.container.setElevation(open ? MorpheUiPrimitives.dp(d, 3) : 0f);
+        if (animate) {
+            s.chevron.animate().rotation(open ? 180f : 0f).setDuration(160).start();
+            if (open) { s.card.setAlpha(0f); s.card.animate().alpha(1f).setDuration(180).start(); }
+        } else {
+            s.chevron.animate().cancel();
+            s.chevron.setRotation(open ? 180f : 0f);
+            s.card.setAlpha(1f);
+        }
+    }
+
     private static void attachSection(Section s) {
-        s.hub.content.addView(s.header, MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        s.hub.content.addView(s.card);
+        s.hub.content.addView(s.container);
     }
 
     /** A category that is closed until the user opens it. Returns the card that takes its rows. */
@@ -663,6 +722,16 @@ public final class MorpheSettingsScreen {
         Section s = newSection(hub, title, false);
         attachSection(s);
         return s.card;
+    }
+
+    /**
+     * True when the timeline folder choice differs from stock (only Camera shown): "Hide selected"
+     * mode, or a "Show selected" list that is not exactly Camera. Counts as "on" in the category summary.
+     */
+    private static boolean isTimelineCustomized() {
+        if (PhotosTimelineFilter.isExcludeMode()) return true;
+        java.util.Set<String> shown = PhotosTimelineFilter.getSelectedCustomBucketIds();
+        return shown.size() != 1 || !shown.contains(PhotosTimelineFilter.DEFAULT_CAMERA_BUCKET_ID);
     }
 
     private static void probe(LinearLayout group, LabelProbe probe) {
@@ -673,6 +742,7 @@ public final class MorpheSettingsScreen {
     private static void toggleSection(Section s) {
         try {
             s.expanded = !s.expanded;
+            s.animateNext = true;
             SharedPreferences prefs = s.hub.activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             List<String> toggled = SettingsHubModel.decode(prefs.getString(SettingsHubModel.PREF_KEY_TOGGLED_SECTIONS, ""));
             if (toggled.contains(s.title) != (s.expanded != s.defaultOpen)) toggled = SettingsHubModel.toggle(toggled, s.title);
@@ -719,9 +789,9 @@ public final class MorpheSettingsScreen {
     private static RowTag findRow(Hub hub, String title) {
         for (int i = 0; i < hub.content.getChildCount(); i++) {
             View child = hub.content.getChildAt(i);
-            if (!(child.getTag() instanceof Section) || child.getTag() == hub.favorites || !(child instanceof LinearLayout)) continue;
-            if (child != ((Section) child.getTag()).card) continue;
-            LinearLayout card = (LinearLayout) child;
+            if (!(child.getTag() instanceof Section) || child.getTag() == hub.favorites) continue;
+            if (child != ((Section) child.getTag()).container) continue;
+            LinearLayout card = ((Section) child.getTag()).card;
             for (int j = 0; j < card.getChildCount(); j++) {
                 Object tag = card.getChildAt(j).getTag();
                 if (tag instanceof RowTag && title.equals(((RowTag) tag).title) && ((RowTag) tag).action != null) return (RowTag) tag;
@@ -805,10 +875,10 @@ public final class MorpheSettingsScreen {
             View child = content.getChildAt(i);
             Object tag = child.getTag();
             if (tag == TAG_TOP_CARD) { child.setVisibility(q.isEmpty() ? View.VISIBLE : View.GONE); continue; }
-            if (!(tag instanceof Section) || !(child instanceof LinearLayout)) continue;
+            if (!(tag instanceof Section)) continue;
             Section section = (Section) tag;
-            if (child != section.card) continue;
-            LinearLayout card = (LinearLayout) child;
+            if (child != section.container) continue;
+            LinearLayout card = section.card;
             boolean isFavorites = section == section.hub.favorites;
             boolean headerMatch = !q.isEmpty() && section.title.toLowerCase(Locale.ROOT).contains(q);
             int shown = 0;
@@ -828,9 +898,10 @@ public final class MorpheSettingsScreen {
                 pendingDivider = null;
             }
             boolean headerShown = q.isEmpty() ? (shown > 0 || isFavorites) : shown > 0;
-            card.setVisibility(shown > 0 && (!q.isEmpty() || section.expanded) ? View.VISIBLE : View.GONE);
-            section.header.setVisibility(headerShown ? View.VISIBLE : View.GONE);
-            section.chevron.setRotation(section.expanded || !q.isEmpty() ? 180f : 0f);
+            boolean open = shown > 0 && (!q.isEmpty() || section.expanded);
+            card.setVisibility(open ? View.VISIBLE : View.GONE);
+            section.container.setVisibility(headerShown ? View.VISIBLE : View.GONE);
+            styleSection(section, open);
             section.header.setContentDescription(section.title + (section.expanded ? ", open" : ", closed"));
             refreshSummary(section, shown);
             if (shown > 0 && !q.isEmpty()) visibleSections++;
