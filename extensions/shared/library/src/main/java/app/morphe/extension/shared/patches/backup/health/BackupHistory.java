@@ -199,13 +199,74 @@ public final class BackupHistory {
 
     private static String items(int n) { return n + (n == 1 ? " item" : " items"); }
 
+    /** Longest bar row the history chart draws. */
+    public static final int MAX_CHART_BARS = 30;
+    /** Most names shown under "Still waiting after a retry". */
+    public static final int MAX_WAITING_SHOWN = 25;
+
+    /** Not-backed-up counts of the newest recorded days, oldest first, at most {@code maxBars}. */
+    public static int[] chartValues(State state, int maxBars) {
+        if (state == null || maxBars <= 0) return new int[0];
+        int n = Math.min(maxBars, state.days.size());
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) out[i] = state.days.get(state.days.size() - n + i).notBackedUp;
+        return out;
+    }
+
+    /** Bar heights from 0 to 1 against the highest value. A non-zero value never drops below 0.04 so it stays visible. */
+    public static float[] chartHeights(int[] values) {
+        if (values == null) return new float[0];
+        int max = 0;
+        for (int v : values) max = Math.max(max, v);
+        float[] out = new float[values.length];
+        for (int i = 0; i < values.length; i++) {
+            if (max <= 0 || values[i] <= 0) out[i] = 0f;
+            else out[i] = Math.max(0.04f, values[i] / (float) max);
+        }
+        return out;
+    }
+
+    /** One line under the chart: what the bars are, the day range and the highest count. */
+    public static String chartCaption(State state, int maxBars) {
+        int[] values = chartValues(state, maxBars);
+        if (values.length < 2) return "";
+        int max = 0;
+        for (int v : values) max = Math.max(max, v);
+        return "Items with no cloud copy per recorded day, " + formatDay(state.days.get(state.days.size() - values.length).date)
+                + " to " + formatDay(state.days.get(state.days.size() - 1).date) + ". Highest: " + max + ".";
+    }
+
+    /** Keys of retried items that were still without a cloud copy at the last check, oldest retry first. */
+    public static java.util.Set<String> waitingKeys(State state) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        if (state == null) return out;
+        for (Retry r : state.retries) if (r.accepted && r.confirmed >= 0) out.addAll(r.keys);
+        return out;
+    }
+
+    /**
+     * The "which items are stuck" part of the history. {@code lines} are the waiting items that the
+     * current list scan could name; {@code waitingTotal} is how many keys are still waiting.
+     * Names are read live and are never stored in the history.
+     */
+    public static String formatStillWaiting(List<String> lines, int waitingTotal) {
+        if (waitingTotal <= 0) return "";
+        StringBuilder sb = new StringBuilder("\n\nStill waiting after a retry (" + items(waitingTotal) + "):\n");
+        int named = lines != null ? lines.size() : 0, shown = Math.min(named, MAX_WAITING_SHOWN);
+        for (int i = 0; i < shown; i++) sb.append(lines.get(i)).append('\n');
+        int unnamed = waitingTotal - shown;
+        if (unnamed > 0) sb.append(shown == 0 ? items(unnamed) + " not among the items the Not backed up list shows right now"
+                : "and " + unnamed + " more").append('\n');
+        return sb.append("Open the Not backed up list to open or retry them.").toString();
+    }
+
     /** Plain-text history, newest first. Contains counts and times only. */
     public static String formatReport(State state, TimeZone zone) {
         StringBuilder sb = new StringBuilder("Backup Health history (kept on this device for " + KEEP_DAYS + " days)\n");
         if (state == null || (state.days.isEmpty() && state.retries.isEmpty())) {
-            return sb.append("\nNothing recorded yet. A day is added each time you open the Not backed up list, and a line is added for each retry you start.").toString();
+            return sb.append("\nNothing recorded yet. A day is added when you open Google Photos or the Not backed up list, and a line is added for each retry you start.").toString();
         }
-        sb.append("\nItems with no cloud copy, on the days you opened the Not backed up list:\n");
+        sb.append("\nItems with no cloud copy, on the days you opened Google Photos:\n");
         if (state.days.isEmpty()) sb.append("(none yet)\n");
         for (int i = state.days.size() - 1; i >= 0; i--) {
             Day d = state.days.get(i);
@@ -237,6 +298,6 @@ public final class BackupHistory {
             }
             sb.append('\n');
         }
-        return sb.append("\nA day appears only if the list was opened that day. Retried items are checked again each time the list is opened.").toString();
+        return sb.append("\nA day appears only if Google Photos was opened that day. Nothing is recorded while Photos is closed. Retried items are checked again each time a day is recorded.").toString();
     }
 }

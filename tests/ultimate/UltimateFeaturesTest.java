@@ -854,6 +854,51 @@ public final class UltimateFeaturesTest {
         check(!store.contains("Service") && !store.contains("AlarmManager") && !store.contains("JobScheduler") && !store.contains("registerReceiver")
                 && !store.contains("getExternalFilesDir") && store.contains("\"morphe_backup_health\"") && store.contains("Context.MODE_PRIVATE"),
                 "history is kept in an app-private file and recorded by no background component");
+        int openAt = store.indexOf("public static void onAppOpened(");
+        String opened = store.substring(openAt, retryAt);
+        check(openAt > scanAt && opened.contains("!BackupHealth.isEnabled(app)) return;")
+                && opened.indexOf("!BackupHealth.isEnabled(app)) return;") < opened.indexOf("Utils.runOnMainThreadDelayed(")
+                && opened.contains("a.isFinishing() || a.isDestroyed()") && opened.contains("AUTO_MIN_GAP_MS") && opened.contains("AUTO_DELAY_MS")
+                && opened.contains("Utils.runOnBackgroundThread(") && opened.contains("new WeakReference<>(activity)"),
+                "the on-open count does nothing with Backup Health off, runs off the UI thread, is rate-limited and is skipped once Photos is closed");
+        String extras = new String(Files.readAllBytes(Paths.get("patches/src/main/kotlin/app/morphe/patches/googlephotos/misc/extras/UltimateExtrasPatches.kt")), StandardCharsets.UTF_8);
+        check(extras.contains("BackupHistoryStore;->onAppOpened(Landroid/app/Activity;)V") && extras.contains("HomeActivityOnCreateFingerprint.method.addInstructions("),
+                "the on-open count is hooked through the existing home-screen fingerprint, with no new fingerprint");
+
+        BackupHistory.State chartState = new BackupHistory.State();
+        check(BackupHistory.chartCaption(chartState, 30).isEmpty() && BackupHistory.chartValues(chartState, 30).length == 0, "no chart without recorded days");
+        BackupHistory.recordDay(chartState, 20261201, 100, 500);
+        check(BackupHistory.chartCaption(chartState, 30).isEmpty(), "one day is not a trend, so no chart");
+        BackupHistory.recordDay(chartState, 20261202, 50, 500);
+        BackupHistory.recordDay(chartState, 20261203, 0, 500);
+        BackupHistory.recordDay(chartState, 20261204, 1, 500);
+        int[] cv = BackupHistory.chartValues(chartState, 3);
+        float[] ch = BackupHistory.chartHeights(BackupHistory.chartValues(chartState, 30));
+        check(cv.length == 3 && cv[0] == 50 && cv[2] == 1, "chart keeps the newest days, oldest first");
+        check(ch.length == 4 && ch[0] == 1f && ch[1] == 0.5f && ch[2] == 0f && ch[3] == 0.04f, "bars scale to the highest day, zero stays zero, a small count stays visible");
+        check(BackupHistory.chartHeights(new int[]{0, 0}).length == 2 && BackupHistory.chartHeights(new int[]{0, 0})[0] == 0f && BackupHistory.chartHeights(null).length == 0,
+                "an all-zero or missing series draws no bars and does not divide by zero");
+        check(BackupHistory.chartCaption(chartState, 30).contains("2026-12-01 to 2026-12-04") && BackupHistory.chartCaption(chartState, 30).contains("Highest: 100"),
+                "chart caption names the range and the highest count: " + BackupHistory.chartCaption(chartState, 30));
+
+        BackupHistory.State waitState = new BackupHistory.State();
+        BackupHistory.Retry unchecked = BackupHistory.recordRetry(waitState, 1000L, java.util.Arrays.asList("k1", "k2"), true);
+        check(BackupHistory.waitingKeys(waitState).isEmpty(), "a retry that was never checked is not called stuck");
+        unchecked.confirmed = 0;
+        BackupHistory.recordRetry(waitState, 2000L, java.util.Arrays.asList("k9"), false);
+        check(BackupHistory.waitingKeys(waitState).size() == 2 && BackupHistory.waitingKeys(waitState).contains("k1") && !BackupHistory.waitingKeys(waitState).contains("k9"),
+                "still-waiting keys come from checked, accepted retries only");
+        check(BackupHistory.formatStillWaiting(java.util.Arrays.asList("a.jpg | 1 MB | Camera"), 0).isEmpty(), "nothing waiting, no section");
+        String waitText = BackupHistory.formatStillWaiting(java.util.Arrays.asList("a.jpg | 1 MB | Camera"), 3);
+        check(waitText.contains("Still waiting after a retry (3 items)") && waitText.contains("a.jpg | 1 MB | Camera") && waitText.contains("and 2 more"),
+                "still-waiting section names what the list can name and counts the rest: " + waitText);
+        check(BackupHistory.formatStillWaiting(new java.util.ArrayList<String>(), 2).contains("2 items not among the items the Not backed up list shows right now"),
+                "waiting items the list cannot name are still counted");
+        java.util.List<String> manyNames = new java.util.ArrayList<>();
+        for (int i = 0; i < 40; i++) manyNames.add("f" + i + ".jpg");
+        String manyText = BackupHistory.formatStillWaiting(manyNames, 40);
+        check(manyText.contains("f24.jpg") && !manyText.contains("f25.jpg") && manyText.contains("and 15 more"), "the still-waiting list is capped");
+        check(!BackupHistory.encode(waitState).contains(".jpg") && store.contains("never stored"), "file names are read live and never stored in the history");
         check(store.contains("if (state.isEmpty()) prefs(context).edit().remove(KEY_HISTORY).apply();") && store.contains("BackupPendingPlanner.resetAttempts();"),
                 "an empty history leaves nothing stored, and clearing also clears the attempt counts");
         check(!SettingsBackupCodec.SETTINGS_STORES.contains("morphe_backup_health"), "history never travels with a settings export");
