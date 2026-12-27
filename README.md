@@ -45,12 +45,12 @@ Two rules the bundle follows:
 
 1. Tap **[Add to Morphe Manager](https://morphe.software/add-source?github=likhsout/google-photonest&name=Google%20Photonest)**, or in Morphe Manager go to **Settings → Sources** and add the GitHub repo `likhsout/google-photonest`.
 2. Select a stock Google Photos APK (`8.0.0.1011730683` to `8.4.0`) and the patches you want.
-3. Non-root: install [Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases) and keep **GmsCore support** on. Root with real Play Services: turn **GmsCore support** off.
+3. Non-root: install [Morphe MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases) and keep **MicroG support** on. Root with real Play Services: turn **MicroG support** off.
 4. Patch, install, then open **Google Photos → Settings → Morphe Settings**.
 
 Morphe Manager reads [`patches-bundle.json`](patches-bundle.json) from `main`, so new releases show up there as updates.
 
-**Package name.** The **GmsCore support** patch has a preset list and a free-text **Custom package name** option. If the text field is filled in, it wins over the preset.
+**Package name.** The **MicroG support** patch has a preset list and a free-text **Custom package name** option. If the text field is filled in, it wins over the preset.
 
 ## Patches
 
@@ -77,7 +77,7 @@ Google Photonest continues GPhotos Ultimate from its `v1.2.2`. Added here so far
 - Fix: AI model seeding with custom package names of any length
 - Fix: the "Decouple DCIM folders" switch is back in Morphe Settings (it was lost in an earlier merge)
 - Fix: settings rows are hidden when their patch is not included
-- Backup Health: "Not backed up" list (local items with no cloud copy, the likely reason) with retry through Photos' own Back up now scheduler. Off by default. The list has run on one real phone (Photos 8.3.0); the uploads a retry starts are not confirmed on a device yet
+- Backup Health: "Not backed up" list (local items with no cloud copy, the likely reason) with retry through Photos' own Back up now scheduler. Off by default. The list has run on one real phone (Photos 8.3.0); the uploads a retry starts are not confirmed on a device yet. Each listed item also has an **Open** button that shows it in Google Photos' own viewer (added in the `dev` channel, not yet tried on a device)
 - "Decouple DCIM folders" now takes effect as soon as it is switched: items already indexed in DCIM subfolders are moved in or out of Camera and the library refreshes (checked on one real phone, Photos 8.3.0)
 - Toolkit: the "Select Albums" list has a search box (shown from 7 albums) and lists ticked albums first
 - Toolkit shortcut in albums: a Toolkit button in an album's top bar that opens the Toolkit with that album already ticked. **Off by default** — turn it on or off in Morphe Settings → Tools, AI & Diagnostics → "Toolkit shortcut in albums", then reopen the album. It is hidden while a single photo or video is open. Tried by the maintainer on a real device with Photos `8.0.0` and `8.4.0`; `8.1`–`8.3` not checked
