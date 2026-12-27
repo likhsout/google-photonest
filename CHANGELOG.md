@@ -1,3 +1,14 @@
+## [1.9.0-dev.5](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.4...v1.9.0-dev.5) (2026-12-27)
+
+### ✨ New Features
+
+* **Google Photos:** make Morphe Settings categories collapsible, with summaries, Favorites and an Advanced category ([ef2285c](https://github.com/likhsout/google-photonest/commit/ef2285c233f874155e0aaa45f9cfd75d849e8cd5))
+* **Google Photos:** record Backup history when Photos opens, and add a chart and the list of retried items still waiting ([02b5f69](https://github.com/likhsout/google-photonest/commit/02b5f69c1e22ab26b8bf2ab740043b7e0b1bfebf))
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** stop the 30-minute chip in Backup delay & guards from losing its last letter ([02482d9](https://github.com/likhsout/google-photonest/commit/02482d99a3779c79bd82079fc504a2c3db053ebe))
+
 ## [1.9.0-dev.4](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.3...v1.9.0-dev.4) (2026-12-27)
 
 ### ✨ New Features
