@@ -1,3 +1,9 @@
+## [1.9.0-dev.6](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.5...v1.9.0-dev.6) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** give Morphe Settings categories depth and count non-switch settings as on ([5b4a3dd](https://github.com/likhsout/google-photonest/commit/5b4a3ddc16e70017d710154a80dcb7bbba6bd51a))
+
 ## [1.9.0-dev.5](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.4...v1.9.0-dev.5) (2026-12-27)
 
 ### ✨ New Features
