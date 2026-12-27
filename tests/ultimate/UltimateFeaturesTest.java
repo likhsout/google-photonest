@@ -2,6 +2,7 @@ import app.morphe.extension.shared.patches.backup.health.BackupFailureParser;
 import app.morphe.extension.shared.patches.backup.DcimFlagPlanner;
 import app.morphe.extension.shared.patches.developer.SettingsBackupCodec;
 import app.morphe.extension.shared.patches.backup.health.BackupPendingPlanner;
+import app.morphe.extension.shared.patches.comfort.ComfortHiddenReport;
 import app.morphe.extension.shared.patches.developer.FlagSnapshotCodec;
 import app.morphe.extension.shared.patches.library.LibraryDateParser;
 import app.morphe.extension.shared.patches.network.FullSpeedSchedule;
@@ -298,6 +299,35 @@ public final class UltimateFeaturesTest {
                 "pending screen and retry are OFF-gated");
         check(screen.contains("outer.addView(layout)") && !screen.contains("fadedScroll(activity, d, 260)"),
                 "pending screen scrolls as one capped area so the dialog buttons are never pushed off screen");
+
+        // Open in Photos
+        BackupPendingPlanner.Item withUri = new BackupPendingPlanner.Item("k6", "a.jpg", "Camera", 1, 1L, true, false, true, false, "",
+                "/storage/emulated/0/DCIM/Camera/a.jpg", "content://media/external/images/media/42");
+        BackupPendingPlanner.Item withPath = new BackupPendingPlanner.Item("k7", "v.mp4", "Camera", 1, 1L, true, true, true, false, "",
+                "/storage/emulated/0/DCIM/Camera/v.mp4", null);
+        BackupPendingPlanner.Item goneWithPath = new BackupPendingPlanner.Item("k8", "g.jpg", "Camera", 1, 1L, true, false, false, false, "",
+                "/storage/emulated/0/DCIM/Camera/g.jpg", "content://media/external/images/media/43");
+        BackupPendingPlanner.Item foreignUri = new BackupPendingPlanner.Item("k9", "f.jpg", "Camera", 1, 1L, true, false, true, false, "",
+                "relative/f.jpg", "content://com.example.provider/1");
+        check(BackupPendingPlanner.canOpen(withUri) && BackupPendingPlanner.canOpen(withPath), "an existing item with a media address or an absolute path can be opened");
+        check(!BackupPendingPlanner.canOpen(goneWithPath) && !BackupPendingPlanner.canOpen(foreignUri) && !BackupPendingPlanner.canOpen(cam)
+                && !BackupPendingPlanner.canOpen(null), "missing files, other apps' addresses and items without a location are not openable");
+        check(BackupPendingPlanner.isMediaStoreUri("content://media/external/images/media/42") && !BackupPendingPlanner.isMediaStoreUri("content://media/")
+                && !BackupPendingPlanner.isMediaStoreUri("file:///sdcard/a.jpg") && !BackupPendingPlanner.isMediaStoreUri(null),
+                "only device media library addresses are passed to the viewer as-is");
+        check("image/*".equals(BackupPendingPlanner.viewMimeType(withUri)) && "video/*".equals(BackupPendingPlanner.viewMimeType(withPath)), "view type follows the item kind");
+        String withLocations = BackupPendingPlanner.formatReport(Arrays.asList(withUri, withPath), 2, false);
+        check(!withLocations.contains("/storage/") && !withLocations.contains("content://"), "the report never contains a path or a media address");
+        int openAt = screen.indexOf("private static void openInPhotos("), submitAt = screen.indexOf("private static void submit(");
+        String opener = openAt >= 0 && submitAt > openAt ? screen.substring(openAt, submitAt) : "";
+        check(opener.contains(".setPackage(activity.getPackageName())") && opener.contains("Intent.ACTION_VIEW")
+                && !opener.contains("ManualBackupScheduler") && !opener.contains("delete(") && !opener.contains("insert(") && !opener.contains("update("),
+                "Open in Photos stays inside this app and changes nothing");
+        check(opener.indexOf("resolveMediaUri(app, item)") > opener.indexOf("Utils.runOnBackgroundThread(")
+                && opener.indexOf("activity.startActivity(") > opener.indexOf("Utils.runOnMainThread("),
+                "the media library lookup runs off the UI thread and the viewer starts on it");
+        check(scanner.contains("first(local, \"content_uri\")") && scanner.contains("it.localPath, it.contentUri"),
+                "the scan tolerates a missing content_uri column and the report detail keeps item locations");
     }
 
     private static void testBackupFailureParser() {
@@ -370,6 +400,13 @@ public final class UltimateFeaturesTest {
         String sharedPatch = Files.readString(
                 repoDir.resolve("patches/src/main/kotlin/app/morphe/patches/googlephotos/misc/extension/SharedExtensionPatch.kt"),
                 StandardCharsets.UTF_8);
+        String gmsPatch = Files.readString(repoDir.resolve("patches/src/main/kotlin/app/morphe/patches/shared/misc/gms/GmsCoreSupportPatch.kt"), StandardCharsets.UTF_8);
+        String bindings = Files.readString(repoDir.resolve("scripts/verify-bindings.sh"), StandardCharsets.UTF_8);
+        String e2e = Files.readString(repoDir.resolve("scripts/e2e/colab_e2e.py"), StandardCharsets.UTF_8);
+        check(gmsPatch.contains("name = \"MicroG support\"") && !gmsPatch.contains("name = \"GmsCore support\"")
+                && bindings.contains("\"Applied: MicroG support\"") && e2e.contains("-e 'MicroG support'")
+                && !bindings.contains("GmsCore support") && !e2e.contains("GmsCore support"),
+                "the patch is named MicroG support and the binding and E2E scripts select it by that name");
         check(sharedPatch.contains("FullSpeedNetworkService"), "SharedExtensionPatch must declare FullSpeedNetworkService");
         check(sharedPatch.contains("FullSpeedScheduleReceiver"), "SharedExtensionPatch must declare FullSpeedScheduleReceiver");
         check(sharedPatch.contains("dataSync"), "FullSpeedNetworkService must declare dataSync foregroundServiceType");
@@ -681,12 +718,60 @@ public final class UltimateFeaturesTest {
                 "manifest v1 JSON structure valid");
     }
 
+    private static void testComfortHiddenReport() throws Exception {
+        long now = 1_800_000_000_000L, minute = 60_000L, hour = 60 * minute, day = 24 * hour;
+        check("just now".equals(ComfortHiddenReport.formatAge(now - 30_000L, now)) && "for 1 minute".equals(ComfortHiddenReport.formatAge(now - minute, now))
+                && "for 59 minutes".equals(ComfortHiddenReport.formatAge(now - 59 * minute, now)), "age in minutes");
+        check("for 1 hour".equals(ComfortHiddenReport.formatAge(now - hour, now)) && "for 23 hours".equals(ComfortHiddenReport.formatAge(now - 23 * hour, now))
+                && "for 1 day".equals(ComfortHiddenReport.formatAge(now - day, now)) && "for 12 days".equals(ComfortHiddenReport.formatAge(now - 12 * day - hour, now)),
+                "age in hours and days");
+        check(ComfortHiddenReport.formatAge(0L, now).isEmpty() && ComfortHiddenReport.formatAge(now + minute, now).isEmpty(),
+                "an unknown or future start has no age");
+
+        List<ComfortHiddenReport.Entry> entries = Arrays.asList(
+                new ComfortHiddenReport.Entry("Photo Puzzle card", true, now - 3 * day),
+                new ComfortHiddenReport.Entry("Google One avatar ring", true, 0L),
+                new ComfortHiddenReport.Entry("Create-tab hero banner", false, now - day));
+        String text = ComfortHiddenReport.format(entries, now);
+        check(ComfortHiddenReport.hiddenCount(entries) == 2 && text.startsWith("2 of 3 surfaces are set to hidden."), "headline counts switched-on filters");
+        check(text.contains("• Photo Puzzle card: hidden for 3 days") && text.contains("• Google One avatar ring: hidden (start time not recorded)")
+                && text.contains("• Create-tab hero banner: shown (stock)"), "each surface reports its own state, and an off filter ignores a stale start time");
+        check(text.endsWith(ComfortHiddenReport.NOTE) && ComfortHiddenReport.NOTE.contains("no count of individual cards or banners removed"),
+                "the report says it cannot count removed views");
+        String none = ComfortHiddenReport.format(Arrays.asList(new ComfortHiddenReport.Entry("Photo Puzzle card", false, 0L)), now);
+        check(none.startsWith("Nothing is hidden.") && ComfortHiddenReport.format(null, now).startsWith("Nothing is hidden."), "all off and null list read as stock");
+
+        Path root = Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared");
+        String report = new String(Files.readAllBytes(root.resolve("patches/comfort/ComfortHiddenReport.java")), StandardCharsets.UTF_8);
+        check(!report.contains("import android."), "hidden report is pure Java");
+        String cleanup = new String(Files.readAllBytes(root.resolve("patches/comfort/ComfortCleanup.java")), StandardCharsets.UTF_8);
+        int setAt = cleanup.indexOf("public static void setQuiet("), countAt = cleanup.indexOf("public static int activeCount(");
+        check(setAt >= 0 && countAt > setAt && cleanup.indexOf("putLong(") > setAt && cleanup.lastIndexOf("putLong(") < countAt
+                && cleanup.indexOf("putLong(") == cleanup.lastIndexOf("putLong("),
+                "a start time is written only when the user switches a filter on (stock-first)");
+        int sinceAt = cleanup.indexOf("public static long hiddenSince(");
+        String sinceBody = cleanup.substring(sinceAt, cleanup.indexOf("public static boolean isQuiet("));
+        check(sinceBody.contains("if (!isQuiet(context, flagId)) return 0L;") && !sinceBody.contains(".edit()"),
+                "reading a start time writes nothing and an off filter has none");
+        check(cleanup.substring(countAt).contains("since.remove(PREF_KEY_HIDDEN_SINCE_PREFIX + flag)")
+                && cleanup.substring(setAt, countAt).contains("settings.edit().remove(sinceKey)"),
+                "switching a filter off or Reset All clears its start time");
+        check(!cleanup.contains("Service") && !cleanup.contains("AlarmManager") && !cleanup.contains("registerReceiver"),
+                "Comfort & Cleanup starts nothing in the background");
+        String screen = new String(Files.readAllBytes(root.resolve("patches/comfort/ComfortCleanupScreen.java")), StandardCharsets.UTF_8);
+        int reportAt = screen.indexOf("public static void showHiddenReport("), dialogAt = screen.indexOf("public static void showDeclutterDialog(");
+        check(reportAt >= 0 && dialogAt > reportAt && !screen.substring(reportAt, dialogAt).contains("setQuiet(")
+                && !screen.substring(reportAt, dialogAt).contains("clearAll("), "opening the hidden report changes no filter");
+        check(!SettingsBackupCodec.isPortableSettingKey("morphe_comfort_hidden_since_45762615"), "start times stay on the device and are not exported");
+    }
+
     public static void main(String[] args) throws Exception {
         Path repoDir = Paths.get("").toAbsolutePath();
         testFullSpeedSchedule();
         testTimedBoostHelpers();
         testBackupFailureParser();
         testBackupPendingPlanner();
+        testComfortHiddenReport();
         testAlbumSearch();
         testDcimFlagPlanner();
         testSettingsBackupCodec();
