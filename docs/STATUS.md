@@ -33,7 +33,7 @@ Google Photonest continues GPhotos Ultimate from its `v1.2.2`. Releases below we
 | Gradle build, JUnit, R8, AnimalSniffer | Pass in CI on every push |
 | Patch-time bindings against stock APKs | `v1.4.2` build: `scripts/verify-bindings.sh` passed on one real stock APK, Google Photos `8.4.0.1038368332` (base APK pulled from a phone, morphe-cli `2.8.0`), all required bindings, 0 warnings. `8.0.0` and `8.3.0` **not re-run here** |
 | Emulator end-to-end | **Not re-run here** |
-| Real device | Informal only: one phone, used to find and confirm the `v1.4.1` Toolkit fix path via logcat. `v1.8.0` pre-releases on the same phone: album search worked (`dev.1`), the album shortcut opened the Toolkit on the right album (`dev.2`), the top-bar icon was hard to see (`dev.3`). `v1.8.2-dev.1` on the same phone: reported working by the maintainer (shortcut hidden in the photo viewer). The shortcut on Photos `8.0.0` is **not confirmed on a device** |
+| Real device | Informal only: one phone, used to find and confirm the `v1.4.1` Toolkit fix path via logcat. `v1.8.0` pre-releases on the same phone: album search worked (`dev.1`), the album shortcut opened the Toolkit on the right album (`dev.2`), the top-bar icon was hard to see (`dev.3`). `v1.8.2-dev.1` on the same phone: reported working by the maintainer (shortcut hidden in the photo viewer). The maintainer also reports the shortcut working on Photos `8.0.0`. Photos `8.1`–`8.3` are **not checked on a device** |
 
 Everything below this line is the GPhotos Ultimate ledger as inherited.
 
