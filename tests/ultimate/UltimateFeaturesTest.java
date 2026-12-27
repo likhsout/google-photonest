@@ -342,9 +342,25 @@ public final class UltimateFeaturesTest {
                 && cam.cloudMatch == BackupPendingPlanner.CLOUD_MATCH_NONE
                 && new BackupPendingPlanner.Item("k", "a", "", 0, 0, true, false, true, false, "", null, null, 99).cloudMatch == BackupPendingPlanner.CLOUD_MATCH_NONE,
                 "a resemblance is worded as a likelihood, defaults to none, and rejects unknown values");
+        // An uploaded item can keep a client-made local: media_key while the server key sits in remote_media_key.
+        String both = BackupPendingPlanner.realCloudKeySql("rm.", true, true);
+        check(both.equals("((rm.media_key IS NOT NULL AND rm.media_key != '' AND rm.media_key NOT LIKE 'local:%')"
+                + " OR (rm.remote_media_key IS NOT NULL AND rm.remote_media_key != '' AND rm.remote_media_key NOT LIKE 'local:%'))"),
+                "a remote row is a cloud copy when either key column holds a server key");
+        check(BackupPendingPlanner.realCloudKeySql("", true, false).equals("(media_key IS NOT NULL AND media_key != '' AND media_key NOT LIKE 'local:%')")
+                && BackupPendingPlanner.realCloudKeySql(null, false, true).startsWith("(remote_media_key IS NOT NULL")
+                && BackupPendingPlanner.realCloudKeySql("rm.", false, false).isEmpty(),
+                "the key test adapts to the columns this Photos version has");
+        check(scanner.contains("+ and(realKey(remote, \"rm.\"))") && !scanner.contains("rm.media_key NOT LIKE 'local:%'")
+                && scanner.contains("remote_server_keys="),
+                "the list uses the two-column key test and the report shows how many server keys a row has");
+        int probePick = scanner.indexOf("for (int pass = 0; pass < 2; pass++)");
+        check(probePick > scanner.indexOf("public static List<BackupPendingPlanner.Item> withProbe(") && scanner.contains("(it.inCameraFolder || it.hasQueueRow) == (pass == 0)"),
+                "report detail covers camera and queued items first, then the newest others, within the same cap");
+
         int matchAt = scanner.indexOf("private static Map<String, Integer> cloudNameMatches(");
         String matcher = matchAt >= 0 ? scanner.substring(matchAt, scanner.indexOf("private static Map<String, String> probe(")) : "";
-        check(matcher.contains("media_key NOT LIKE 'local:%'") && matcher.contains("AND state = 0") && matcher.contains("filename IN (")
+        check(matcher.contains("and(real)") && matcher.contains("realKey(remote, \"\")") && matcher.contains("AND state = 0") && matcher.contains("filename IN (")
                 && matcher.indexOf("db.rawQuery(") == matcher.lastIndexOf("db.rawQuery("),
                 "the resemblance check counts only real, untrashed cloud items and reads remote_media once");
 

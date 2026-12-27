@@ -114,6 +114,22 @@ public final class BackupPendingPlanner {
         return item != null && item.fileExists && !item.dedupKey.isEmpty();
     }
 
+    /**
+     * SQL test for "this remote_media row is a real cloud item". Photos keeps two key columns: an
+     * uploaded item can keep a client-made {@code local:} value in {@code media_key} while the
+     * server's key is in {@code remote_media_key}, so either column holding a server key counts.
+     * Returns an empty string when the table has neither column.
+     *
+     * @param alias table alias with its dot (for example {@code "rm."}), or empty
+     */
+    public static String realCloudKeySql(String alias, boolean hasMediaKey, boolean hasRemoteMediaKey) {
+        String a = alias != null ? alias : "";
+        String byMediaKey = "(" + a + "media_key IS NOT NULL AND " + a + "media_key != '' AND " + a + "media_key NOT LIKE 'local:%')";
+        String byRemoteKey = "(" + a + "remote_media_key IS NOT NULL AND " + a + "remote_media_key != '' AND " + a + "remote_media_key NOT LIKE 'local:%')";
+        if (hasMediaKey && hasRemoteMediaKey) return "(" + byMediaKey + " OR " + byRemoteKey + ")";
+        return hasMediaKey ? byMediaKey : hasRemoteMediaKey ? byRemoteKey : "";
+    }
+
     /** True for an address in the device media library, the only kind handed to the Photos viewer as-is. */
     public static boolean isMediaStoreUri(String uri) {
         return uri != null && uri.startsWith("content://media/") && uri.length() > "content://media/".length();
