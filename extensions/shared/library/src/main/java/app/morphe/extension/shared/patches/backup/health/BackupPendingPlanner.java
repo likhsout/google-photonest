@@ -184,6 +184,15 @@ public final class BackupPendingPlanner {
 
     public static synchronized void resetAttempts() { ATTEMPTS.clear(); }
 
+    /** Replaces the counts with ones saved earlier, so the bulk-retry cap survives an app restart. */
+    public static synchronized void restoreAttempts(Map<String, Integer> saved) {
+        ATTEMPTS.clear();
+        if (saved == null) return;
+        for (Map.Entry<String, Integer> e : saved.entrySet()) {
+            if (e.getKey() != null && !e.getKey().isEmpty() && e.getValue() != null && e.getValue() > 0) ATTEMPTS.put(e.getKey(), e.getValue());
+        }
+    }
+
     public static String formatSize(long bytes) {
         if (bytes < 1024L) return bytes + " B";
         double v = bytes / 1024.0;

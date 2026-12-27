@@ -31,6 +31,8 @@ public final class BackupPendingScanner {
     public static final class Result {
         public final List<BackupPendingPlanner.Item> items = new ArrayList<>();
         public int totalNotBackedUp;
+        /** Items in the local library (not trashed), for the history's "N of M". */
+        public int localTotal;
         public int accountId = -1;
         public String error = "";
         /** One line per DCIM subfolder other than Camera: how many of its items Photos has flagged as camera items. */
@@ -61,25 +63,13 @@ public final class BackupPendingScanner {
                 result.error = "This Google Photos version stores its library differently; the list is unavailable";
                 return result;
             }
-            String where = (local.contains("state") ? "(lm.state = 0 OR lm.state IS NULL)" : "1=1")
-                    + (local.contains("trash_timestamp") ? " AND (lm.trash_timestamp IS NULL OR lm.trash_timestamp = 0)" : "")
-                    + " AND lm.dedup_key IS NOT NULL AND NOT EXISTS (SELECT 1 FROM remote_media rm WHERE rm.dedup_key = lm.dedup_key"
-                    + (remote.contains("state") ? " AND rm.state = 0" : "")
-                    + and(realKey(remote, "rm."))
-                    + ")";
-            // Photos records the cloud key of everything this device has uploaded in its own status
-            // table. Such an item is backed up even when its remote row is filed under another key
-            // (seen with large videos), so it must not be listed here.
-            Set<String> statusCols = columns(db, "backup_item_status");
-            if (statusCols.contains("dedup_key") && statusCols.contains("media_key_on_upload")) {
-                where += " AND NOT EXISTS (SELECT 1 FROM backup_item_status bs WHERE bs.dedup_key = lm.dedup_key"
-                        + " AND bs.media_key_on_upload IS NOT NULL AND bs.media_key_on_upload != ''"
-                        + (statusCols.contains("try_reupload_if_remote_exists") ? " AND bs.try_reupload_if_remote_exists = 0" : "")
-                        + ")";
-            }
+            String where = activeLocal(local) + " AND " + noCloudCopy(db, remote);
             try (Cursor c = db.rawQuery("SELECT COUNT(*) FROM local_media lm WHERE " + where, null)) {
                 if (c != null && c.moveToFirst()) result.totalNotBackedUp = c.getInt(0);
             }
+            try (Cursor c = db.rawQuery("SELECT COUNT(*) FROM local_media lm WHERE " + activeLocal(local), null)) {
+                if (c != null && c.moveToFirst()) result.localTotal = c.getInt(0);
+            } catch (Throwable ignored) {}
 
             String pathCol = first(local, "filepath", "_data", "file_path");
             String timeCol = first(local, "capture_timestamp", "utc_timestamp", "timestamp");
@@ -135,6 +125,62 @@ public final class BackupPendingScanner {
             result.error = "Scan failed: " + (t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
         }
         return result;
+    }
+
+    /** A local row that is live: not removed and not in the trash. */
+    private static String activeLocal(Set<String> local) {
+        return (local.contains("state") ? "(lm.state = 0 OR lm.state IS NULL)" : "1=1")
+                + (local.contains("trash_timestamp") ? " AND (lm.trash_timestamp IS NULL OR lm.trash_timestamp = 0)" : "");
+    }
+
+    /** The one definition of "this local row has no cloud copy", shared by the list and the history check. */
+    private static String noCloudCopy(SQLiteDatabase db, Set<String> remote) {
+        String where = "lm.dedup_key IS NOT NULL AND NOT EXISTS (SELECT 1 FROM remote_media rm WHERE rm.dedup_key = lm.dedup_key"
+                + (remote.contains("state") ? " AND rm.state = 0" : "")
+                + and(realKey(remote, "rm."))
+                + ")";
+        // Photos records the cloud key of everything this device has uploaded in its own status
+        // table. Such an item is backed up even when its remote row is filed under another key
+        // (seen with large videos), so it must not be listed here.
+        Set<String> statusCols = columns(db, "backup_item_status");
+        if (statusCols.contains("dedup_key") && statusCols.contains("media_key_on_upload")) {
+            where += " AND NOT EXISTS (SELECT 1 FROM backup_item_status bs WHERE bs.dedup_key = lm.dedup_key"
+                    + " AND bs.media_key_on_upload IS NOT NULL AND bs.media_key_on_upload != ''"
+                    + (statusCols.contains("try_reupload_if_remote_exists") ? " AND bs.try_reupload_if_remote_exists = 0" : "")
+                    + ")";
+        }
+        return where;
+    }
+
+    /**
+     * For the items of an earlier retry: {still on the device, of those still without a cloud
+     * copy}, or null when that cannot be read. Read-only, and refused while Backup Health is off.
+     */
+    public static int[] checkKeys(Context context, List<String> keys) {
+        if (context == null || keys == null || keys.isEmpty() || !BackupHealth.isEnabled(context)) return null;
+        try {
+            StorageScanner.AccountInfo account = StorageScanner.getActiveAccount(context);
+            if (account == null || account.dbPath == null) return null;
+            try (SQLiteDatabase db = SQLiteDatabase.openDatabase(account.dbPath, null, SQLiteDatabase.OPEN_READONLY)) {
+                Set<String> local = columns(db, "local_media"), remote = columns(db, "remote_media");
+                if (!local.contains("dedup_key") || !remote.contains("dedup_key")) return null;
+                String pending = noCloudCopy(db, remote);
+                int present = 0, stillPending = 0;
+                for (int i = 0; i < keys.size(); i += STATUS_CHUNK) {
+                    String[] chunk = keys.subList(i, Math.min(i + STATUS_CHUNK, keys.size())).toArray(new String[0]);
+                    String in = "lm.dedup_key IN (" + marks(chunk.length) + ") AND " + activeLocal(local);
+                    try (Cursor c = db.rawQuery("SELECT COUNT(DISTINCT lm.dedup_key) FROM local_media lm WHERE " + in, chunk)) {
+                        if (c != null && c.moveToFirst()) present += c.getInt(0);
+                    }
+                    try (Cursor c = db.rawQuery("SELECT COUNT(DISTINCT lm.dedup_key) FROM local_media lm WHERE " + in + " AND " + pending, chunk)) {
+                        if (c != null && c.moveToFirst()) stillPending += c.getInt(0);
+                    }
+                }
+                return new int[]{present, stillPending};
+            }
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /**

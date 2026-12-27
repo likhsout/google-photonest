@@ -102,6 +102,8 @@ public final class BackupPendingScreen {
 
         Utils.runOnBackgroundThread(() -> {
             BackupPendingScanner.Result r = BackupPendingScanner.scan(app);
+            // Before rendering, so saved attempt counts decide what "needs manual review".
+            BackupHistoryStore.onScan(app, r);
             Utils.runOnMainThread(() -> {
                 if (!dialog.isShowing() || activity.isFinishing()) return;
                 latest[0] = r;
@@ -251,6 +253,7 @@ public final class BackupPendingScreen {
         Utils.runOnBackgroundThread(() -> {
             boolean ok = BackupHealth.isEnabled(app) && ManualBackupScheduler.start(app, accountId, keys);
             if (ok) BackupPendingPlanner.recordAttempts(keys);
+            BackupHistoryStore.onRetry(app, keys, ok);
             Utils.runOnMainThread(() -> {
                 pendingNotice = ok
                         ? "Photos accepted " + keys.size() + (keys.size() == 1 ? " item" : " items")

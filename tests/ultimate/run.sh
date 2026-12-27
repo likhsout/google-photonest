@@ -9,6 +9,7 @@ javac --release 17 -d "$test_classes" \
     "$source_dir/patches/network/FullSpeedSchedule.java" \
     "$source_dir/patches/backup/health/BackupFailureParser.java" \
     "$source_dir/patches/backup/health/BackupPendingPlanner.java" \
+    "$source_dir/patches/backup/health/BackupHistory.java" \
     "$source_dir/patches/backup/DcimFlagPlanner.java" \
     "$source_dir/patches/backup/hold/BackupHoldPlanner.java" \
     "$source_dir/patches/comfort/ComfortHiddenReport.java" \

@@ -1,6 +1,7 @@
 import app.morphe.extension.shared.patches.backup.health.BackupFailureParser;
 import app.morphe.extension.shared.patches.backup.DcimFlagPlanner;
 import app.morphe.extension.shared.patches.developer.SettingsBackupCodec;
+import app.morphe.extension.shared.patches.backup.health.BackupHistory;
 import app.morphe.extension.shared.patches.backup.health.BackupPendingPlanner;
 import app.morphe.extension.shared.patches.backup.hold.BackupHoldPlanner;
 import app.morphe.extension.shared.patches.comfort.ComfortHiddenReport;
@@ -765,6 +766,110 @@ public final class UltimateFeaturesTest {
                 "manifest v1 JSON structure valid");
     }
 
+    private static void testBackupHistory() throws Exception {
+        java.util.TimeZone dhaka = java.util.TimeZone.getTimeZone("Asia/Dhaka"), utc = java.util.TimeZone.getTimeZone("UTC");
+        long day = 24L * 60L * 60L * 1000L;
+        long now = 1_798_480_800_000L; // 2026-12-28 18:00 UTC = 2026-12-29 00:00 in Dhaka
+        check(BackupHistory.dayOf(now, utc) == 20261228 && BackupHistory.dayOf(now, dhaka) == 20261229
+                && "2026-12-28".equals(BackupHistory.formatDay(20261228)), "a day is the local calendar day");
+
+        BackupHistory.State s = new BackupHistory.State();
+        BackupHistory.recordDay(s, 20261227, 1173, 5400);
+        BackupHistory.recordDay(s, 20261228, 1160, 5410);
+        BackupHistory.recordDay(s, 20261228, 1150, 5410);
+        BackupHistory.recordDay(s, 20261226, 1173, 5390);
+        check(s.days.size() == 3 && s.days.get(0).date == 20261226 && s.days.get(2).notBackedUp == 1150,
+                "one reading per day, the newest of that day, kept in date order");
+
+        BackupHistory.Retry r1 = BackupHistory.recordRetry(s, now - 2 * 60 * 60 * 1000L, Arrays.asList("k1", "k2", "k3", "k1", "bad key|x"), true);
+        BackupHistory.Retry r2 = BackupHistory.recordRetry(s, now - 60 * 60 * 1000L, Arrays.asList("k9"), false);
+        check(r1.requested == 5 && r1.keys.equals(Arrays.asList("k1", "k2", "k3")) && r2.keys.isEmpty() && r2.requested == 1,
+                "a retry keeps its storable keys once, and a refused retry keeps none");
+        BackupHistory.recordRetry(s, now, Arrays.asList("k1"), true);
+        Map<String, Integer> counts = BackupHistory.attemptCounts(s);
+        check(counts.get("k1") == 2 && counts.get("k2") == 1 && !counts.containsKey("k9") && !counts.containsKey("bad key|x"),
+                "attempts are counted per item for accepted retries only");
+        BackupPendingPlanner.restoreAttempts(counts);
+        check(BackupPendingPlanner.attemptsFor("k1") == 2 && BackupPendingPlanner.attemptsFor("k2") == 1 && BackupPendingPlanner.attemptsFor("zz") == 0,
+                "saved attempt counts are handed back to the retry rules");
+        BackupPendingPlanner.resetAttempts();
+
+        BackupHistory.resolveRetry(r1, 3, 1);
+        check(r1.confirmed == 2 && r1.gone == 0 && r1.keys.size() == 3, "a partly finished retry keeps being checked");
+        BackupHistory.resolveRetry(r1, 2, 0);
+        check(r1.confirmed == 2 && r1.gone == 1 && r1.keys.isEmpty(), "a retry with nothing left waiting is closed, and a deleted item is not counted as backed up");
+        BackupHistory.resolveRetry(r2, 1, 0);
+        check(r2.confirmed == -1, "a refused retry is never marked as checked");
+
+        String text = BackupHistory.encode(s);
+        BackupHistory.State back = BackupHistory.decode(text);
+        check(text.equals(BackupHistory.encode(back)) && back.days.size() == 3 && back.retries.size() == 3 && back.attempts.size() == 3,
+                "history round-trips through its stored form");
+        check(BackupHistory.decode(null).isEmpty() && BackupHistory.decode("something else").isEmpty()
+                && BackupHistory.decode(text.replace("PHOTONEST-BACKUP-HISTORY-1", "PHOTONEST-BACKUP-HISTORY-9")).isEmpty(),
+                "missing or foreign text reads as an empty history");
+        BackupHistory.State damaged = BackupHistory.decode(text + "D|x|y|z\nR|1|2\nA|bad key|1|1\nZ|1\nD|20261225|7|9\n");
+        check(damaged.days.size() == 4 && damaged.retries.size() == 3 && damaged.attempts.size() == 3, "damaged lines are skipped, good ones kept");
+        StringBuilder huge = new StringBuilder(text);
+        while (huge.length() <= BackupHistory.MAX_CHARS) huge.append("D|20261225|7|9\n");
+        check(BackupHistory.decode(huge.toString()).isEmpty(), "oversized stored text is rejected");
+
+        String report = BackupHistory.formatReport(s, utc);
+        check(report.contains("2026-12-28: 1150 of 5410 local (-23 since 2026-12-27)") && report.contains("2026-12-27: 1173 of 5400 local (no change since 2026-12-26)")
+                && report.indexOf("2026-12-28: 1150") < report.indexOf("2026-12-27: 1173"), "days are listed newest first with the change since the previous reading");
+        check(report.contains("2026-12-28 16:00: 5 items sent to Photos — 2 now have a cloud copy, 1 no longer on the device")
+                && report.contains("2026-12-28 17:00: 1 item — Photos did not accept the request")
+                && report.contains("2026-12-28 18:00: 1 item sent to Photos — not checked yet"), "each retry shows what became of it");
+        check(!report.contains("k1") && !report.contains("k2") && !report.contains(".jpg") && !report.contains("/storage/"),
+                "the readable history has counts and times only, never item keys, names or paths");
+        check(BackupHistory.formatReport(new BackupHistory.State(), utc).contains("Nothing recorded yet"), "an empty history says so");
+
+        BackupHistory.State old = new BackupHistory.State();
+        BackupHistory.recordDay(old, BackupHistory.dayOf(now - 40 * day, utc), 5, 9);
+        BackupHistory.recordDay(old, BackupHistory.dayOf(now - 29 * day, utc), 4, 9);
+        BackupHistory.recordRetry(old, now - 31 * day, Arrays.asList("o1"), true);
+        BackupHistory.recordRetry(old, now - day, Arrays.asList("n1"), true);
+        BackupHistory.prune(old, now, utc);
+        check(old.days.size() == 1 && old.retries.size() == 1 && old.attempts.size() == 1 && old.attempts.containsKey("n1"),
+                "anything older than 30 days is dropped");
+        BackupHistory.State many = new BackupHistory.State();
+        List<String> keys = new ArrayList<>();
+        for (int i = 0; i < 700; i++) keys.add("key" + i);
+        for (int i = 0; i < 70; i++) BackupHistory.recordRetry(many, now - i, keys, true);
+        BackupHistory.prune(many, now, utc);
+        check(many.retries.size() == BackupHistory.MAX_RETRIES && many.attempts.size() == BackupHistory.MAX_ATTEMPT_KEYS
+                && many.retries.get(0).keys.size() == BackupHistory.MAX_KEYS_PER_RETRY, "size caps hold");
+        check(BackupHistory.isStorableKey("AF1Qip-abc_DEF:12=/+.") && !BackupHistory.isStorableKey("a|b") && !BackupHistory.isStorableKey("a,b")
+                && !BackupHistory.isStorableKey("a\nb") && !BackupHistory.isStorableKey("") && !BackupHistory.isStorableKey(null),
+                "a key that could break the stored form is never stored");
+
+        Path root = Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared");
+        String model = new String(Files.readAllBytes(root.resolve("patches/backup/health/BackupHistory.java")), StandardCharsets.UTF_8);
+        check(!model.contains("import android."), "history model is pure Java");
+        String store = new String(Files.readAllBytes(root.resolve("patches/backup/health/BackupHistoryStore.java")), StandardCharsets.UTF_8);
+        int scanAt = store.indexOf("public static void onScan("), retryAt = store.indexOf("public static void onRetry("), clearAt = store.indexOf("public static void clear(");
+        check(store.substring(scanAt, retryAt).contains("!BackupHealth.isEnabled(context)) return;") && store.substring(retryAt, clearAt).contains("!BackupHealth.isEnabled(context)) return;")
+                && store.contains("if (!BackupHealth.isEnabled(activity))"),
+                "with Backup Health off, no history is read, written or shown (stock-first)");
+        check(!store.contains("Service") && !store.contains("AlarmManager") && !store.contains("JobScheduler") && !store.contains("registerReceiver")
+                && !store.contains("getExternalFilesDir") && store.contains("\"morphe_backup_health\"") && store.contains("Context.MODE_PRIVATE"),
+                "history is kept in an app-private file and recorded by no background component");
+        check(store.contains("if (state.isEmpty()) prefs(context).edit().remove(KEY_HISTORY).apply();") && store.contains("BackupPendingPlanner.resetAttempts();"),
+                "an empty history leaves nothing stored, and clearing also clears the attempt counts");
+        check(!SettingsBackupCodec.SETTINGS_STORES.contains("morphe_backup_health"), "history never travels with a settings export");
+        String scanner = new String(Files.readAllBytes(root.resolve("patches/backup/health/BackupPendingScanner.java")), StandardCharsets.UTF_8);
+        int checkAt = scanner.indexOf("public static int[] checkKeys(");
+        String checker = scanner.substring(checkAt, scanner.indexOf("Report-only detail", checkAt));
+        check(checker.contains("!BackupHealth.isEnabled(context)) return null;") && checker.contains("SQLiteDatabase.OPEN_READONLY")
+                && checker.contains("noCloudCopy(db, remote)") && scanner.contains("activeLocal(local) + \" AND \" + noCloudCopy(db, remote)"),
+                "the retry check is OFF-gated, read-only and uses the same rule as the list");
+        String screen = new String(Files.readAllBytes(root.resolve("patches/backup/health/BackupPendingScreen.java")), StandardCharsets.UTF_8);
+        check(screen.indexOf("BackupHistoryStore.onScan(app, r);") > screen.indexOf("BackupPendingScanner.Result r = BackupPendingScanner.scan(app);")
+                && screen.indexOf("BackupHistoryStore.onScan(app, r);") < screen.indexOf("render(activity, theme, d, status, body, r, dialog);")
+                && screen.indexOf("BackupHistoryStore.onRetry(app, keys, ok);") > screen.indexOf("Utils.runOnBackgroundThread(", screen.indexOf("private static void submit(")),
+                "history is recorded off the UI thread, and attempt counts are restored before the list is drawn");
+    }
+
     private static void testBackupHold() throws Exception {
         check(BackupHoldPlanner.normalizeDelayMinutes(60) == 60 && BackupHoldPlanner.normalizeDelayMinutes(1440) == 1440
                 && BackupHoldPlanner.normalizeDelayMinutes(45) == 0 && BackupHoldPlanner.normalizeDelayMinutes(-30) == 0
@@ -890,6 +995,7 @@ public final class UltimateFeaturesTest {
         testBackupPendingPlanner();
         testComfortHiddenReport();
         testBackupHold();
+        testBackupHistory();
         testAlbumSearch();
         testDcimFlagPlanner();
         testSettingsBackupCodec();

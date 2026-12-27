@@ -45,6 +45,7 @@ import app.morphe.extension.shared.patches.PhotosOnlyBackupFilter;
 import app.morphe.extension.shared.patches.PhotosTimelineFilter;
 import app.morphe.extension.shared.patches.backup.health.BackupHealth;
 import app.morphe.extension.shared.patches.backup.health.BackupHealthScreen;
+import app.morphe.extension.shared.patches.backup.health.BackupHistoryStore;
 import app.morphe.extension.shared.patches.backup.health.BackupPendingScreen;
 import app.morphe.extension.shared.patches.backup.hold.BackupHold;
 import app.morphe.extension.shared.patches.backup.hold.BackupHoldScreen;
@@ -306,6 +307,11 @@ public final class MorpheSettingsScreen {
                         BackupHealth.isEnabled(activity) ? "List local items with no cloud copy, the likely reason, and retry"
                                 : "Turn on Backup Health to list items that have not backed up",
                         theme.primary, () -> BackupPendingScreen.show(activity, theme));
+                addPrefRow(activity, g, d, theme, "quantum_gm_ic_history_vd_theme_24", MaterialVectorDrawable.TYPE_LOGS,
+                        "Backup history",
+                        BackupHealth.isEnabled(activity) ? "Not-backed-up count per day and your past retries, kept 30 days on this device"
+                                : "Turn on Backup Health to keep a 30-day history",
+                        theme.primary, () -> BackupHistoryStore.show(activity, theme));
                 addPrefRow(activity, g, d, theme, "quantum_gm_ic_verified_vd_theme_24", MaterialVectorDrawable.TYPE_CHECK,
                         "Pipeline & Storage Ledger", "Verify spoofed profile, GmsCore binding, local/cloud counts, and Doze status",
                         theme.primary, () -> QuotaLedgerScreen.showLedgerAndSelfCheck(activity, theme));
