@@ -1,3 +1,11 @@
+## [1.9.0-dev.1](https://github.com/likhsout/google-photonest/compare/v1.8.2...v1.9.0-dev.1) (2026-12-27)
+
+### ✨ New Features
+
+* **Google Photos:** add a "What is hidden" view to Comfort & Cleanup showing which filters are on and for how long ([55f85db](https://github.com/likhsout/google-photonest/commit/55f85db19ee36818e7854b249b2136dff6238334))
+* **Google Photos:** add an Open button to each item in the Backup Health "Not backed up" list ([0e9824d](https://github.com/likhsout/google-photonest/commit/0e9824dad125f06e312a36b8de03623605dff37a))
+* **Google Photos:** rename the "GmsCore support" patch to "MicroG support" ([acea81c](https://github.com/likhsout/google-photonest/commit/acea81c38a59c02d0179c972e91e0abb75a70455))
+
 ## [1.8.2](https://github.com/likhsout/google-photonest/compare/v1.8.1...v1.8.2) (2026-12-26)
 
 ### 🐛 Bug Fixes
