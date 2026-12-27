@@ -1,3 +1,10 @@
+## [1.9.0-dev.2](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.1...v1.9.0-dev.2) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** mark "Not backed up" items that match a cloud item by name and time as likely already in the cloud ([dba74d4](https://github.com/likhsout/google-photonest/commit/dba74d4046a8b04f3555991851816a059378bd9a))
+* **Google Photos:** stop listing backed-up items as "Not backed up" when their server key is in remote_media_key ([eb14387](https://github.com/likhsout/google-photonest/commit/eb143873e82117c04ec1534a9530cda40dc72234))
+
 ## [1.9.0-dev.1](https://github.com/likhsout/google-photonest/compare/v1.8.2...v1.9.0-dev.1) (2026-12-27)
 
 ### ✨ New Features
