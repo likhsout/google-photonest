@@ -1,3 +1,9 @@
+## [1.9.0-dev.4](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.3...v1.9.0-dev.4) (2026-12-27)
+
+### ✨ New Features
+
+* **Google Photos:** keep a 30-day Backup Health history of not-backed-up counts and the outcome of each retry ([90dade4](https://github.com/likhsout/google-photonest/commit/90dade48ed36728fba37d4f9f9bbd6102b76e349))
+
 ## [1.9.0-dev.3](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.2...v1.9.0-dev.3) (2026-12-27)
 
 ### ✨ New Features
