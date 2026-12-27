@@ -122,12 +122,14 @@ public final class BackupPendingScanner {
             Map<String, String> status = queueStatus(db, keys);
             // The status table keeps a row for finished items too; the real queue is backup_queue.
             Set<String> queued = queuedKeys(db, keys);
+            Map<String, Integer> cloudMatch = cloudNameMatches(db, remote, rows, "capture_timestamp".equals(timeCol));
             for (Object[] r : rows) {
                 String key = (String) r[0];
+                Integer match = cloudMatch.get(key);
                 result.items.add(new BackupPendingPlanner.Item(key, (String) r[1], (String) r[2], (Long) r[3], (Long) r[4],
                         (Boolean) r[5], (Boolean) r[6], (Boolean) r[7],
                         queued != null ? queued.contains(key) : status.containsKey(key), status.get(key),
-                        (String) r[8], (String) r[9]));
+                        (String) r[8], (String) r[9], match != null ? match : BackupPendingPlanner.CLOUD_MATCH_NONE));
             }
         } catch (Throwable t) {
             result.error = "Scan failed: " + (t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
@@ -163,12 +165,45 @@ public final class BackupPendingScanner {
                 if (add == null) { out.add(it); continue; }
                 out.add(new BackupPendingPlanner.Item(it.dedupKey, it.filename, it.folder, it.sizeBytes, it.captureTimeMs,
                         it.inCameraFolder, it.isVideo, it.fileExists, it.hasQueueRow,
-                        it.statusDetail.isEmpty() ? add : it.statusDetail + "; " + add, it.localPath, it.contentUri));
+                        it.statusDetail.isEmpty() ? add : it.statusDetail + "; " + add, it.localPath, it.contentUri, it.cloudMatch));
             }
             return out;
         } catch (Throwable t) {
             return items;
         }
+    }
+
+    /**
+     * Listed items whose name (and, when comparable, capture time) matches a real cloud item filed
+     * under a different key: rows with a server key that are not trashed. filename has no index, so
+     * this is one read-only pass over remote_media for every listed name at once.
+     */
+    private static Map<String, Integer> cloudNameMatches(SQLiteDatabase db, Set<String> remote, List<Object[]> rows, boolean timeComparable) {
+        Map<String, Integer> out = new HashMap<>();
+        if (rows.isEmpty() || !remote.contains("filename") || !remote.contains("media_key")) return out;
+        boolean rTime = timeComparable && remote.contains("capture_timestamp");
+        Set<String> nameSet = new HashSet<>();
+        for (Object[] r : rows) if (r[1] != null && !((String) r[1]).isEmpty()) nameSet.add((String) r[1]);
+        if (nameSet.isEmpty()) return out;
+        String[] names = nameSet.toArray(new String[0]);
+        Set<String> byName = new HashSet<>(), byNameTime = new HashSet<>();
+        try (Cursor c = db.rawQuery("SELECT filename, " + (rTime ? "capture_timestamp" : "NULL") + " FROM remote_media"
+                + " WHERE filename IN (" + marks(names.length) + ") AND media_key IS NOT NULL AND media_key NOT LIKE 'local:%'"
+                + (remote.contains("state") ? " AND state = 0" : "") + " GROUP BY 1, 2", names)) {
+            while (c != null && c.moveToNext()) {
+                String name = c.getString(0);
+                byName.add(name);
+                if (rTime && !c.isNull(1)) byNameTime.add(name + '\n' + c.getLong(1));
+            }
+        } catch (Throwable t) { return out; }
+        for (Object[] r : rows) {
+            String name = (String) r[1];
+            if (name == null || !byName.contains(name)) continue;
+            long time = (Long) r[4];
+            out.put((String) r[0], rTime && time != 0L && byNameTime.contains(name + '\n' + time)
+                    ? BackupPendingPlanner.CLOUD_MATCH_NAME_AND_TIME : BackupPendingPlanner.CLOUD_MATCH_NAME);
+        }
+        return out;
     }
 
     /** One grouped query per table for all picked keys, instead of a dozen queries per item. */

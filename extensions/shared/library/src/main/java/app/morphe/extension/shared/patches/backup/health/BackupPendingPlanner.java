@@ -24,6 +24,11 @@ public final class BackupPendingPlanner {
     public static final String REASON_QUEUED = "In the Photos backup queue";
     public static final String REASON_FOLDER = "Device folder: backs up only if this folder is turned on in Photos";
     public static final String REASON_WAITING = "Camera item not uploaded yet";
+    public static final String REASON_CLOUD_TWIN = "Likely in the cloud already: an item with the same name and time is there";
+    public static final String REASON_CLOUD_SAME_NAME = "Possibly in the cloud already: an item with the same name is there";
+
+    /** How closely a real cloud item resembles a listed local file whose own key has no cloud copy. */
+    public static final int CLOUD_MATCH_NONE = 0, CLOUD_MATCH_NAME = 1, CLOUD_MATCH_NAME_AND_TIME = 2;
 
     /** Bulk retries per item before it is left for a manual decision. */
     public static final int MAX_AUTO_ATTEMPTS = 2;
@@ -41,6 +46,8 @@ public final class BackupPendingPlanner {
         public final boolean inCameraFolder, isVideo, fileExists, hasQueueRow;
         /** Where the item lives on this device. Used only to open it in Photos; never written to the report. */
         public final String localPath, contentUri;
+        /** One of the {@code CLOUD_MATCH_*} values. A resemblance, never proof of a backup. */
+        public final int cloudMatch;
 
         public Item(String dedupKey, String filename, String folder, long sizeBytes, long captureTimeMs,
                     boolean inCameraFolder, boolean isVideo, boolean fileExists, boolean hasQueueRow, String statusDetail) {
@@ -51,6 +58,14 @@ public final class BackupPendingPlanner {
         public Item(String dedupKey, String filename, String folder, long sizeBytes, long captureTimeMs,
                     boolean inCameraFolder, boolean isVideo, boolean fileExists, boolean hasQueueRow, String statusDetail,
                     String localPath, String contentUri) {
+            this(dedupKey, filename, folder, sizeBytes, captureTimeMs, inCameraFolder, isVideo, fileExists, hasQueueRow,
+                    statusDetail, localPath, contentUri, CLOUD_MATCH_NONE);
+        }
+
+        public Item(String dedupKey, String filename, String folder, long sizeBytes, long captureTimeMs,
+                    boolean inCameraFolder, boolean isVideo, boolean fileExists, boolean hasQueueRow, String statusDetail,
+                    String localPath, String contentUri, int cloudMatch) {
+            this.cloudMatch = cloudMatch == CLOUD_MATCH_NAME || cloudMatch == CLOUD_MATCH_NAME_AND_TIME ? cloudMatch : CLOUD_MATCH_NONE;
             this.localPath = localPath != null ? localPath : "";
             this.contentUri = contentUri != null ? contentUri : "";
             this.dedupKey = dedupKey != null ? dedupKey : "";
@@ -78,9 +93,13 @@ public final class BackupPendingPlanner {
         if (item == null) return REASON_WAITING;
         if (!item.fileExists) return REASON_MISSING;
         if (attemptsFor(item.dedupKey) >= MAX_AUTO_ATTEMPTS) return REASON_REVIEW;
+        // Same name and capture time as a real cloud item: most likely another copy of something already
+        // backed up (a creation saved to the device, a re-saved file). Kept out of bulk retry.
+        if (item.cloudMatch == CLOUD_MATCH_NAME_AND_TIME) return REASON_CLOUD_TWIN;
         if (photosOnly && item.isVideo) return REASON_VIDEO_SKIPPED;
         if (item.hasQueueRow) return REASON_QUEUED;
-        if (!item.inCameraFolder) return REASON_FOLDER;
+        // A name alone is weak evidence, so it only replaces the device-folder reason, never a camera item's.
+        if (!item.inCameraFolder) return item.cloudMatch == CLOUD_MATCH_NAME ? REASON_CLOUD_SAME_NAME : REASON_FOLDER;
         return REASON_WAITING;
     }
 

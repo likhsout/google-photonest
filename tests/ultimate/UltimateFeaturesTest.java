@@ -318,6 +318,36 @@ public final class UltimateFeaturesTest {
         check("image/*".equals(BackupPendingPlanner.viewMimeType(withUri)) && "video/*".equals(BackupPendingPlanner.viewMimeType(withPath)), "view type follows the item kind");
         String withLocations = BackupPendingPlanner.formatReport(Arrays.asList(withUri, withPath), 2, false);
         check(!withLocations.contains("/storage/") && !withLocations.contains("content://"), "the report never contains a path or a media address");
+        // A different copy of something already in the cloud
+        BackupPendingPlanner.Item twin = new BackupPendingPlanner.Item("k10", "20261225_202356-COLLAGE.jpg", "Google Photos", 1, 5L, false, false, true, false, "",
+                null, null, BackupPendingPlanner.CLOUD_MATCH_NAME_AND_TIME);
+        BackupPendingPlanner.Item sameName = new BackupPendingPlanner.Item("k11", "IMG_5965.JPG", "WhatsApp Documents", 1, 5L, false, false, true, false, "",
+                null, null, BackupPendingPlanner.CLOUD_MATCH_NAME);
+        BackupPendingPlanner.Item camTwin = new BackupPendingPlanner.Item("k12", "IMG_9.jpg", "Camera", 1, 5L, true, false, true, false, "",
+                null, null, BackupPendingPlanner.CLOUD_MATCH_NAME_AND_TIME);
+        BackupPendingPlanner.Item camSameName = new BackupPendingPlanner.Item("k13", "IMG_10.jpg", "Camera", 1, 5L, true, false, true, false, "",
+                null, null, BackupPendingPlanner.CLOUD_MATCH_NAME);
+        BackupPendingPlanner.Item goneTwin = new BackupPendingPlanner.Item("k14", "x.jpg", "Camera", 1, 5L, true, false, false, false, "",
+                null, null, BackupPendingPlanner.CLOUD_MATCH_NAME_AND_TIME);
+        check(BackupPendingPlanner.REASON_CLOUD_TWIN.equals(BackupPendingPlanner.classify(twin, false))
+                && BackupPendingPlanner.REASON_CLOUD_SAME_NAME.equals(BackupPendingPlanner.classify(sameName, false)),
+                "a device-folder file that resembles a cloud item says so instead of blaming the folder");
+        check(BackupPendingPlanner.REASON_CLOUD_TWIN.equals(BackupPendingPlanner.classify(camTwin, false))
+                && BackupPendingPlanner.REASON_WAITING.equals(BackupPendingPlanner.classify(camSameName, false))
+                && BackupPendingPlanner.REASON_MISSING.equals(BackupPendingPlanner.classify(goneTwin, false)),
+                "a name alone never clears a camera item, and a missing file still wins");
+        check(BackupPendingPlanner.selectRetryKeys(Arrays.asList(twin, sameName, camTwin, camSameName), false, 200).equals(Collections.singletonList("k13")),
+                "items that likely have a cloud copy are left out of bulk retry");
+        check(BackupPendingPlanner.REASON_CLOUD_TWIN.startsWith("Likely") && BackupPendingPlanner.REASON_CLOUD_SAME_NAME.startsWith("Possibly")
+                && cam.cloudMatch == BackupPendingPlanner.CLOUD_MATCH_NONE
+                && new BackupPendingPlanner.Item("k", "a", "", 0, 0, true, false, true, false, "", null, null, 99).cloudMatch == BackupPendingPlanner.CLOUD_MATCH_NONE,
+                "a resemblance is worded as a likelihood, defaults to none, and rejects unknown values");
+        int matchAt = scanner.indexOf("private static Map<String, Integer> cloudNameMatches(");
+        String matcher = matchAt >= 0 ? scanner.substring(matchAt, scanner.indexOf("private static Map<String, String> probe(")) : "";
+        check(matcher.contains("media_key NOT LIKE 'local:%'") && matcher.contains("AND state = 0") && matcher.contains("filename IN (")
+                && matcher.indexOf("db.rawQuery(") == matcher.lastIndexOf("db.rawQuery("),
+                "the resemblance check counts only real, untrashed cloud items and reads remote_media once");
+
         int openAt = screen.indexOf("private static void openInPhotos("), submitAt = screen.indexOf("private static void submit(");
         String opener = openAt >= 0 && submitAt > openAt ? screen.substring(openAt, submitAt) : "";
         check(opener.contains(".setPackage(activity.getPackageName())") && opener.contains("Intent.ACTION_VIEW")
