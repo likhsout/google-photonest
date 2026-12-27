@@ -46,6 +46,8 @@ import app.morphe.extension.shared.patches.PhotosTimelineFilter;
 import app.morphe.extension.shared.patches.backup.health.BackupHealth;
 import app.morphe.extension.shared.patches.backup.health.BackupHealthScreen;
 import app.morphe.extension.shared.patches.backup.health.BackupPendingScreen;
+import app.morphe.extension.shared.patches.backup.hold.BackupHold;
+import app.morphe.extension.shared.patches.backup.hold.BackupHoldScreen;
 import app.morphe.extension.shared.patches.backup.health.QuotaLedgerScreen;
 import app.morphe.extension.shared.patches.comfort.ComfortCleanup;
 import app.morphe.extension.shared.patches.comfort.ComfortCleanupScreen;
@@ -253,6 +255,14 @@ public final class MorpheSettingsScreen {
                                 ? "Upload photos only: ON — videos will not be backed up automatically"
                                 : "Upload photos only: OFF — videos will back up again", Toast.LENGTH_SHORT).show();
                     });
+            if (PhotosOnlyBackupFilter.isPatchIncluded()) {
+                TextView[] holdSub = new TextView[1];
+                holdSub[0] = addPrefRow(activity, g, d, theme, "quantum_gm_ic_schedule_vd_theme_24", MaterialVectorDrawable.TYPE_SYNC,
+                        "Backup delay & guards", BackupHold.summary(activity), theme.primary,
+                        () -> BackupHoldScreen.show(activity, theme, () -> {
+                            if (holdSub[0] != null) holdSub[0].setText(BackupHold.summary(activity));
+                        }));
+            }
             if (LocalCreationDownloader.isDcimControlIncluded()) {
                 addSwitchRow(activity, g, d, theme, "quantum_gm_ic_folder_vd_theme_24", MaterialVectorDrawable.TYPE_FOLDER,
                         "Decouple DCIM folders", "ON — Subfolders under DCIM (e.g. bursts) back up separately",

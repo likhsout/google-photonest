@@ -20,6 +20,7 @@ import java.util.Map;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.patches.PhotosOnlyBackupFilter;
+import app.morphe.extension.shared.patches.backup.hold.BackupHold;
 import app.morphe.extension.shared.patches.toolkit.ManualBackupScheduler;
 import app.morphe.extension.shared.settings.MorpheUiPrimitives;
 import app.morphe.extension.shared.settings.MorpheUiPrimitives.Theme;
@@ -124,6 +125,9 @@ public final class BackupPendingScreen {
         String notice = pendingNotice;
         pendingNotice = null;
         if (notice != null) sb.append(notice).append("\n\n");
+        // Items held on purpose would otherwise look like a backup problem.
+        if (BackupHold.isActive(activity)) sb.append("Backup delay & guards is on (").append(BackupHold.summary(activity))
+                .append("), so some items below may simply be waiting.\n\n");
         sb.append(r.totalNotBackedUp).append(" local items have no cloud copy");
         if (r.totalNotBackedUp > r.items.size()) sb.append(" (newest ").append(r.items.size()).append(" listed)");
         for (Map.Entry<String, Integer> e : BackupPendingPlanner.summarize(r.items, photosOnly).entrySet()) {

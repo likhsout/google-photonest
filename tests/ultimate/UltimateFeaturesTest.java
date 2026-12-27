@@ -2,6 +2,7 @@ import app.morphe.extension.shared.patches.backup.health.BackupFailureParser;
 import app.morphe.extension.shared.patches.backup.DcimFlagPlanner;
 import app.morphe.extension.shared.patches.developer.SettingsBackupCodec;
 import app.morphe.extension.shared.patches.backup.health.BackupPendingPlanner;
+import app.morphe.extension.shared.patches.backup.hold.BackupHoldPlanner;
 import app.morphe.extension.shared.patches.comfort.ComfortHiddenReport;
 import app.morphe.extension.shared.patches.developer.FlagSnapshotCodec;
 import app.morphe.extension.shared.patches.library.LibraryDateParser;
@@ -764,6 +765,76 @@ public final class UltimateFeaturesTest {
                 "manifest v1 JSON structure valid");
     }
 
+    private static void testBackupHold() throws Exception {
+        check(BackupHoldPlanner.normalizeDelayMinutes(60) == 60 && BackupHoldPlanner.normalizeDelayMinutes(1440) == 1440
+                && BackupHoldPlanner.normalizeDelayMinutes(45) == 0 && BackupHoldPlanner.normalizeDelayMinutes(-30) == 0
+                && BackupHoldPlanner.normalizeDelayMinutes(Integer.MAX_VALUE) == 0, "only the listed delays are accepted; anything else is off");
+        check(!BackupHoldPlanner.isActive(0, false, false) && !BackupHoldPlanner.isActive(45, false, false)
+                && BackupHoldPlanner.isActive(30, false, false) && BackupHoldPlanner.isActive(0, true, false) && BackupHoldPlanner.isActive(0, false, true),
+                "off by default and active only when a real setting is on");
+
+        check(BackupHoldPlanner.blockedReason(false, false, false, false).isEmpty() && BackupHoldPlanner.blockedReason(true, true, true, true).isEmpty(),
+                "no guard, or every guard satisfied, blocks nothing");
+        check(BackupHoldPlanner.BLOCKED_WIFI.equals(BackupHoldPlanner.blockedReason(true, false, false, false))
+                && BackupHoldPlanner.BLOCKED_CHARGER.equals(BackupHoldPlanner.blockedReason(false, false, true, false))
+                && BackupHoldPlanner.BLOCKED_BOTH.equals(BackupHoldPlanner.blockedReason(true, false, true, false))
+                && BackupHoldPlanner.BLOCKED_CHARGER.equals(BackupHoldPlanner.blockedReason(true, true, true, false)),
+                "each guard blocks on its own condition");
+
+        long now = 1_800_000_030_500L, minute = 60_000L, rounded = 1_800_000_000_000L;
+        String col = "local_media.utc_timestamp";
+        check(BackupHoldPlanner.delaySuffix(60, col, now).equals(" AND (" + col + " IS NULL OR " + col + " <= " + (rounded - 60 * minute)
+                + " OR " + col + " > " + (rounded + BackupHoldPlanner.FUTURE_SKEW_MS) + ")"),
+                "the delay leaves out only items newer than the cutoff, never undated or far-future ones");
+        check(BackupHoldPlanner.delaySuffix(60, col, now).equals(BackupHoldPlanner.delaySuffix(60, col, now + 20_000L)),
+                "the query text is stable within a minute");
+        check(BackupHoldPlanner.delaySuffix(0, col, now).isEmpty() && BackupHoldPlanner.delaySuffix(45, col, now).isEmpty()
+                && BackupHoldPlanner.delaySuffix(60, null, now).isEmpty() && BackupHoldPlanner.delaySuffix(60, col, 0L).isEmpty(),
+                "delay off, an unknown delay, a missing column or no clock adds nothing");
+        check(!BackupHoldPlanner.isSafeColumn("local_media.type; DROP TABLE x") && !BackupHoldPlanner.isSafeColumn("a b")
+                && !BackupHoldPlanner.isSafeColumn("x'") && !BackupHoldPlanner.isSafeColumn(".x") && !BackupHoldPlanner.isSafeColumn("x.")
+                && !BackupHoldPlanner.isSafeColumn("") && BackupHoldPlanner.isSafeColumn(col)
+                && BackupHoldPlanner.delaySuffix(60, "utc_timestamp) OR (1=1", now).isEmpty(),
+                "only a plain column name can reach the query");
+        check(" AND 0".equals(BackupHoldPlanner.BLOCK_ALL), "a blocking guard makes the automatic queue select nothing");
+
+        check("Off".equals(BackupHoldPlanner.formatDelay(0)) && "30 min".equals(BackupHoldPlanner.formatDelay(30))
+                && "1 h".equals(BackupHoldPlanner.formatDelay(60)) && "6 h".equals(BackupHoldPlanner.formatDelay(360))
+                && "24 h".equals(BackupHoldPlanner.formatDelay(1440)), "delay labels");
+        check(BackupHoldPlanner.summary(0, false, false).startsWith("Off") && "Hold new items 1 h · Wi-Fi only · Charging only".equals(BackupHoldPlanner.summary(60, true, true))
+                && "Charging only".equals(BackupHoldPlanner.summary(0, false, true)), "summary line");
+
+        Path root = Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared");
+        String planner = new String(Files.readAllBytes(root.resolve("patches/backup/hold/BackupHoldPlanner.java")), StandardCharsets.UTF_8);
+        check(!planner.contains("import android."), "hold planner is pure Java");
+        String hold = new String(Files.readAllBytes(root.resolve("patches/backup/hold/BackupHold.java")), StandardCharsets.UTF_8);
+        check(hold.contains("getInt(PREF_KEY_DELAY_MINUTES, 0)") && hold.contains("getBoolean(PREF_KEY_WIFI_ONLY, false)")
+                && hold.contains("getBoolean(PREF_KEY_CHARGING_ONLY, false)"), "all three settings default to off (stock-first)");
+        int applyAt = hold.indexOf("public static String apply("), offAt = hold.indexOf("if (context == null || !isActive(context)) return whereClause;");
+        check(applyAt >= 0 && offAt > applyAt && offAt < hold.indexOf("blockedReason(context)", applyAt) && offAt < hold.indexOf("timeColumn(context)", applyAt),
+                "while off, the query is returned before any network, battery or database check");
+        check(hold.substring(applyAt, hold.indexOf("public static boolean isDelaySupported(")).contains("} catch (Throwable t) {\n            return whereClause;"),
+                "a failure inside the hook returns the stock query");
+        check(hold.contains("SQLiteDatabase.OPEN_READONLY") && !hold.contains("OPEN_READWRITE") && !hold.contains("execSQL")
+                && hold.contains("PRAGMA table_info(local_media)") && hold.contains("\"LOCAL_MEDIA\".equals(tableName)"),
+                "the delay column is verified read-only against the real table and only used for local_media");
+        check(!hold.contains("startService") && !hold.contains("AlarmManager") && !hold.contains("JobScheduler") && !hold.contains("registerReceiver")
+                && !hold.contains("PendingIntent"), "the hold starts no service, alarm, job or receiver of its own");
+        check(hold.contains(".remove(PREF_KEY_DELAY_MINUTES).remove(PREF_KEY_WIFI_ONLY).remove(PREF_KEY_CHARGING_ONLY)"), "Turn all off removes every setting");
+        String filter = new String(Files.readAllBytes(root.resolve("patches/PhotosOnlyBackupFilter.java")), StandardCharsets.UTF_8);
+        check(filter.contains("BackupHold.apply(applyVideoExclusion(whereClause), tableName)") && filter.contains("currentTableName.remove();"),
+                "the hold reuses the existing backup query hook and clears its per-thread state");
+        String holdScreen = new String(Files.readAllBytes(root.resolve("patches/backup/hold/BackupHoldScreen.java")), StandardCharsets.UTF_8);
+        check(holdScreen.contains("Applies to automatic backup only") && holdScreen.contains("the wait can be longer than the delay you pick")
+                && holdScreen.contains("Photos may say backup is complete") && holdScreen.contains("BackupHold.clearAll(activity)"),
+                "the screen states the limits and offers a way back to stock");
+        int statusAt = holdScreen.indexOf("private static void updateStatus(");
+        check(statusAt >= 0 && holdScreen.indexOf("BackupHold.blockedReason(app)", statusAt) > holdScreen.indexOf("Utils.runOnBackgroundThread(", statusAt),
+                "network, battery and schema checks for the status line run off the UI thread");
+        check(SettingsBackupCodec.isPortableSettingKey("morphe_backup_hold_delay_minutes") && SettingsBackupCodec.isPortableSettingKey("morphe_backup_hold_wifi_only"),
+                "hold settings travel with a settings export");
+    }
+
     private static void testComfortHiddenReport() throws Exception {
         long now = 1_800_000_000_000L, minute = 60_000L, hour = 60 * minute, day = 24 * hour;
         check("just now".equals(ComfortHiddenReport.formatAge(now - 30_000L, now)) && "for 1 minute".equals(ComfortHiddenReport.formatAge(now - minute, now))
@@ -818,6 +889,7 @@ public final class UltimateFeaturesTest {
         testBackupFailureParser();
         testBackupPendingPlanner();
         testComfortHiddenReport();
+        testBackupHold();
         testAlbumSearch();
         testDcimFlagPlanner();
         testSettingsBackupCodec();
