@@ -1,3 +1,9 @@
+## [1.9.0-dev.3](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.2...v1.9.0-dev.3) (2026-12-27)
+
+### ✨ New Features
+
+* **Google Photos:** add Backup delay & guards to hold automatic backup for new items, off Wi-Fi or off the charger ([9519b2e](https://github.com/likhsout/google-photonest/commit/9519b2ed506c671b877d3a8e9c81a42033fe0a5b))
+
 ## [1.9.0-dev.2](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.1...v1.9.0-dev.2) (2026-12-27)
 
 ### 🐛 Bug Fixes
