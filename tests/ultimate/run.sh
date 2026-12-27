@@ -7,6 +7,7 @@ trap 'rm -rf "$test_classes"' EXIT HUP INT TERM
 source_dir="$repo_dir/extensions/shared/library/src/main/java/app/morphe/extension/shared"
 javac --release 17 -d "$test_classes" \
     "$source_dir/patches/network/FullSpeedSchedule.java" \
+    "$source_dir/settings/SettingsHubModel.java" \
     "$source_dir/patches/backup/health/BackupFailureParser.java" \
     "$source_dir/patches/backup/health/BackupPendingPlanner.java" \
     "$source_dir/patches/backup/health/BackupHistory.java" \

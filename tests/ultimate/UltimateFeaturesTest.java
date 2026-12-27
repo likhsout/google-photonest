@@ -1,3 +1,4 @@
+import app.morphe.extension.shared.settings.SettingsHubModel;
 import app.morphe.extension.shared.patches.backup.health.BackupFailureParser;
 import app.morphe.extension.shared.patches.backup.DcimFlagPlanner;
 import app.morphe.extension.shared.patches.developer.SettingsBackupCodec;
@@ -766,6 +767,58 @@ public final class UltimateFeaturesTest {
                 "manifest v1 JSON structure valid");
     }
 
+    private static void testSettingsHubLayout() throws Exception {
+        java.util.List<String> none = new java.util.ArrayList<>();
+        check(!SettingsHubModel.isExpanded(false, none, "Backup & Storage") && SettingsHubModel.isExpanded(true, none, "Favorites"),
+                "categories start closed and Favorites starts open");
+        java.util.List<String> flipped = SettingsHubModel.toggle(none, "Backup & Storage");
+        check(SettingsHubModel.isExpanded(false, flipped, "Backup & Storage") && !SettingsHubModel.isExpanded(true, SettingsHubModel.toggle(none, "Favorites"), "Favorites")
+                && SettingsHubModel.toggle(flipped, "Backup & Storage").isEmpty() && none.isEmpty(),
+                "opening or closing a category flips only that category and toggling twice restores the default");
+        check(SettingsHubModel.decode(SettingsHubModel.encode(java.util.Arrays.asList("A", "B & C", "A", " ", "D\nE"))).equals(java.util.Arrays.asList("A", "B & C", "D E")),
+                "stored layout lists round-trip, drop blanks and repeats, and cannot be broken by a line break");
+        StringBuilder junk = new StringBuilder();
+        for (int i = 0; i < 500; i++) junk.append("row").append(i).append('\n');
+        check(SettingsHubModel.decode(junk.toString()).size() == 32 && SettingsHubModel.decode(null).isEmpty()
+                && SettingsHubModel.decode(new String(new char[200]).replace('\0', 'x')).isEmpty(), "a damaged or imported layout value is bounded");
+        java.util.List<String> favs = new java.util.ArrayList<>();
+        for (int i = 0; i < SettingsHubModel.MAX_FAVORITES; i++) favs = SettingsHubModel.toggle(favs, "row" + i);
+        check(!SettingsHubModel.canToggleFavorite(favs, "one more") && SettingsHubModel.canToggleFavorite(favs, "row0")
+                && SettingsHubModel.canToggleFavorite(none, "first"), "Favorites is capped, and a pinned row can always be unpinned");
+        check("On: A, B".equals(SettingsHubModel.summary(java.util.Arrays.asList("A", "B"), true, 5))
+                && "On: A, B, C +2".equals(SettingsHubModel.summary(java.util.Arrays.asList("A", "B", "C", "D", "E"), true, 9))
+                && "All off".equals(SettingsHubModel.summary(none, true, 4)) && "1 option".equals(SettingsHubModel.summary(none, false, 1))
+                && "9 options".equals(SettingsHubModel.summary(null, false, 9)), "category summary says what is on, else all off, else how many options");
+        check(SettingsHubModel.favoritesSummary(0).contains("Press and hold") && SettingsHubModel.favoritesSummary(2).startsWith("2 pinned"), "Favorites explains how to pin");
+
+        Path root = Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared/settings");
+        String model = new String(Files.readAllBytes(root.resolve("SettingsHubModel.java")), StandardCharsets.UTF_8);
+        check(!model.contains("import android."), "hub layout model is pure Java");
+        String hub = new String(Files.readAllBytes(root.resolve("MorpheSettingsScreen.java")), StandardCharsets.UTF_8);
+        check(hub.contains("newSection(hub, \"Favorites\", true)") && hub.contains("newSection(hub, \"Advanced\", false)")
+                && hub.contains("Section s = newSection(hub, title, false);"), "every category is collapsible and closed by default; only Favorites starts open");
+        for (String advanced : new String[]{"Pipeline & Storage Ledger", "In-App Flag Manager", "Flag Snapshots & Diff", "Reset All Flag Overrides",
+                "Storage & Cache Cleaner", "AI & ML Model Manager", "Diagnostics Viewer & Session Logs", "Clear MFY Creations Save Status", "Clear Story Creations Save Status"}) {
+            int at = hub.indexOf("\"" + advanced + "\"");
+            int call = hub.lastIndexOf("addPrefRow(activity, ", at);
+            check(at > 0 && hub.startsWith("addPrefRow(activity, adv, ", call), "\"" + advanced + "\" sits in the Advanced category");
+        }
+        check(hub.indexOf("attachSection(advSection);") > hub.indexOf("startSection(hub, \"Tools, AI & Diagnostics\")")
+                && hub.indexOf("attachSection(advSection);") < hub.indexOf("startSection(hub, \"About Morphe\")"), "Advanced is drawn after the everyday categories, above About");
+        int filterAt = hub.indexOf("private static void applySearchFilter(");
+        String filter = hub.substring(filterAt, hub.indexOf("Storage & Library overview", filterAt));
+        check(filter.contains("shown > 0 && (!q.isEmpty() || section.expanded)") && filter.contains("!isFavorites && (headerMatch || ((RowTag) rowTag).text.contains(q))"),
+                "search still finds rows inside closed categories, and never lists a Favorites duplicate");
+        int favAt = hub.indexOf("private static void rebuildFavorites(");
+        String favCode = hub.substring(favAt, hub.indexOf("private static void registerRow(", favAt));
+        check(favCode.contains("src.action.run();") && favCode.contains("if (src == null) continue;") && favCode.contains("SettingsHubModel.canToggleFavorite(pinned, title)"),
+                "a Favorites shortcut triggers the real row, skips settings this build does not have, and respects the cap");
+        int toggleAt = hub.indexOf("private static void toggleSection(");
+        String toggleCode = hub.substring(toggleAt, hub.indexOf("private static void refreshHub(", toggleAt));
+        check(toggleCode.contains("PREF_KEY_TOGGLED_SECTIONS") && !toggleCode.contains("setEnabled(") && !favCode.contains("setEnabled("),
+                "opening a category or pinning a row stores layout only and switches no feature");
+    }
+
     private static void testBackupHistory() throws Exception {
         java.util.TimeZone dhaka = java.util.TimeZone.getTimeZone("Asia/Dhaka"), utc = java.util.TimeZone.getTimeZone("UTC");
         long day = 24L * 60L * 60L * 1000L;
@@ -1045,6 +1098,7 @@ public final class UltimateFeaturesTest {
         testComfortHiddenReport();
         testBackupHold();
         testBackupHistory();
+        testSettingsHubLayout();
         testAlbumSearch();
         testDcimFlagPlanner();
         testSettingsBackupCodec();
