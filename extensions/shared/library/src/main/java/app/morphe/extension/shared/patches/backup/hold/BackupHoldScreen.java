@@ -49,11 +49,13 @@ public final class BackupHoldScreen {
             int current = BackupHold.delayMinutes(activity);
             for (int choice : BackupHoldPlanner.DELAY_CHOICES) {
                 final int minutes = choice;
-                TextView chip = MorpheUiPrimitives.createChipPill(activity, d, theme, BackupHoldPlanner.formatDelay(minutes),
+                TextView chip = MorpheUiPrimitives.createChipPill(activity, d, theme, BackupHoldPlanner.chipLabel(minutes),
                         minutes == current, () -> {
                             BackupHold.setDelayMinutes(activity, minutes);
                             refresh[0].run();
                         });
+                // Five chips share the row, so the stock 14 dp side padding leaves too little room for the label.
+                chip.setPadding(MorpheUiPrimitives.dp(d, 4), chip.getPaddingTop(), MorpheUiPrimitives.dp(d, 4), chip.getPaddingBottom());
                 chips.addView(chip, MorpheUiPrimitives.margins(
                         MorpheUiPrimitives.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f), 0, 0,
                         minutes == BackupHoldPlanner.DELAY_CHOICES[BackupHoldPlanner.DELAY_CHOICES.length - 1] ? 0 : MorpheUiPrimitives.dp(d, 6), 0));

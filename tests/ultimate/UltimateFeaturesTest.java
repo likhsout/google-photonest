@@ -906,6 +906,10 @@ public final class UltimateFeaturesTest {
         check("Off".equals(BackupHoldPlanner.formatDelay(0)) && "30 min".equals(BackupHoldPlanner.formatDelay(30))
                 && "1 h".equals(BackupHoldPlanner.formatDelay(60)) && "6 h".equals(BackupHoldPlanner.formatDelay(360))
                 && "24 h".equals(BackupHoldPlanner.formatDelay(1440)), "delay labels");
+        boolean chipsShort = true;
+        for (int choice : BackupHoldPlanner.DELAY_CHOICES) chipsShort &= BackupHoldPlanner.chipLabel(choice).length() <= 4;
+        check(chipsShort && "30 m".equals(BackupHoldPlanner.chipLabel(30)) && "Off".equals(BackupHoldPlanner.chipLabel(0)),
+                "delay chips use labels short enough for five equal-width chips");
         check(BackupHoldPlanner.summary(0, false, false).startsWith("Off") && "Hold new items 1 h · Wi-Fi only · Charging only".equals(BackupHoldPlanner.summary(60, true, true))
                 && "Charging only".equals(BackupHoldPlanner.summary(0, false, true)), "summary line");
 

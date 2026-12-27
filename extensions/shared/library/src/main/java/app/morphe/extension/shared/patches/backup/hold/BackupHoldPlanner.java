@@ -74,6 +74,17 @@ public final class BackupHoldPlanner {
         return (minutes / 60) + " h";
     }
 
+    /**
+     * Short label for the five equal-width chips. "30 min" was too wide for one fifth of the dialog
+     * on a phone and lost its last letter, so the chips use "30 m".
+     */
+    public static String chipLabel(int delayMinutes) {
+        int minutes = normalizeDelayMinutes(delayMinutes);
+        if (minutes == 0) return "Off";
+        if (minutes < 60) return minutes + " m";
+        return (minutes / 60) + " h";
+    }
+
     /** One line for the settings row, for example "Hold new items 1 h · Wi-Fi only". */
     public static String summary(int delayMinutes, boolean wifiOnly, boolean chargingOnly) {
         if (!isActive(delayMinutes, wifiOnly, chargingOnly)) return "Off — Google Photos backs up as usual";
