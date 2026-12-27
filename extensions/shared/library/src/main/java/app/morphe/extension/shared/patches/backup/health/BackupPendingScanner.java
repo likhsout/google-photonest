@@ -84,6 +84,7 @@ public final class BackupPendingScanner {
             String pathCol = first(local, "filepath", "_data", "file_path");
             String timeCol = first(local, "capture_timestamp", "utc_timestamp", "timestamp");
             String mimeCol = first(local, "mime_type", "content_type");
+            String uriCol = first(local, "content_uri");
             String sql = "SELECT lm.dedup_key, "
                     + (local.contains("filename") ? "lm.filename" : "NULL") + ", "
                     + (pathCol != null ? "lm." + pathCol : "NULL") + ", "
@@ -91,7 +92,8 @@ public final class BackupPendingScanner {
                     + (timeCol != null ? "COALESCE(lm." + timeCol + ", 0)" : "0") + ", "
                     + (local.contains("folder_name") ? "lm.folder_name" : "NULL") + ", "
                     + (local.contains("in_camera_folder") ? "COALESCE(lm.in_camera_folder, 0)" : "1") + ", "
-                    + (mimeCol != null ? "lm." + mimeCol : "NULL")
+                    + (mimeCol != null ? "lm." + mimeCol : "NULL") + ", "
+                    + (uriCol != null ? "lm." + uriCol : "NULL")
                     + " FROM local_media lm WHERE " + where
                     + (timeCol != null ? " ORDER BY lm." + timeCol + " DESC" : "")
                     + " LIMIT " + MAX_LISTED;
@@ -110,7 +112,8 @@ public final class BackupPendingScanner {
                     }
                     boolean exists = path == null || !path.startsWith("/") || new File(path).exists();
                     rows.add(new Object[]{key, name, folder, c.getLong(3), c.getLong(4), c.getInt(6) != 0,
-                            BackupPendingPlanner.isVideoName(name, c.isNull(7) ? null : c.getString(7)), exists});
+                            BackupPendingPlanner.isVideoName(name, c.isNull(7) ? null : c.getString(7)), exists,
+                            path, c.isNull(8) ? null : c.getString(8)});
                     keys.add(key);
                 }
             }
@@ -123,7 +126,8 @@ public final class BackupPendingScanner {
                 String key = (String) r[0];
                 result.items.add(new BackupPendingPlanner.Item(key, (String) r[1], (String) r[2], (Long) r[3], (Long) r[4],
                         (Boolean) r[5], (Boolean) r[6], (Boolean) r[7],
-                        queued != null ? queued.contains(key) : status.containsKey(key), status.get(key)));
+                        queued != null ? queued.contains(key) : status.containsKey(key), status.get(key),
+                        (String) r[8], (String) r[9]));
             }
         } catch (Throwable t) {
             result.error = "Scan failed: " + (t.getMessage() != null ? t.getMessage() : t.getClass().getSimpleName());
@@ -159,7 +163,7 @@ public final class BackupPendingScanner {
                 if (add == null) { out.add(it); continue; }
                 out.add(new BackupPendingPlanner.Item(it.dedupKey, it.filename, it.folder, it.sizeBytes, it.captureTimeMs,
                         it.inCameraFolder, it.isVideo, it.fileExists, it.hasQueueRow,
-                        it.statusDetail.isEmpty() ? add : it.statusDetail + "; " + add));
+                        it.statusDetail.isEmpty() ? add : it.statusDetail + "; " + add, it.localPath, it.contentUri));
             }
             return out;
         } catch (Throwable t) {

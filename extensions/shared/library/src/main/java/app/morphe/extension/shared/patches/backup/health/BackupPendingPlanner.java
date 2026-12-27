@@ -39,9 +39,20 @@ public final class BackupPendingPlanner {
         public final String dedupKey, filename, folder, statusDetail;
         public final long sizeBytes, captureTimeMs;
         public final boolean inCameraFolder, isVideo, fileExists, hasQueueRow;
+        /** Where the item lives on this device. Used only to open it in Photos; never written to the report. */
+        public final String localPath, contentUri;
 
         public Item(String dedupKey, String filename, String folder, long sizeBytes, long captureTimeMs,
                     boolean inCameraFolder, boolean isVideo, boolean fileExists, boolean hasQueueRow, String statusDetail) {
+            this(dedupKey, filename, folder, sizeBytes, captureTimeMs, inCameraFolder, isVideo, fileExists, hasQueueRow,
+                    statusDetail, null, null);
+        }
+
+        public Item(String dedupKey, String filename, String folder, long sizeBytes, long captureTimeMs,
+                    boolean inCameraFolder, boolean isVideo, boolean fileExists, boolean hasQueueRow, String statusDetail,
+                    String localPath, String contentUri) {
+            this.localPath = localPath != null ? localPath : "";
+            this.contentUri = contentUri != null ? contentUri : "";
             this.dedupKey = dedupKey != null ? dedupKey : "";
             this.filename = filename != null && !filename.isEmpty() ? filename : "(unnamed)";
             this.folder = folder != null ? folder : "";
@@ -82,6 +93,20 @@ public final class BackupPendingPlanner {
     /** A single explicit tap may back up anything whose source file still exists. */
     public static boolean isManuallyRetryable(Item item) {
         return item != null && item.fileExists && !item.dedupKey.isEmpty();
+    }
+
+    /** True for an address in the device media library, the only kind handed to the Photos viewer as-is. */
+    public static boolean isMediaStoreUri(String uri) {
+        return uri != null && uri.startsWith("content://media/") && uri.length() > "content://media/".length();
+    }
+
+    /** An item can be opened in Photos when its file is still there and it has a media address or an absolute path. */
+    public static boolean canOpen(Item item) {
+        return item != null && item.fileExists && (isMediaStoreUri(item.contentUri) || item.localPath.startsWith("/"));
+    }
+
+    public static String viewMimeType(Item item) {
+        return item != null && item.isVideo ? "video/*" : "image/*";
     }
 
     public static List<String> selectRetryKeys(List<Item> items, boolean photosOnly, int cap) {
