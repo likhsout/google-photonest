@@ -72,6 +72,7 @@ Google Photonest continues GPhotos Ultimate from its `v1.2.2`. Added here so far
 - Free-text custom package name option
 - Fix: only the active timed-boost chip is highlighted
 - Custom branding: "Icon style" option with the Photonest Original icon
+- In-app icon switcher (in the `dev` channel, not yet tried on a device): with Custom branding applied, Morphe Settings gets an **App icon** row that switches the launcher icon between nine extra pinwheel styles without re-patching (Android 8+). The launcher entry moves to a launcher alias, so an existing home-screen shortcut may need to be added again
 - Fix: the Toolkit failed to open (found on a real phone)
 - Fix: Morphe Settings no longer draws under the camera cut-out
 - Fix: AI model seeding with custom package names of any length

@@ -60,6 +60,8 @@ import app.morphe.extension.shared.patches.developer.FlagSnapshotScreen;
 import app.morphe.extension.shared.patches.developer.SettingsBackupCodec;
 import app.morphe.extension.shared.patches.developer.SettingsBackupManager;
 import app.morphe.extension.shared.patches.library.LibraryPowerManager;
+import app.morphe.extension.shared.patches.branding.AppIconScreen;
+import app.morphe.extension.shared.patches.branding.AppIconSwitcher;
 import app.morphe.extension.shared.patches.library.LibraryPowerScreen;
 import app.morphe.extension.shared.patches.network.FullSpeedNetworkManager;
 import app.morphe.extension.shared.patches.network.FullSpeedNetworkScreen;
@@ -471,6 +473,15 @@ public final class MorpheSettingsScreen {
                 addPrefRow(activity, g, d, theme, "quantum_gm_ic_dock_to_bottom_vd_theme_24", MaterialVectorDrawable.TYPE_PRESETS,
                         "Floating Menu Bar Style", FloatingTabBarHelper.getModeDisplayName(activity), theme.primary,
                         () -> showFloatingBarModeDialog(activity, onBack, theme));
+            }
+            if (AppIconSwitcher.isAvailable(activity)) {
+                probe(g, () -> AppIconSwitcher.current(activity).isEmpty() ? null : "App icon");
+                TextView[] iconSub = new TextView[1];
+                iconSub[0] = addPrefRow(activity, g, d, theme, "quantum_gm_ic_apps_vd_theme_24", MaterialVectorDrawable.TYPE_GRID,
+                        "App icon", AppIconSwitcher.summary(activity), theme.primary,
+                        () -> AppIconScreen.show(activity, theme, () -> {
+                            if (iconSub[0] != null) iconSub[0].setText(AppIconSwitcher.summary(activity));
+                        }));
             }
             addSwitchRow(activity, g, d, theme, "quantum_gm_ic_palette_vd_theme_24", MaterialVectorDrawable.TYPE_PRESETS,
                     "Dynamic color theme", "ON — Morphe screens match Google Photos' Material You wallpaper colors",

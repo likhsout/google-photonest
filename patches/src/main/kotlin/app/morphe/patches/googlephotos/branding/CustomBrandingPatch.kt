@@ -3,6 +3,7 @@ package app.morphe.patches.googlephotos.branding
 import app.morphe.patcher.patch.*
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.util.ResourceGroup
+import app.morphe.util.adoptChild
 import app.morphe.util.copyResources
 import org.w3c.dom.Element
 import java.util.Locale
@@ -11,6 +12,20 @@ private const val BRANDING_DIR = "app/morphe/patches/googlephotos/branding"
 private val densities = listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")
 private val mipmapAssets = arrayOf("adaptiveproduct_photos_2025_foreground_color_108.png", "product_logo_photos_2025_launcher_color_48.png", "product_logo_photos_2025_round_launcher_color_48.png")
 private val drawableAssets = arrayOf("product_logo_photos_color_144.png", "product_logo_photos_2025_color_144.png", "product_logo_photos_2025_color_36.png", "product_logo_photos_color_48.png", "product_logo_photos_color_24.png", "product_logo_photos_color_192.png")
+// In-app icon switcher: one launcher alias per style. Keys match AppIconPlanner in the extension.
+private const val SWITCHER_DIR = "$BRANDING_DIR/switcher"
+private const val ICON_ALIAS_PREFIX = "app.morphe.extension.icon."
+private const val HOME_ACTIVITY = "com.google.android.apps.photos.home.HomeActivity"
+private const val LAUNCHER_CATEGORY = "android.intent.category.LAUNCHER"
+private val switcherStyles = listOf(
+    "daylight", "dusk", "ember", "bloom",
+    "outline", "daylight_outline", "dusk_outline", "ember_outline", "bloom_outline",
+)
+private val switcherTiles = listOf("daylight", "dusk", "ember", "bloom", "forest")
+
+/** "dusk_outline" -> "DuskOutline", the same rule AppIconPlanner.aliasClass uses. */
+private fun aliasSuffix(style: String) = style.split('_').joinToString("") { part -> part.replaceFirstChar { it.uppercase() } }
+
 internal const val ICON_STYLE_PHOTONEST = "photonest"
 internal const val ICON_STYLE_MORPHE = "morphe"
 // Photonest Original: amber / orange / green / cream pinwheel on a dark green tile.
@@ -58,6 +73,15 @@ val customBrandingPatch = resourcePatch(
         title = "Icon style",
         description = "Which icon set to use when \"Change launcher icon & branding\" is on. Photonest Original: amber / orange / green / cream pinwheel on a dark green tile. Morphe classic: violet / teal / indigo / slate pinwheel on the stock background.",
         required = false,
+    )
+
+    val iconSwitcherOption = booleanOption(
+        key = "icon-switcher",
+        default = true,
+        title = "In-app icon switcher",
+        description = "Adds an \"App icon\" row to Morphe Settings that switches the launcher icon between nine extra styles without re-patching (Android 8+). " +
+            "To do this the launcher entry moves from the home activity to a launcher alias, so a home-screen shortcut from an older install may need to be added again. " +
+            "Turn off to leave the launcher entry exactly as stock.",
     )
 
     execute {
@@ -112,6 +136,52 @@ val customBrandingPatch = resourcePatch(
                     }
                 }
                 lottie.writeText(text)
+            }
+        }
+
+        if (iconSwitcherOption.value != false) {
+            copyResources(
+                SWITCHER_DIR,
+                ResourceGroup("drawable", *switcherTiles.map { "photonest_icon_bg_$it.xml" }.toTypedArray()),
+                ResourceGroup("mipmap-xxxhdpi", *switcherStyles.map { "photonest_icon_fg_$it.png" }.toTypedArray()),
+                ResourceGroup("mipmap-anydpi-v26", *switcherStyles.map { "photonest_icon_$it.xml" }.toTypedArray()),
+            )
+            document("AndroidManifest.xml").use { doc ->
+                val app = doc.getElementsByTagName("application").item(0) as? Element ?: return@use
+                val aliases = app.getElementsByTagName("activity-alias")
+                // Already added (the patch ran twice): leave the manifest as it is.
+                if ((0 until aliases.length).any { (aliases.item(it) as? Element)?.getAttribute("android:name")?.startsWith(ICON_ALIAS_PREFIX) == true }) return@use
+                val activities = app.getElementsByTagName("activity")
+                val home = (0 until activities.length).mapNotNull { activities.item(it) as? Element }
+                    .firstOrNull { it.getAttribute("android:name") == HOME_ACTIVITY } ?: return@use
+                val categories = home.getElementsByTagName("category")
+                // Fail safe: if stock no longer puts its launcher entry on the home activity, change nothing.
+                val launcherCategory = (0 until categories.length).mapNotNull { categories.item(it) as? Element }
+                    .firstOrNull { it.getAttribute("android:name") == LAUNCHER_CATEGORY }
+                launcherCategory ?: return@use
+
+                fun addAlias(suffix: String, enabled: Boolean, icon: String, roundIcon: String) {
+                    app.adoptChild("activity-alias") {
+                        setAttribute("android:name", ICON_ALIAS_PREFIX + suffix)
+                        setAttribute("android:targetActivity", HOME_ACTIVITY)
+                        setAttribute("android:enabled", if (enabled) "true" else "false")
+                        // A launcher entry has to be exported; it only forwards to the home activity, which stock already exports.
+                        setAttribute("android:exported", "true")
+                        if (icon.isNotEmpty()) setAttribute("android:icon", icon)
+                        if (roundIcon.isNotEmpty()) setAttribute("android:roundIcon", roundIcon)
+                        home.getAttribute("android:label").takeIf { it.isNotEmpty() }?.let { setAttribute("android:label", it) }
+                        adoptChild("intent-filter") {
+                            adoptChild("action") { setAttribute("android:name", "android.intent.action.MAIN") }
+                            adoptChild("category") { setAttribute("android:name", LAUNCHER_CATEGORY) }
+                        }
+                    }
+                }
+
+                // The default alias carries the icon the app is patched with and is the only one enabled.
+                addAlias("Default", true, home.getAttribute("android:icon"), home.getAttribute("android:roundIcon"))
+                switcherStyles.forEach { style -> addAlias(aliasSuffix(style), false, "@mipmap/photonest_icon_$style", "@mipmap/photonest_icon_$style") }
+                // Only now take the launcher entry off the home activity, so there is always exactly one visible entry.
+                launcherCategory.parentNode.removeChild(launcherCategory)
             }
         }
     }

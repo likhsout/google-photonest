@@ -1,3 +1,4 @@
+import app.morphe.extension.shared.patches.branding.AppIconPlanner;
 import app.morphe.extension.shared.settings.SettingsHubModel;
 import app.morphe.extension.shared.patches.backup.health.BackupFailureParser;
 import app.morphe.extension.shared.patches.backup.DcimFlagPlanner;
@@ -767,6 +768,68 @@ public final class UltimateFeaturesTest {
                 "manifest v1 JSON structure valid");
     }
 
+    private static void testAppIconSwitcher() throws Exception {
+        String[] styles = AppIconPlanner.styles();
+        check(styles.length == 9 && AppIconPlanner.isStyle("dusk") && !AppIconPlanner.isStyle("Dusk") && !AppIconPlanner.isStyle(null),
+                "nine icon styles, matched exactly");
+        check(AppIconPlanner.normalize("nope").isEmpty() && AppIconPlanner.normalize(null).isEmpty() && "ember".equals(AppIconPlanner.normalize("ember")),
+                "an unknown icon choice falls back to the patched default");
+        check("app.morphe.extension.icon.Dusk".equals(AppIconPlanner.aliasClass("dusk"))
+                && "app.morphe.extension.icon.DaylightOutline".equals(AppIconPlanner.aliasClass("daylight_outline"))
+                && AppIconPlanner.aliasClass("x") == null && "photonest_icon_bloom_outline".equals(AppIconPlanner.iconResourceName("bloom_outline")),
+                "launcher entry and resource names follow one rule");
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String style : styles) seen.add(AppIconPlanner.aliasClass(style));
+        check(seen.size() == styles.length, "every style has its own launcher entry");
+
+        java.util.List<AppIconPlanner.Step> toDusk = AppIconPlanner.plan("dusk");
+        check(toDusk.size() == styles.length + 1 && toDusk.get(0).className.endsWith(".Dusk") && toDusk.get(0).state == AppIconPlanner.ENABLE
+                && toDusk.get(toDusk.size() - 1).className.equals(AppIconPlanner.DEFAULT_ALIAS) && toDusk.get(toDusk.size() - 1).state == AppIconPlanner.DISABLE,
+                "the chosen icon is switched on before the default one is hidden, so the launcher never loses the app");
+        int enabled = 0;
+        boolean onlyAliases = true;
+        for (AppIconPlanner.Step step : toDusk) { if (step.state == AppIconPlanner.ENABLE) enabled++; onlyAliases &= AppIconPlanner.isAlias(step.className); }
+        check(enabled == 1, "exactly one launcher entry is switched on");
+        java.util.List<AppIconPlanner.Step> toDefault = AppIconPlanner.plan("");
+        boolean allReset = toDefault.size() == styles.length + 1 && toDefault.get(0).className.equals(AppIconPlanner.DEFAULT_ALIAS);
+        for (AppIconPlanner.Step step : toDefault) { allReset &= step.state == AppIconPlanner.RESET; onlyAliases &= AppIconPlanner.isAlias(step.className); }
+        check(allReset && AppIconPlanner.plan("garbage").get(0).className.equals(AppIconPlanner.DEFAULT_ALIAS),
+                "choosing Default, or an unknown style, returns every entry to its manifest state, default entry first");
+        check(onlyAliases && AppIconPlanner.isAlias(AppIconPlanner.DEFAULT_ALIAS) && !AppIconPlanner.isAlias("com.google.android.apps.photos.home.HomeActivity"),
+                "every step names one of the patch's own launcher aliases, never the real home activity");
+        check(AppIconPlanner.needsRepair(true, false) && !AppIconPlanner.needsRepair(true, true) && !AppIconPlanner.needsRepair(false, false),
+                "an app left with no visible launcher entry is detected");
+        check(AppIconPlanner.summary("").startsWith("Default") && "Dusk outline".equals(AppIconPlanner.summary("dusk_outline")), "summary names the icon");
+
+        Path ext = Paths.get("extensions/shared/library/src/main/java/app/morphe/extension/shared/patches/branding");
+        String planner = new String(Files.readAllBytes(ext.resolve("AppIconPlanner.java")), StandardCharsets.UTF_8);
+        check(!planner.contains("import android."), "icon planner is pure Java");
+        String switcher = new String(Files.readAllBytes(ext.resolve("AppIconSwitcher.java")), StandardCharsets.UTF_8);
+        check(switcher.contains("PackageManager.DONT_KILL_APP") && switcher.contains("if (!AppIconPlanner.isAlias(step.className) || !exists(context, step.className)) continue;")
+                && switcher.contains("if (!isAvailable(context)) return false;") && switcher.contains("Build.VERSION.SDK_INT < 26")
+                && switcher.contains("AppIconPlanner.needsRepair(true, anyStyleOn)") && !switcher.contains("SharedPreferences") && !switcher.contains("java.util.function"),
+                "the switcher only switches the patch's own aliases, repairs a missing launcher entry, needs Android 8, and stores no preference");
+        String screen = new String(Files.readAllBytes(ext.resolve("AppIconScreen.java")), StandardCharsets.UTF_8);
+        check(screen.contains("if (selected[0].equals(applied)) return;") && screen.contains("home screen") && screen.contains("stays as patched"),
+                "nothing changes until Apply, and the picker states the launcher caveats");
+        Path res = Paths.get("patches/src/main/resources/app/morphe/patches/googlephotos/branding/switcher");
+        boolean files = true;
+        for (String style : styles) {
+            files &= Files.exists(res.resolve("mipmap-anydpi-v26/photonest_icon_" + style + ".xml"))
+                    && Files.exists(res.resolve("mipmap-xxxhdpi/photonest_icon_fg_" + style + ".png"));
+            String xml = new String(Files.readAllBytes(res.resolve("mipmap-anydpi-v26/photonest_icon_" + style + ".xml")), StandardCharsets.UTF_8);
+            java.util.regex.Matcher bg = java.util.regex.Pattern.compile("@drawable/(photonest_icon_bg_[a-z]+)").matcher(xml);
+            files &= bg.find() && Files.exists(res.resolve("drawable/" + bg.group(1) + ".xml")) && xml.contains("@mipmap/photonest_icon_fg_" + style);
+        }
+        check(files, "every icon style ships its adaptive icon, foreground and background");
+        String patch = new String(Files.readAllBytes(Paths.get("patches/src/main/kotlin/app/morphe/patches/googlephotos/branding/CustomBrandingPatch.kt")), StandardCharsets.UTF_8);
+        boolean wired = patch.contains("\"activity-alias\"") && patch.contains("app.morphe.extension.icon.") && patch.contains("launcherCategory ?: return@use");
+        for (String style : styles) wired &= patch.contains("\"" + style + "\"");
+        check(wired, "the branding patch declares one launcher alias per style and leaves the manifest alone when the stock launcher entry is not found");
+        check(patch.indexOf("removeChild(launcherCategory)") > patch.indexOf("launcherCategory ?: return@use")
+                && patch.contains("key = \"icon-switcher\""), "the stock launcher entry is only moved when the switcher option is on and the entry was found");
+    }
+
     private static void testSettingsHubLayout() throws Exception {
         java.util.List<String> none = new java.util.ArrayList<>();
         check(!SettingsHubModel.isExpanded(false, none, "Backup & Storage") && SettingsHubModel.isExpanded(true, none, "Favorites"),
@@ -1111,6 +1174,7 @@ public final class UltimateFeaturesTest {
         testBackupHold();
         testBackupHistory();
         testSettingsHubLayout();
+        testAppIconSwitcher();
         testAlbumSearch();
         testDcimFlagPlanner();
         testSettingsBackupCodec();
