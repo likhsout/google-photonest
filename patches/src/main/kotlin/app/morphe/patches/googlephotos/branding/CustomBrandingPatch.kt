@@ -14,6 +14,8 @@ private val mipmapAssets = arrayOf("adaptiveproduct_photos_2025_foreground_color
 private val drawableAssets = arrayOf("product_logo_photos_color_144.png", "product_logo_photos_2025_color_144.png", "product_logo_photos_2025_color_36.png", "product_logo_photos_color_48.png", "product_logo_photos_color_24.png", "product_logo_photos_color_192.png")
 // In-app icon switcher: one launcher alias per style. Keys match AppIconPlanner in the extension.
 private const val SWITCHER_DIR = "$BRANDING_DIR/switcher"
+private const val SPLASH_THEME = "Theme.Photos.Splash"
+private const val SPLASH_ICON_ATTR = "android:windowSplashScreenAnimatedIcon"
 private const val ICON_ALIAS_PREFIX = "app.morphe.extension.icon."
 private const val HOME_ACTIVITY = "com.google.android.apps.photos.home.HomeActivity"
 private const val LAUNCHER_CATEGORY = "android.intent.category.LAUNCHER"
@@ -153,6 +155,36 @@ val customBrandingPatch = resourcePatch(
                 ResourceGroup("drawable", "quantum_launchscreen_photos.xml"),
                 ResourceGroup("drawable-sw600dp", "quantum_launchscreen_photos.xml"),
             )
+            // Android 12+ also draws its own launch icon. It comes from the home activity, not from the
+            // launcher alias that was tapped, so give the launch theme an empty one. Fail safe: when the
+            // launch theme is not found, nothing is changed.
+            copyResources(SWITCHER_DIR, ResourceGroup("drawable", "photonest_splash_blank.xml"))
+            decode("res/values/styles*.xml", "res/values-v*/styles*.xml")
+            val stylesDir = get("res")
+            if (stylesDir.isDirectory) {
+                stylesDir.walkTopDown()
+                    .onEnter { d -> d == stylesDir || d.name.startsWith("values", ignoreCase = true) }
+                    .filter { f -> f.isFile && f.name.startsWith("styles", ignoreCase = true) && f.extension.equals("xml", ignoreCase = true) }
+                    .filter { f -> f.readText().contains("name=\"$SPLASH_THEME\"") }
+                    .toList()
+                    .forEach { f ->
+                        document("res/${f.relativeTo(stylesDir).invariantSeparatorsPath}").use { doc ->
+                            val styles = doc.getElementsByTagName("style")
+                            (0 until styles.length).mapNotNull { styles.item(it) as? Element }
+                                .filter { it.getAttribute("name") == SPLASH_THEME }
+                                .forEach { style ->
+                                    val items = style.getElementsByTagName("item")
+                                    val present = (0 until items.length).any { (items.item(it) as? Element)?.getAttribute("name") == SPLASH_ICON_ATTR }
+                                    if (!present) {
+                                        style.adoptChild("item") {
+                                            setAttribute("name", SPLASH_ICON_ATTR)
+                                            textContent = "@drawable/photonest_splash_blank"
+                                        }
+                                    }
+                                }
+                        }
+                    }
+            }
             document("AndroidManifest.xml").use { doc ->
                 val app = doc.getElementsByTagName("application").item(0) as? Element ?: return@use
                 val aliases = app.getElementsByTagName("activity-alias")

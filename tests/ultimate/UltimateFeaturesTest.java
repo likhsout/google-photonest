@@ -845,6 +845,12 @@ public final class UltimateFeaturesTest {
             plainLaunch &= launch.contains("?android:attr/colorBackground") && !launch.contains("<bitmap") && !launch.contains("@drawable/") && !launch.contains("@mipmap/");
         }
         check(plainLaunch, "with the icon switcher on, the launch background carries no logo, so a cold start cannot show an icon other than the chosen one");
+        String blank = new String(Files.readAllBytes(res.resolve("drawable/photonest_splash_blank.xml")), StandardCharsets.UTF_8);
+        check(blank.contains("@android:color/transparent") && !blank.contains("<bitmap")
+                && patch.contains("SPLASH_THEME = \"Theme.Photos.Splash\"") && patch.contains("SPLASH_ICON_ATTR = \"android:windowSplashScreenAnimatedIcon\"")
+                && patch.contains("textContent = \"@drawable/photonest_splash_blank\"")
+                && patch.indexOf("photonest_splash_blank.xml") > patch.indexOf("if (iconSwitcherOption.value != false)"),
+                "with the icon switcher on, the Android 12+ launch icon is empty, because it cannot follow the chosen launcher icon");
     }
 
     private static void testSettingsHubLayout() throws Exception {
