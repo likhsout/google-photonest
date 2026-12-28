@@ -17,6 +17,7 @@ import android.view.ViewTreeObserver;
 import android.widget.ImageView;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
 
 /**
  * Switches the launcher icon between the entries the "Custom branding" patch added.
@@ -144,6 +145,49 @@ public final class AppIconSwitcher {
             });
         } catch (Throwable t) {
             Logger.printException(() -> "Error preparing the top-bar logo", t);
+        }
+    }
+
+    /** 0 = not checked yet, 1 = default icon, 2 = another icon. Checked once per start; an icon change restarts the app. */
+    private static volatile int headerState;
+    private static volatile int blankLogoId;
+    private static volatile int hiddenSpinId;
+
+    private static boolean customHeader(Context context) {
+        int state = headerState;
+        if (state == 0) {
+            state = Build.VERSION.SDK_INT >= 26 && customIconChosen(context) ? 2 : 1;
+            headerState = state;
+        }
+        return state == 2;
+    }
+
+    /**
+     * Compose draws the top-bar pinwheel from this drawable id. Returns the same id with the default
+     * icon, and an empty picture while another icon is chosen. Any failure returns the stock id.
+     */
+    public static int headerLogo(int original) {
+        try {
+            Context context = Utils.getContextOrNull();
+            if (context == null || !customHeader(context)) return original;
+            int id = blankLogoId;
+            if (id == 0) blankLogoId = id = context.getResources().getIdentifier("photonest_header_blank", "drawable", context.getPackageName());
+            return id != 0 ? id : original;
+        } catch (Throwable t) {
+            return original;
+        }
+    }
+
+    /** Same as {@link #headerLogo(int)} for the pinwheel's spin-away animation. */
+    public static int headerSpin(int original) {
+        try {
+            Context context = Utils.getContextOrNull();
+            if (context == null || !customHeader(context)) return original;
+            int id = hiddenSpinId;
+            if (id == 0) hiddenSpinId = id = context.getResources().getIdentifier("photonest_pinwheel_hidden", "raw", context.getPackageName());
+            return id != 0 ? id : original;
+        } catch (Throwable t) {
+            return original;
         }
     }
 

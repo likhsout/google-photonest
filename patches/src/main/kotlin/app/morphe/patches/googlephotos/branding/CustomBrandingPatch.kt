@@ -4,6 +4,14 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.*
 import app.morphe.patches.googlephotos.misc.extension.sharedExtensionPatch
 import app.morphe.patches.googlephotos.misc.gms.HomeActivityOnCreateFingerprint
+import app.morphe.patches.googlephotos.misc.invokeStaticSingle
+import app.morphe.patches.shared.misc.mapping.ResourceType
+import app.morphe.patches.shared.misc.mapping.getResourceId
+import app.morphe.patches.shared.misc.mapping.resourceMappingPatch
+import app.morphe.util.findMutableMethodOf
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.util.ResourceGroup
 import app.morphe.util.adoptChild
@@ -17,6 +25,9 @@ private val mipmapAssets = arrayOf("adaptiveproduct_photos_2025_foreground_color
 private val drawableAssets = arrayOf("product_logo_photos_color_144.png", "product_logo_photos_2025_color_144.png", "product_logo_photos_2025_color_36.png", "product_logo_photos_color_48.png", "product_logo_photos_color_24.png", "product_logo_photos_color_192.png")
 // In-app icon switcher: one launcher alias per style. Keys match AppIconPlanner in the extension.
 private const val SWITCHER_DIR = "$BRANDING_DIR/switcher"
+private const val ICON_SWITCHER = "Lapp/morphe/extension/shared/patches/branding/AppIconSwitcher;"
+private const val HEADER_LOGO = "product_logo_photos_2025_color_36"
+private const val HEADER_SPIN = "photos_lumos_pinwheel_rotate_to_disappear"
 private const val SPLASH_THEME = "Theme.Photos.Splash"
 private const val SPLASH_ICON_ATTR = "android:windowSplashScreenAnimatedIcon"
 private const val ICON_ALIAS_PREFIX = "app.morphe.extension.icon."
@@ -53,14 +64,42 @@ private val lottiePetalColors = mapOf(
  * the default icon is in use, and reuses the home-screen fingerprint other patches bind.
  */
 private val iconSwitcherHeaderPatch = bytecodePatch {
-    dependsOn(sharedExtensionPatch)
+    dependsOn(sharedExtensionPatch, resourceMappingPatch)
 
     execute {
         HomeActivityOnCreateFingerprint.method.addInstructions(
             0,
-            "invoke-static/range { p0 .. p0 }, " +
-                "Lapp/morphe/extension/shared/patches/branding/AppIconSwitcher;->onHomeCreated(Landroid/app/Activity;)V",
+            "invoke-static/range { p0 .. p0 }, $ICON_SWITCHER->onHomeCreated(Landroid/app/Activity;)V",
         )
+
+        // Newer home screens draw the pinwheel in Compose, straight from two resource ids: the still
+        // logo and its spin-away animation. Pass both ids through the switcher, which hands back an
+        // empty stand-in while another icon is chosen and the same id otherwise.
+        val logoId = getResourceId(ResourceType.DRAWABLE, HEADER_LOGO)
+        val spinId = getResourceId(ResourceType.RAW, HEADER_SPIN)
+        if (logoId == null && spinId == null) return@execute
+        classDefForEach { cd ->
+            if (cd.type.startsWith("Lapp/morphe/")) return@classDefForEach
+            cd.methods.forEach methods@{ method ->
+                val impl = method.implementation ?: return@methods
+                val hits = impl.instructions.withIndex().mapNotNull { (i, insn) ->
+                    if (insn.opcode != Opcode.CONST) return@mapNotNull null
+                    val target = when ((insn as? WideLiteralInstruction)?.wideLiteral) {
+                        null -> null
+                        logoId -> "headerLogo"
+                        spinId -> "headerSpin"
+                        else -> null
+                    } ?: return@mapNotNull null
+                    Triple(i, (insn as OneRegisterInstruction).registerA, target)
+                }
+                if (hits.isEmpty()) return@methods
+                val mutable = mutableClassDefBy(cd).findMutableMethodOf(method)
+                // Last first, so earlier indices stay valid.
+                hits.asReversed().forEach { (i, reg, target) ->
+                    mutable.addInstructions(i + 1, "${invokeStaticSingle(reg, "$ICON_SWITCHER->$target(I)I")}\nmove-result v$reg")
+                }
+            }
+        }
     }
 }
 
@@ -180,6 +219,18 @@ val customBrandingPatch = resourcePatch(
             // launcher alias that was tapped, so give the launch theme an empty one. Fail safe: when the
             // launch theme is not found, nothing is changed.
             copyResources(SWITCHER_DIR, ResourceGroup("drawable", "photonest_splash_blank.xml"))
+            // Empty stand-ins for the top-bar pinwheel and its spin-away animation (see iconSwitcherHeaderPatch).
+            copyResources(SWITCHER_DIR, ResourceGroup("drawable-mdpi", "photonest_header_blank.png"))
+            val spin = get("res/raw/$HEADER_SPIN.json")
+            if (spin.exists()) {
+                // Same size and length as the stock animation, with nothing drawn.
+                val head = spin.readText().take(400)
+                fun top(key: String, fallback: Int) = Regex("\"$key\":(\\d+)").find(head)?.groupValues?.get(1)?.toIntOrNull() ?: fallback
+                get("res/raw/photonest_pinwheel_hidden.json").writeText(
+                    "{\"v\":\"5.12.1\",\"fr\":${top("fr", 60)},\"ip\":${top("ip", 60)},\"op\":${top("op", 86)}," +
+                        "\"w\":${top("w", 128)},\"h\":${top("h", 128)},\"nm\":\"hidden\",\"ddd\":0,\"assets\":[],\"layers\":[]}",
+                )
+            }
             decode("res/values/styles*.xml", "res/values-v*/styles*.xml")
             val stylesDir = get("res")
             if (stylesDir.isDirectory) {

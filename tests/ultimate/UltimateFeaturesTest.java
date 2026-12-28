@@ -860,8 +860,15 @@ public final class UltimateFeaturesTest {
         String hide = switcher.substring(switcher.indexOf("private static void hideHeaderLogo("), switcher.indexOf("public static String summary("));
         check(hide.contains("setImageAlpha(0)") && hide.contains("HEADER_SEARCH_GAP_MS") && !hide.contains("setVisibility") && !hide.contains("removeView")
                 && switcher.contains("HEADER_LOGO_ID = \"pinwheel_image_view\"")
-                && patch.contains("AppIconSwitcher;->onHomeCreated(Landroid/app/Activity;)V") && patch.contains("dependsOn(iconSwitcherHeaderPatch)"),
+                && patch.contains("$ICON_SWITCHER->onHomeCreated(Landroid/app/Activity;)V") && patch.contains("dependsOn(iconSwitcherHeaderPatch)"),
                 "with another icon chosen only the top-bar pinwheel is made invisible, without removing views or searching on every frame");
+        String swap = switcher.substring(switcher.indexOf("private static boolean customHeader("), switcher.indexOf("private static void hideHeaderLogo("));
+        check(swap.contains("if (context == null || !customHeader(context)) return original;") && swap.contains("return id != 0 ? id : original;")
+                && swap.contains("catch (Throwable t) {\n            return original;") && !swap.contains("setComponentEnabledSetting")
+                && Files.exists(res.resolve("drawable-mdpi/photonest_header_blank.png"))
+                && patch.contains("->$target(I)I") && patch.contains("\"headerLogo\"") && patch.contains("\"headerSpin\"")
+                && patch.contains("if (cd.type.startsWith(\"Lapp/morphe/\")) return@classDefForEach") && patch.contains("\\\"layers\\\":[]"),
+                "the Compose top-bar pinwheel keeps its stock picture and animation with the default icon or on any failure, and gets empty stand-ins only while another icon is chosen");
     }
 
     private static void testSettingsHubLayout() throws Exception {
