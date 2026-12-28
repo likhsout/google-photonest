@@ -1,6 +1,9 @@
 package app.morphe.patches.googlephotos.branding
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.*
+import app.morphe.patches.googlephotos.misc.extension.sharedExtensionPatch
+import app.morphe.patches.googlephotos.misc.gms.HomeActivityOnCreateFingerprint
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.util.ResourceGroup
 import app.morphe.util.adoptChild
@@ -44,6 +47,23 @@ private val lottiePetalColors = mapOf(
     "Blue" to doubleArrayOf(95 / 255.0, 130 / 255.0, 162 / 255.0),
 )
 
+/**
+ * Photos draws its own pinwheel in the top bar for a moment at start. It is coloured at patch time,
+ * so with another launcher icon chosen it would show the wrong one. The hook returns at once while
+ * the default icon is in use, and reuses the home-screen fingerprint other patches bind.
+ */
+private val iconSwitcherHeaderPatch = bytecodePatch {
+    dependsOn(sharedExtensionPatch)
+
+    execute {
+        HomeActivityOnCreateFingerprint.method.addInstructions(
+            0,
+            "invoke-static/range { p0 .. p0 }, " +
+                "Lapp/morphe/extension/shared/patches/branding/AppIconSwitcher;->onHomeCreated(Landroid/app/Activity;)V",
+        )
+    }
+}
+
 @Suppress("unused")
 val customBrandingPatch = resourcePatch(
     name = "Custom branding",
@@ -51,6 +71,7 @@ val customBrandingPatch = resourcePatch(
     default = false,
 ) {
     compatibleWith(AppCompatibilities.GOOGLE_PHOTOS)
+    dependsOn(iconSwitcherHeaderPatch)
 
     val appNameOption = stringOption(
         key = "app-name",

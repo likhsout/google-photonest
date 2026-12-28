@@ -851,6 +851,17 @@ public final class UltimateFeaturesTest {
                 && patch.contains("textContent = \"@drawable/photonest_splash_blank\"")
                 && patch.indexOf("photonest_splash_blank.xml") > patch.indexOf("if (iconSwitcherOption.value != false)"),
                 "with the icon switcher on, the Android 12+ launch icon is empty, because it cannot follow the chosen launcher icon");
+        int homeAt = switcher.indexOf("public static void onHomeCreated(");
+        String home = switcher.substring(homeAt, switcher.indexOf("private static void hideHeaderLogo(", homeAt));
+        check(home.indexOf("!customIconChosen(activity)) return;") > 0 && home.indexOf("!customIconChosen(activity)) return;") < home.indexOf("registerActivityLifecycleCallbacks")
+                && home.contains("Build.VERSION.SDK_INT < 26") && home.contains("unregisterActivityLifecycleCallbacks(this)")
+                && !home.contains("new Thread") && !home.contains("SharedPreferences") && !home.contains("setComponentEnabledSetting"),
+                "with the default icon the home-screen hook returns before it registers anything, and it never switches an icon itself");
+        String hide = switcher.substring(switcher.indexOf("private static void hideHeaderLogo("), switcher.indexOf("public static String summary("));
+        check(hide.contains("setImageAlpha(0)") && hide.contains("HEADER_SEARCH_GAP_MS") && !hide.contains("setVisibility") && !hide.contains("removeView")
+                && switcher.contains("HEADER_LOGO_ID = \"pinwheel_image_view\"")
+                && patch.contains("AppIconSwitcher;->onHomeCreated(Landroid/app/Activity;)V") && patch.contains("dependsOn(iconSwitcherHeaderPatch)"),
+                "with another icon chosen only the top-bar pinwheel is made invisible, without removing views or searching on every frame");
     }
 
     private static void testSettingsHubLayout() throws Exception {

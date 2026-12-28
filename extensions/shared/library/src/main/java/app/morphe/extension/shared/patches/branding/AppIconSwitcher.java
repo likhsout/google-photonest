@@ -1,6 +1,8 @@
 package app.morphe.extension.shared.patches.branding;
 
+import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.Application;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -8,13 +10,19 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewTreeObserver;
+import android.widget.ImageView;
 
 import app.morphe.extension.shared.Logger;
 
 /**
  * Switches the launcher icon between the entries the "Custom branding" patch added.
  *
- * <p>Contract: nothing here runs until the user picks an icon in Morphe Settings. Until then every
+ * <p>Contract: nothing here changes anything until the user picks an icon in Morphe Settings (the
+ * home screen only asks the package manager whether one was picked). Until then every
  * launcher entry stays in the state the manifest gives it, so the app shows the icon it was patched
  * with. The choice is read back from the package manager, not from a preference, so it can never
  * disagree with what the launcher shows. No permission is needed: an app may always enable or
@@ -82,6 +90,87 @@ public final class AppIconSwitcher {
             }
         } catch (Throwable ignored) {}
         return AppIconPlanner.STYLE_DEFAULT;
+    }
+
+    /** Photos' own top-bar pinwheel. It is coloured when the app is patched and cannot follow the chosen icon. */
+    private static final String HEADER_LOGO_ID = "pinwheel_image_view";
+    private static final long HEADER_SEARCH_GAP_MS = 250;
+
+    /** True when one of the nine style entries is switched on. One cheap lookup per style, no file or network access. */
+    private static boolean customIconChosen(Context context) {
+        PackageManager pm = context.getPackageManager();
+        for (String style : AppIconPlanner.styles()) {
+            try {
+                if (pm.getComponentEnabledSetting(component(context, AppIconPlanner.aliasClass(style)))
+                        == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return true;
+            } catch (Throwable ignored) {
+                // This build has no such launcher entry.
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Called when the home screen is created. With the default icon it returns at once and changes
+     * nothing. With another icon chosen it keeps the top-bar pinwheel invisible on this screen, so the
+     * start-up logo never shows an icon other than the chosen one. Only that one image is touched.
+     */
+    public static void onHomeCreated(final Activity activity) {
+        try {
+            if (activity == null || Build.VERSION.SDK_INT < 26) return;
+            final int id = activity.getResources().getIdentifier(HEADER_LOGO_ID, "id", activity.getPackageName());
+            if (id == 0 || !customIconChosen(activity)) return;
+            final Application app = activity.getApplication();
+            if (app == null) return;
+            // Wait until the screen has its content: touching the window earlier could disturb Photos' own setup.
+            app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+                @Override public void onActivityStarted(Activity started) {
+                    if (started != activity) return;
+                    app.unregisterActivityLifecycleCallbacks(this);
+                    try {
+                        hideHeaderLogo(activity, id);
+                    } catch (Throwable t) {
+                        Logger.printException(() -> "Error hiding the top-bar logo", t);
+                    }
+                }
+                @Override public void onActivityDestroyed(Activity destroyed) {
+                    if (destroyed == activity) app.unregisterActivityLifecycleCallbacks(this);
+                }
+                @Override public void onActivityCreated(Activity a, Bundle b) {}
+                @Override public void onActivityResumed(Activity a) {}
+                @Override public void onActivityPaused(Activity a) {}
+                @Override public void onActivityStopped(Activity a) {}
+                @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+            });
+        } catch (Throwable t) {
+            Logger.printException(() -> "Error preparing the top-bar logo", t);
+        }
+    }
+
+    private static void hideHeaderLogo(Activity activity, final int id) {
+        final View decor = activity.getWindow().getDecorView();
+        decor.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            private ImageView logo;
+            private long lastSearch;
+
+            @Override public boolean onPreDraw() {
+                try {
+                    if (logo == null || !logo.isAttachedToWindow()) {
+                        logo = null;
+                        long now = SystemClock.uptimeMillis();
+                        // The header is inflated a little after start; look for it a few times a second, not every frame.
+                        if (lastSearch != 0 && now - lastSearch < HEADER_SEARCH_GAP_MS) return true;
+                        lastSearch = now;
+                        View found = decor.findViewById(id);
+                        if (found instanceof ImageView) logo = (ImageView) found;
+                    }
+                    if (logo != null && logo.getImageAlpha() != 0) logo.setImageAlpha(0);
+                } catch (Throwable ignored) {
+                    // Never let a drawing pass fail because of this.
+                }
+                return true;
+            }
+        });
     }
 
     public static String summary(Context context) { return AppIconPlanner.summary(current(context)); }
