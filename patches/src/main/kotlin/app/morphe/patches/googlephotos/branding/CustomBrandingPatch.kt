@@ -146,6 +146,13 @@ val customBrandingPatch = resourcePatch(
                 ResourceGroup("mipmap-xxxhdpi", *switcherStyles.map { "photonest_icon_fg_$it.png" }.toTypedArray()),
                 ResourceGroup("mipmap-anydpi-v26", *switcherStyles.map { "photonest_icon_$it.xml" }.toTypedArray()),
             )
+            // The launch background has the logo baked in at patch time, so it would show the old icon
+            // for a moment on every cold start whatever icon is chosen. Replace it with a plain one.
+            copyResources(
+                SWITCHER_DIR,
+                ResourceGroup("drawable", "quantum_launchscreen_photos.xml"),
+                ResourceGroup("drawable-sw600dp", "quantum_launchscreen_photos.xml"),
+            )
             document("AndroidManifest.xml").use { doc ->
                 val app = doc.getElementsByTagName("application").item(0) as? Element ?: return@use
                 val aliases = app.getElementsByTagName("activity-alias")

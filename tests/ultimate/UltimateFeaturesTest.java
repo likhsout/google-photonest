@@ -837,6 +837,14 @@ public final class UltimateFeaturesTest {
         check(wired, "the branding patch declares one launcher alias per style and leaves the manifest alone when the stock launcher entry is not found");
         check(patch.indexOf("removeChild(launcherCategory)") > patch.indexOf("launcherCategory ?: return@use")
                 && patch.contains("key = \"icon-switcher\""), "the stock launcher entry is only moved when the switcher option is on and the entry was found");
+        boolean plainLaunch = patch.contains("ResourceGroup(\"drawable\", \"quantum_launchscreen_photos.xml\")")
+                && patch.contains("ResourceGroup(\"drawable-sw600dp\", \"quantum_launchscreen_photos.xml\")")
+                && patch.indexOf("quantum_launchscreen_photos.xml") > patch.indexOf("if (iconSwitcherOption.value != false)");
+        for (String dir : new String[]{"drawable", "drawable-sw600dp"}) {
+            String launch = new String(Files.readAllBytes(res.resolve(dir + "/quantum_launchscreen_photos.xml")), StandardCharsets.UTF_8);
+            plainLaunch &= launch.contains("?android:attr/colorBackground") && !launch.contains("<bitmap") && !launch.contains("@drawable/") && !launch.contains("@mipmap/");
+        }
+        check(plainLaunch, "with the icon switcher on, the launch background carries no logo, so a cold start cannot show an icon other than the chosen one");
     }
 
     private static void testSettingsHubLayout() throws Exception {
