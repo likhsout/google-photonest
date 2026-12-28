@@ -657,8 +657,7 @@ public final class MorpheSettingsScreen {
     private static Section newSection(Hub hub, String title, boolean defaultOpen) {
         Activity a = hub.activity; float d = hub.d; Theme theme = hub.theme;
         Section s = new Section(hub, title, defaultOpen);
-        s.expanded = SettingsHubModel.isExpanded(defaultOpen, SettingsHubModel.decode(
-                a.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(SettingsHubModel.PREF_KEY_TOGGLED_SECTIONS, "")), title);
+        s.expanded = SettingsHubModel.isExpanded(defaultOpen, sessionToggled, title);
         LinearLayout container = MorpheUiPrimitives.col(a);
         container.setLayoutParams(MorpheUiPrimitives.margins(
                 MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
@@ -749,15 +748,18 @@ public final class MorpheSettingsScreen {
         if (group.getTag() instanceof Section) ((Section) group.getTag()).probes.add(probe);
     }
 
-    /** Opens or closes a category and remembers the choice. Only the drawing changes, never a setting. */
+    /**
+     * Categories the user opened or closed since Google Photos started. Kept in memory only, so the
+     * screen is back to its tidy default (everything closed) after the app is closed or restarted.
+     */
+    private static List<String> sessionToggled = new ArrayList<>();
+
+    /** Opens or closes a category and remembers it until the app is closed. Only the drawing changes, never a setting. */
     private static void toggleSection(Section s) {
         try {
             s.expanded = !s.expanded;
             s.animateNext = true;
-            SharedPreferences prefs = s.hub.activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            List<String> toggled = SettingsHubModel.decode(prefs.getString(SettingsHubModel.PREF_KEY_TOGGLED_SECTIONS, ""));
-            if (toggled.contains(s.title) != (s.expanded != s.defaultOpen)) toggled = SettingsHubModel.toggle(toggled, s.title);
-            prefs.edit().putString(SettingsHubModel.PREF_KEY_TOGGLED_SECTIONS, SettingsHubModel.encode(toggled)).apply();
+            if (sessionToggled.contains(s.title) != (s.expanded != s.defaultOpen)) sessionToggled = SettingsHubModel.toggle(sessionToggled, s.title);
             refreshHub(s.hub);
         } catch (Throwable t) {
             Logger.printException(() -> "Error toggling settings category", t);

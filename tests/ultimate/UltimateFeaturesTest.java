@@ -901,8 +901,9 @@ public final class UltimateFeaturesTest {
                 "a Favorites shortcut triggers the real row, skips settings this build does not have, and respects the cap");
         int toggleAt = hub.indexOf("private static void toggleSection(");
         String toggleCode = hub.substring(toggleAt, hub.indexOf("private static void refreshHub(", toggleAt));
-        check(toggleCode.contains("PREF_KEY_TOGGLED_SECTIONS") && !toggleCode.contains("setEnabled(") && !favCode.contains("setEnabled("),
-                "opening a category or pinning a row stores layout only and switches no feature");
+        check(toggleCode.contains("sessionToggled") && !toggleCode.contains("SharedPreferences") && !hub.contains("PREF_KEY_TOGGLED_SECTIONS")
+                && !toggleCode.contains("setEnabled(") && !favCode.contains("setEnabled("),
+                "an opened category is remembered only until the app is closed, and opening one or pinning a row switches no feature");
         check(hub.contains("isTimelineCustomized() ? \"Customize timeline folders\" : null") && hub.contains("if (PhotosTimelineFilter.isExcludeMode()) return true;")
                 && hub.contains("LibraryPowerManager.isEnabled(activity) ? \"Smart Views & Date Audit\" : null")
                 && hub.contains("StorageRescueManager.isEnabled(activity) ? \"Storage Rescue Planner\" : null")
