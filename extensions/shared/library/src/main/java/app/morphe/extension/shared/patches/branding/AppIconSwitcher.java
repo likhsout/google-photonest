@@ -1,7 +1,9 @@
 package app.morphe.extension.shared.patches.branding;
 
+import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
@@ -122,6 +124,32 @@ public final class AppIconSwitcher {
         } catch (Throwable t) {
             Logger.printException(() -> "Error switching launcher icon", t);
             return false;
+        }
+    }
+
+    /**
+     * Restarts Google Photos through the launcher entry that is now switched on.
+     *
+     * <p>Recents remembers the entry a task was started through. A task started through an entry
+     * that has since been switched off shows a blank icon or a blank name, so every task of this app
+     * is removed first and a fresh one is started through the current entry.
+     */
+    public static void restartThroughCurrentEntry(Context context) {
+        try {
+            String style = current(context);
+            String cls = style.isEmpty() ? AppIconPlanner.DEFAULT_ALIAS : AppIconPlanner.aliasClass(style);
+            Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                    .setComponent(component(context, cls))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            try {
+                ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+                if (am != null) for (ActivityManager.AppTask task : am.getAppTasks()) task.finishAndRemoveTask();
+            } catch (Throwable ignored) {}
+            context.startActivity(intent);
+            android.os.Process.killProcess(android.os.Process.myPid());
+        } catch (Throwable t) {
+            Logger.printException(() -> "Error restarting through the new launcher entry", t);
+            try { app.morphe.extension.shared.Utils.restartApp(context); } catch (Throwable ignored) {}
         }
     }
 }

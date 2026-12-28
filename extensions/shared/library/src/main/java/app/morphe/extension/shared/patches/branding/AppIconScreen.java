@@ -102,9 +102,9 @@ public final class AppIconScreen {
             }
             if (onChanged != null) { try { onChanged.run(); } catch (Throwable ignored) {} }
             Toast.makeText(app, "App icon: " + AppIconPlanner.label(selected[0]) + ". Restarting Google Photos…", Toast.LENGTH_SHORT).show();
-            // Restart so nothing in the running app keeps the old launcher entry or icon cached.
+            // Restart through the new launcher entry, so Recents and the running app drop the old one.
             Utils.runOnMainThreadDelayed(() -> {
-                try { Utils.restartApp(app); } catch (Throwable ignored) {}
+                AppIconSwitcher.restartThroughCurrentEntry(app);
             }, RESTART_DELAY_MS);
         }, false);
         dialog.show();

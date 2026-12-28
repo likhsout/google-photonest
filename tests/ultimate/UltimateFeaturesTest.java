@@ -812,9 +812,15 @@ public final class UltimateFeaturesTest {
         String screen = new String(Files.readAllBytes(ext.resolve("AppIconScreen.java")), StandardCharsets.UTF_8);
         check(screen.contains("if (selected[0].equals(applied)) return;") && screen.contains("home screen") && screen.contains("stays as patched"),
                 "nothing changes until Apply, and the picker states the launcher caveats");
-        check(screen.contains("\"Apply & Restart\"") && screen.indexOf("Utils.restartApp(app)") > screen.indexOf("if (!AppIconSwitcher.apply(app, selected[0])) {")
+        check(screen.contains("\"Apply & Restart\"") && screen.indexOf("AppIconSwitcher.restartThroughCurrentEntry(app);") > screen.indexOf("if (!AppIconSwitcher.apply(app, selected[0])) {")
                 && screen.contains("return;\n            }\n            if (onChanged != null)") && screen.contains("outline.setOval(") && screen.contains("icon.setClipToOutline(true);"),
                 "Google Photos restarts only after the icon really changed, and every preview is drawn in the same round shape");
+        int restartAt = switcher.indexOf("public static void restartThroughCurrentEntry(");
+        String restart = switcher.substring(restartAt);
+        check(restart.indexOf("task.finishAndRemoveTask();") < restart.indexOf("context.startActivity(intent);")
+                && restart.contains(".setComponent(component(context, cls))") && restart.contains("AppIconPlanner.DEFAULT_ALIAS : AppIconPlanner.aliasClass(style)")
+                && restart.contains("Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK"),
+                "after an icon change the old Recents entries are removed and Photos reopens through the launcher entry that is now on");
         Path res = Paths.get("patches/src/main/resources/app/morphe/patches/googlephotos/branding/switcher");
         boolean files = true;
         for (String style : styles) {
