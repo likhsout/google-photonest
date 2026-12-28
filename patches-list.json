@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.9.0-dev.6",
+  "version": "1.9.0-dev.7",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -525,6 +525,15 @@
             "Photonest Original (amber pinwheel, dark green)": "photonest",
             "Morphe classic (violet / teal pinwheel)": "morphe"
           }
+        },
+        {
+          "key": "icon-switcher",
+          "title": "In-app icon switcher",
+          "description": "Adds an \"App icon\" row to Morphe Settings that switches the launcher icon between nine extra styles without re-patching (Android 8+). To do this the launcher entry moves from the home activity to a launcher alias, so a home-screen shortcut from an older install may need to be added again. Turn off to leave the launcher entry exactly as stock.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
         }
       ]
     },

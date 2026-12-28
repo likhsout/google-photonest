@@ -1,3 +1,9 @@
+## [1.9.0-dev.7](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.6...v1.9.0-dev.7) (2026-12-28)
+
+### ✨ New Features
+
+* **Google Photos:** add an in-app icon switcher with nine extra launcher icon styles ([e0098a4](https://github.com/likhsout/google-photonest/commit/e0098a45eac0e7729ce9fdf57d390d6883a7f1de))
+
 ## [1.9.0-dev.6](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.5...v1.9.0-dev.6) (2026-12-27)
 
 ### 🐛 Bug Fixes
