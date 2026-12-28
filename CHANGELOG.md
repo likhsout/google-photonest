@@ -1,3 +1,12 @@
+## [1.9.0-dev.10](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.9...v1.9.0-dev.10) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** close the Morphe settings categories again after the app restarts ([6d56baa](https://github.com/likhsout/google-photonest/commit/6d56baaa88fa60b5b6d8e6a2ab5624ee1dcaddc0))
+* **Google Photos:** hide the Compose top-bar pinwheel while a non-default app icon is chosen ([e492424](https://github.com/likhsout/google-photonest/commit/e49242405aa4474ca9de199cba09e4b4e50ab641))
+* **Google Photos:** hide the top-bar pinwheel at start while a non-default app icon is chosen ([5ccdff6](https://github.com/likhsout/google-photonest/commit/5ccdff6d84f07675d99b08d121543ffe5c96ed80))
+* **Google Photos:** leave the Android 12+ launch icon empty when the icon switcher is on ([5fa27d1](https://github.com/likhsout/google-photonest/commit/5fa27d1fae77db01cace0b838ecdba6c301b8aa7))
+
 ## [1.9.0-dev.9](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.8...v1.9.0-dev.9) (2026-12-28)
 
 ### 🐛 Bug Fixes
