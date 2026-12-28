@@ -812,6 +812,9 @@ public final class UltimateFeaturesTest {
         String screen = new String(Files.readAllBytes(ext.resolve("AppIconScreen.java")), StandardCharsets.UTF_8);
         check(screen.contains("if (selected[0].equals(applied)) return;") && screen.contains("home screen") && screen.contains("stays as patched"),
                 "nothing changes until Apply, and the picker states the launcher caveats");
+        check(screen.contains("\"Apply & Restart\"") && screen.indexOf("Utils.restartApp(app)") > screen.indexOf("if (!AppIconSwitcher.apply(app, selected[0])) {")
+                && screen.contains("return;\n            }\n            if (onChanged != null)") && screen.contains("outline.setOval(") && screen.contains("icon.setClipToOutline(true);"),
+                "Google Photos restarts only after the icon really changed, and every preview is drawn in the same round shape");
         Path res = Paths.get("patches/src/main/resources/app/morphe/patches/googlephotos/branding/switcher");
         boolean files = true;
         for (String style : styles) {

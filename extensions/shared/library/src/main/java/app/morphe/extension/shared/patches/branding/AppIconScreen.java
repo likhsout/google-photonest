@@ -3,14 +3,18 @@ package app.morphe.extension.shared.patches.branding;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Outline;
 import android.graphics.drawable.Drawable;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Toast;
 
+import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.MorpheUiPrimitives;
 import app.morphe.extension.shared.settings.MorpheUiPrimitives.Theme;
 
@@ -18,8 +22,11 @@ import app.morphe.extension.shared.settings.MorpheUiPrimitives.Theme;
 public final class AppIconScreen {
 
     static final String NOTE = "Your launcher may take a few seconds to show the new icon. A shortcut already on your home screen "
-            + "may disappear and need to be added again. Google Photos may close once when the icon changes. "
+            + "may disappear and need to be added again. Google Photos restarts once so the new icon is picked up everywhere. "
             + "Only the launcher icon changes; the logo inside the app stays as patched.";
+
+    /** Long enough for the toast to show and the package manager to settle. */
+    static final long RESTART_DELAY_MS = 900L;
 
     private AppIconScreen() {}
 
@@ -62,6 +69,13 @@ public final class AppIconScreen {
             ImageView icon = new ImageView(activity);
             Drawable preview = AppIconSwitcher.preview(activity, key);
             if (preview != null) icon.setImageDrawable(preview);
+            // The system hands back the default icon and the style icons in different shapes, so every
+            // preview is clipped to the same circle.
+            icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            icon.setOutlineProvider(new ViewOutlineProvider() {
+                @Override public void getOutline(View view, Outline outline) { outline.setOval(0, 0, view.getWidth(), view.getHeight()); }
+            });
+            icon.setClipToOutline(true);
             int size = MorpheUiPrimitives.dp(d, 48);
             card.addView(icon, MorpheUiPrimitives.margins(MorpheUiPrimitives.lp(size, size), 0, 0, MorpheUiPrimitives.dp(d, 14), 0));
             LinearLayout text = MorpheUiPrimitives.col(activity);
@@ -80,14 +94,18 @@ public final class AppIconScreen {
                 MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
                 0, MorpheUiPrimitives.dp(d, 6), 0, 0));
 
-        Dialog dialog = MorpheUiPrimitives.createM3ActionDialog(activity, "App icon", scroll, "Apply", () -> {
+        Dialog dialog = MorpheUiPrimitives.createM3ActionDialog(activity, "App icon", scroll, "Apply & Restart", () -> {
             if (selected[0].equals(applied)) return;
-            // Tell the user first: changing the launcher entry can close the app on some Android versions.
-            Toast.makeText(app, "App icon: " + AppIconPlanner.label(selected[0]), Toast.LENGTH_LONG).show();
             if (!AppIconSwitcher.apply(app, selected[0])) {
                 Toast.makeText(app, "Could not change the app icon", Toast.LENGTH_SHORT).show();
+                return;
             }
             if (onChanged != null) { try { onChanged.run(); } catch (Throwable ignored) {} }
+            Toast.makeText(app, "App icon: " + AppIconPlanner.label(selected[0]) + ". Restarting Google Photos…", Toast.LENGTH_SHORT).show();
+            // Restart so nothing in the running app keeps the old launcher entry or icon cached.
+            Utils.runOnMainThreadDelayed(() -> {
+                try { Utils.restartApp(app); } catch (Throwable ignored) {}
+            }, RESTART_DELAY_MS);
         }, false);
         dialog.show();
     }
