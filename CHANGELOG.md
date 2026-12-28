@@ -1,3 +1,9 @@
+## [1.9.0-dev.8](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.7...v1.9.0-dev.8) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** restart Google Photos after an app icon change and draw every icon preview round ([0eca2cf](https://github.com/likhsout/google-photonest/commit/0eca2cf95266b596239c009217f80fd9f5c997f0))
+
 ## [1.9.0-dev.7](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.6...v1.9.0-dev.7) (2026-12-28)
 
 ### ✨ New Features
