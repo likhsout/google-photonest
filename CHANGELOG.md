@@ -1,3 +1,10 @@
+## [1.9.0-dev.9](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.8...v1.9.0-dev.9) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** stop a cold start flashing the old logo after an app icon change ([901e99d](https://github.com/likhsout/google-photonest/commit/901e99d9a1e3031e6c71b247d61c8f495f5c7f31))
+* **Google Photos:** stop Recents showing a blank icon or name after an app icon change ([55db636](https://github.com/likhsout/google-photonest/commit/55db636615e4043c716d60f1423f216dcb2de61c))
+
 ## [1.9.0-dev.8](https://github.com/likhsout/google-photonest/compare/v1.9.0-dev.7...v1.9.0-dev.8) (2026-12-28)
 
 ### 🐛 Bug Fixes
