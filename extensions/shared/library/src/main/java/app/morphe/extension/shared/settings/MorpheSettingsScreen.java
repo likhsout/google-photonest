@@ -579,13 +579,13 @@ public final class MorpheSettingsScreen {
         addAboutHeroRow(activity, aboutGroup, d, theme);
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_person_vd_theme_24", MaterialVectorDrawable.TYPE_STAR,
                 "Developer", "likhsout on GitHub", theme.primary, () -> openLink(activity, DEVELOPER_URL));
-        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_code_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
+        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_open_in_new_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
                 "GitHub Repository", "View source code and releases", theme.primary, () -> openLink(activity, GITHUB_URL));
-        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_public_vd_theme_24", MaterialVectorDrawable.TYPE_CLOUD,
+        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_link_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
                 "Project Website", "likhsout.github.io/google-photonest", theme.primary, () -> openLink(activity, WEBSITE_URL));
-        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_bug_report_vd_theme_24", MaterialVectorDrawable.TYPE_DIAGNOSTICS,
+        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_notes_vd_theme_24", MaterialVectorDrawable.TYPE_LOGS,
                 "Report an Issue", "Bug reports and feature requests on GitHub", theme.primary, () -> openLink(activity, ISSUES_URL));
-        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_info_vd_theme_24", MaterialVectorDrawable.TYPE_LOGS,
+        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_info_vd_theme_24", MaterialVectorDrawable.TYPE_TAG,
                 "Credits & License", "Attribution, upstream lineage, and GPL-3.0", theme.primary, () -> showCreditsLicenseDialog(activity, theme));
 
         // Search: empty state + live filter
@@ -1037,33 +1037,42 @@ public final class MorpheSettingsScreen {
 
     private static void addAboutHeroRow(Activity a, LinearLayout group, float d, Theme theme) {
         LinearLayout hero = MorpheUiPrimitives.pad(MorpheUiPrimitives.row(a),
-                MorpheUiPrimitives.dp(d, 16), MorpheUiPrimitives.dp(d, 14),
-                MorpheUiPrimitives.dp(d, 16), MorpheUiPrimitives.dp(d, 14));
+                MorpheUiPrimitives.dp(d, 16), MorpheUiPrimitives.dp(d, 12));
+        hero.setMinimumHeight(MorpheUiPrimitives.dp(d, 58));
+        hero.setLayoutParams(MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         hero.setGravity(Gravity.CENTER_VERTICAL);
         hero.setClickable(true);
         hero.setFocusable(true);
         hero.setBackground(MorpheUiPrimitives.ripplePillDrawable(Color.TRANSPARENT, theme.cardActive, Color.TRANSPARENT, 0, 0f));
 
-        Drawable infoIcon = resolveIcon(a, "quantum_gm_ic_info_vd_theme_24", MaterialVectorDrawable.TYPE_TAG, theme.onPrimaryContainer);
-        hero.addView(MorpheUiPrimitives.iconWell(a, d, infoIcon, theme.primaryContainer, 12f, 40, 22),
-                MorpheUiPrimitives.margins(MorpheUiPrimitives.lp(MorpheUiPrimitives.dp(d, 40), MorpheUiPrimitives.dp(d, 40)),
+        Drawable heroIcon = resolveIcon(a, "quantum_gm_ic_verified_vd_theme_24", MaterialVectorDrawable.TYPE_CHECK, theme.onPrimaryContainer);
+        hero.addView(MorpheUiPrimitives.iconWell(a, d, heroIcon, theme.primaryContainer, 11f, 38, 20),
+                MorpheUiPrimitives.margins(MorpheUiPrimitives.lp(MorpheUiPrimitives.dp(d, 38), MorpheUiPrimitives.dp(d, 38)),
                         0, 0, MorpheUiPrimitives.dp(d, 14), 0));
 
         LinearLayout textCol = MorpheUiPrimitives.col(a);
-        LinearLayout titleRow = MorpheUiPrimitives.row(a, Gravity.CENTER_VERTICAL);
-        titleRow.addView(MorpheUiPrimitives.mediumTv(a, "Google Photonest", 15.5f, theme.textPrimary));
+        TextView titleTv = MorpheUiPrimitives.mediumTv(a, "Google Photonest", 15.5f, theme.textPrimary);
+        titleTv.setSingleLine(true);
+        textCol.addView(titleTv);
+
+        LinearLayout metaRow = MorpheUiPrimitives.row(a, Gravity.CENTER_VERTICAL);
         TextView versionPill = MorpheUiPrimitives.tv(a, MORPHE_VERSION, 11.5f, theme.onPrimaryContainer, true);
+        versionPill.setSingleLine(true);
         versionPill.setBackground(MorpheUiPrimitives.roundedDrawable(theme.primaryContainer, 999 * d));
         MorpheUiPrimitives.pad(versionPill, MorpheUiPrimitives.dp(d, 8), MorpheUiPrimitives.dp(d, 2));
-        titleRow.addView(versionPill, MorpheUiPrimitives.margins(
+        metaRow.addView(versionPill, MorpheUiPrimitives.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView metaTv = MorpheUiPrimitives.tv(a, "Unofficial • GPL-3.0", 12f, theme.textSecondary, false);
+        metaTv.setSingleLine(true);
+        metaRow.addView(metaTv, MorpheUiPrimitives.margins(
                 MorpheUiPrimitives.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
                 MorpheUiPrimitives.dp(d, 8), 0, 0, 0));
-        textCol.addView(titleRow);
+        textCol.addView(metaRow, MorpheUiPrimitives.margins(
+                MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+                0, MorpheUiPrimitives.dp(d, 4), 0, 0));
 
-        String subtitle = "Unofficial patch bundle • GPL-3.0 • Tap to copy build info";
-        textCol.addView(MorpheUiPrimitives.tv(a, subtitle, 12.5f, theme.textSecondary, false),
+        textCol.addView(MorpheUiPrimitives.tv(a, "Tap to copy build info", 12f, theme.textTertiary, false),
                 MorpheUiPrimitives.margins(MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
-                        0, MorpheUiPrimitives.dp(d, 3), 0, 0));
+                        0, MorpheUiPrimitives.dp(d, 4), 0, 0));
         hero.addView(textCol, MorpheUiPrimitives.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         ImageView copyIcon = new ImageView(a);
@@ -1072,7 +1081,7 @@ public final class MorpheSettingsScreen {
         hero.addView(copyIcon, MorpheUiPrimitives.margins(MorpheUiPrimitives.lp(sz, sz), MorpheUiPrimitives.dp(d, 8), 0, 0, 0));
 
         hero.setOnClickListener(v -> copyBuildInfo(a));
-        RowTag heroTag = new RowTag("Google Photonest", MORPHE_VERSION, "Unofficial patch bundle", "GPL-3.0", "copy build info", "version");
+        RowTag heroTag = new RowTag("Google Photonest", MORPHE_VERSION, "Unofficial", "GPL-3.0", "copy build info", "version");
         addRowToGroup(a, group, d, theme, hero, heroTag);
     }
 
