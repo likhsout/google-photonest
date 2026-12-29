@@ -468,7 +468,7 @@ public final class UltimateFeaturesTest {
         check(settingsScreen.contains("Full-Speed Background Network"), "MorpheSettingsScreen must expose Full-Speed Background Network");
         check(settingsScreen.contains("Flag Snapshots"), "MorpheSettingsScreen must expose Developer Flag Snapshots");
         for (String section : new String[]{"Backup & Storage", "Network & Transfer Speed", "Library & Timeline",
-                "Privacy & Clean Share", "Interface & Experiments", "Tools, AI & Diagnostics", "About Morphe"}) {
+                "Privacy & Clean Share", "Interface & Experiments", "Tools, AI & Diagnostics", "About"}) {
             check(settingsScreen.contains("\"" + section + "\""), "MorpheSettingsScreen must keep the \"" + section + "\" category");
         }
         check(!settingsScreen.contains("NoActionBar_Fullscreen") && settingsScreen.contains("WindowInsets.Type.displayCutout()"),
@@ -909,12 +909,20 @@ public final class UltimateFeaturesTest {
             check(at > 0 && hub.startsWith("addPrefRow(activity, adv, ", call), "\"" + advanced + "\" sits in the Advanced category");
         }
         check(hub.indexOf("attachSection(advSection);") > hub.indexOf("startSection(hub, \"Tools, AI & Diagnostics\")")
-                && hub.indexOf("attachSection(advSection);") < hub.indexOf("startSection(hub, \"About Morphe\")"), "Advanced is drawn after the everyday categories, above About");
-        String about = hub.substring(hub.indexOf("startSection(hub, \"About Morphe\")"), hub.indexOf("// Search: empty state + live filter"));
-        check(about.split("addPrefRow\\(", -1).length == 4 && about.contains("\"Google Photonest\", MORPHE_VERSION")
+                && hub.indexOf("attachSection(advSection);") < hub.indexOf("startSection(hub, \"About\")"), "Advanced is drawn after the everyday categories, above About");
+        String about = hub.substring(hub.indexOf("startSection(hub, \"About\")"), hub.indexOf("// Search: empty state + live filter"));
+        check(about.contains("addAboutHeroRow(activity, aboutGroup, d, theme);")
+                && about.split("addPrefRow\\(", -1).length == 6
                 && about.contains("\"Developer\"") && about.contains("openLink(activity, DEVELOPER_URL)")
-                && about.contains("\"GitHub Repository\"") && about.contains("openLink(activity, GITHUB_URL)"),
-                "About holds only the app info, the developer and the repository link");
+                && about.contains("\"GitHub Repository\"") && about.contains("openLink(activity, GITHUB_URL)")
+                && about.contains("\"Project Website\"") && about.contains("openLink(activity, WEBSITE_URL)")
+                && about.contains("\"Report an Issue\"") && about.contains("openLink(activity, ISSUES_URL)")
+                && about.contains("\"Credits & License\"") && about.contains("showCreditsLicenseDialog(activity, theme)"),
+                "About holds the hero row, Developer, GitHub Repository, Project Website, Report an Issue, and Credits & License");
+        check(hub.contains("copyBuildInfo(a)") && hub.contains("buildInfoSummary(activity)")
+                && hub.contains("showCreditsLicenseDialog(Activity activity, Theme theme)")
+                && hub.contains("ClipboardManager"),
+                "About supports copying build info and opening the Credits & License dialog");
         int filterAt = hub.indexOf("private static void applySearchFilter(");
         String filter = hub.substring(filterAt, hub.indexOf("Storage & Library overview", filterAt));
         check(filter.contains("boolean open = shown > 0 && (!q.isEmpty() || section.expanded);") && filter.contains("!isFavorites && (headerMatch || ((RowTag) rowTag).text.contains(q))"),
