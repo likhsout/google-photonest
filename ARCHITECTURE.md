@@ -181,7 +181,7 @@ section master switch is off.
 | 6 | Interface & Experiments | floating menu bar, App icon, dynamic color, Curated Presets |
 | 7 | Tools, AI & Diagnostics | Google Photos Toolkit, Toolkit shortcut in albums |
 | 8 | Advanced | settings export / import, pipeline ledger, flag manager and snapshots, cache cleaner, AI models, diagnostics, resets |
-| 9 | About Morphe | version and lineage, developer, GitHub repository; always last |
+| 9 | About | version hero (tap to copy build info), developer, GitHub repository, project website, report an issue, credits & license; always last |
 
 Categories 2 to 9 are closed when the screen opens. Rows of a patch that is not included are hidden.
 
