@@ -168,23 +168,22 @@ must therefore guard its own call sites — a setting that is read but never enf
 placeholder. `Setting.parent(...)` gives cascading availability so a sub-toggle cannot be live while its
 section master switch is off.
 
-`MorpheSettingsScreen.createRootView` builds the page imperatively. Current section order and anchors:
+`MorpheSettingsScreen.createRootView` builds the page imperatively. Current section order:
 
-| # | Section | Anchor |
+| # | Section | Contents |
 |:--:|---|---|
-| 0 | Overview banner card | before all sections (live Backup, Speed & Toolkit chips) |
-| 1 | Backup & Storage | first `createSectionHeader` block |
-| 2 | Network & Transfer Speed | opt-in Full-Speed Background Network + Schedule & Guards |
-| 3 | Backup Health | opt-in Backup errors console + Pipeline & Storage Ledger |
-| 4 | Comfort & Cleanup | opt-in Quiet Google Photos declutter dialog (7 filters) |
-| 5 | Timeline & Photos View | device folder timeline filter |
-| 6 | Interface & Navigation | Floating Menu Bar style |
-| 7 | Flags & Experiments | Flag Manager, Curated Presets, Flag Snapshots & Diff, Reset |
-| 8 | Toolkit & Media Management | Native Toolkit + Cache Cleaner |
-| 9 | On-Device AI & Models | AI & ML Model Manager |
-| 10 | Diagnostics & Logs | Diagnostics Viewer & Session Logs |
-| 11 | Creations Registry | MFY exported creations ledger |
-| 12 | About Morphe | last |
+| 0 | Storage & Library overview | card above all categories |
+| 1 | Favorites | up to 8 rows pinned by press-and-hold; open by default |
+| 2 | Backup & Storage | backup profile, photos-only upload, Backup delay & guards, DCIM folders, Backup Health, Storage Rescue |
+| 3 | Network & Transfer Speed | opt-in Full-Speed Background Network + schedule |
+| 4 | Library & Timeline | timeline folders, USB scanner, Smart Views & Date Audit, Quiet Google Photos |
+| 5 | Privacy & Clean Share | link and EXIF cleaning, Recents privacy shield, biometric lock |
+| 6 | Interface & Experiments | floating menu bar, App icon, dynamic color, Curated Presets |
+| 7 | Tools, AI & Diagnostics | Google Photos Toolkit, Toolkit shortcut in albums |
+| 8 | Advanced | settings export / import, pipeline ledger, flag manager and snapshots, cache cleaner, AI models, diagnostics, resets |
+| 9 | About Morphe | version and lineage, developer, GitHub repository; always last |
+
+Categories 2 to 9 are closed when the screen opens. Rows of a patch that is not included are hidden.
 
 ---
 

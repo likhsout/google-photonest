@@ -85,6 +85,7 @@ import app.morphe.extension.shared.settings.MorpheUiPrimitives.Theme;
 public final class MorpheSettingsScreen {
 
     private static final String MORPHE_VERSION = "v" + app.morphe.extension.shared.Utils.getPatchesReleaseVersion();
+    private static final String DEVELOPER_URL = "https://github.com/likhsout";
     private static final String GITHUB_URL = "https://github.com/likhsout/google-photonest";
 
     private interface StringConsumer { void accept(String value); }
@@ -286,6 +287,12 @@ public final class MorpheSettingsScreen {
         attachSection(hub.favorites);
         final Section advSection = newSection(hub, "Advanced", false);
         final LinearLayout adv = advSection.card;
+        addPrefRow(activity, adv, d, theme, "quantum_gm_ic_content_copy_vd_theme_24", MaterialVectorDrawable.TYPE_CLIPBOARD,
+                "Export settings", "Save all Morphe switches and flag overrides to a .json file you choose, to import after a reinstall", theme.primary,
+                () -> exportSettingsToFile(activity));
+        addPrefRow(activity, adv, d, theme, "quantum_gm_ic_restore_vd_theme_24", MaterialVectorDrawable.TYPE_RESTART,
+                "Import settings", "Pick a saved settings .json file. Folder backup choices and accounts are not part of it", theme.primary,
+                () -> importSettingsFromFile(activity));
 
         // ── Backup & Storage ──────────────────────────────────────────────────
         {
@@ -565,20 +572,10 @@ public final class MorpheSettingsScreen {
         LinearLayout aboutGroup = startSection(hub, "About Morphe");
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_info_vd_theme_24", MaterialVectorDrawable.TYPE_TAG,
                 "Google Photonest", MORPHE_VERSION + " • Unofficial • Based on GPhotos Ultimate & Morphe Google Photos (GPL-3.0)", theme.primary, null);
-        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_content_copy_vd_theme_24", MaterialVectorDrawable.TYPE_CLIPBOARD,
-                "Export settings", "Save all Morphe switches and flag overrides to a .json file you choose, to import after a reinstall", theme.primary,
-                () -> exportSettingsToFile(activity));
-        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_restore_vd_theme_24", MaterialVectorDrawable.TYPE_RESTART,
-                "Import settings", "Pick a saved settings .json file. Folder backup choices and accounts are not part of it", theme.primary,
-                () -> importSettingsFromFile(activity));
         addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_open_in_new_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
-                "GitHub Repository", "View source code, report issues, and download updates", theme.primary, () -> {
-                    try {
-                        activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL)));
-                    } catch (Throwable t) {
-                        Toast.makeText(activity, "Unable to open link: " + GITHUB_URL, Toast.LENGTH_SHORT).show();
-                    }
-                });
+                "Developer", "likhsout on GitHub", theme.primary, () -> openLink(activity, DEVELOPER_URL));
+        addPrefRow(activity, aboutGroup, d, theme, "quantum_gm_ic_open_in_new_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
+                "GitHub Repository", "View source code, report issues, and download updates", theme.primary, () -> openLink(activity, GITHUB_URL));
 
         // Search: empty state + live filter
         TextView tvSearchEmpty = MorpheUiPrimitives.tv(activity, "No settings matched your search.", 13.5f, theme.textSecondary, false);
@@ -1017,6 +1014,14 @@ public final class MorpheSettingsScreen {
         }
         row.addView(tc, MorpheUiPrimitives.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return row;
+    }
+
+    private static void openLink(Activity activity, String url) {
+        try {
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Throwable t) {
+            Toast.makeText(activity, "Unable to open link: " + url, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private static TextView addPrefRow(Activity a, LinearLayout group, float d, Theme theme,
