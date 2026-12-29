@@ -1,3 +1,9 @@
+## [1.10.0-dev.1](https://github.com/likhsout/google-photonest/compare/v1.9.0...v1.10.0-dev.1) (2026-12-29)
+
+### ✨ New Features
+
+* **Google Photos:** add a Developer row to About and move settings export and import to Advanced ([e24866e](https://github.com/likhsout/google-photonest/commit/e24866ee5b03dd9cc59e6800f2b18f9af22a3cf5))
+
 ## [1.9.0](https://github.com/likhsout/google-photonest/compare/v1.8.2...v1.9.0) (2026-12-28)
 
 ### ✨ New Features
