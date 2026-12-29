@@ -1,3 +1,13 @@
+## [1.10.0-dev.2](https://github.com/likhsout/google-photonest/compare/v1.10.0-dev.1...v1.10.0-dev.2) (2026-12-29)
+
+### ✨ New Features
+
+* **Google Photos:** redesign About section with hero card, copyable build info, quick links, and credits dialog ([5d87c06](https://github.com/likhsout/google-photonest/commit/5d87c067bf75a17d99e5f75f2c3dd0df43bb7db0))
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** add missing ClipData and ClipboardManager imports ([809afe5](https://github.com/likhsout/google-photonest/commit/809afe5246788f26b3fb29668b41bd727febdd22))
+
 ## [1.10.0-dev.1](https://github.com/likhsout/google-photonest/compare/v1.9.0...v1.10.0-dev.1) (2026-12-29)
 
 ### ✨ New Features
