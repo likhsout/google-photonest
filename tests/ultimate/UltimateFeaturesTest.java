@@ -902,13 +902,19 @@ public final class UltimateFeaturesTest {
         check(hub.contains("newSection(hub, \"Favorites\", true)") && hub.contains("newSection(hub, \"Advanced\", false)")
                 && hub.contains("Section s = newSection(hub, title, false);"), "every category is collapsible and closed by default; only Favorites starts open");
         for (String advanced : new String[]{"Pipeline & Storage Ledger", "In-App Flag Manager", "Flag Snapshots & Diff", "Reset All Flag Overrides",
-                "Storage & Cache Cleaner", "AI & ML Model Manager", "Diagnostics Viewer & Session Logs", "Clear MFY Creations Save Status", "Clear Story Creations Save Status"}) {
+                "Storage & Cache Cleaner", "AI & ML Model Manager", "Diagnostics Viewer & Session Logs", "Clear MFY Creations Save Status", "Clear Story Creations Save Status",
+                "Export settings", "Import settings"}) {
             int at = hub.indexOf("\"" + advanced + "\"");
             int call = hub.lastIndexOf("addPrefRow(activity, ", at);
             check(at > 0 && hub.startsWith("addPrefRow(activity, adv, ", call), "\"" + advanced + "\" sits in the Advanced category");
         }
         check(hub.indexOf("attachSection(advSection);") > hub.indexOf("startSection(hub, \"Tools, AI & Diagnostics\")")
                 && hub.indexOf("attachSection(advSection);") < hub.indexOf("startSection(hub, \"About Morphe\")"), "Advanced is drawn after the everyday categories, above About");
+        String about = hub.substring(hub.indexOf("startSection(hub, \"About Morphe\")"), hub.indexOf("// Search: empty state + live filter"));
+        check(about.split("addPrefRow\\(", -1).length == 4 && about.contains("\"Google Photonest\", MORPHE_VERSION")
+                && about.contains("\"Developer\"") && about.contains("openLink(activity, DEVELOPER_URL)")
+                && about.contains("\"GitHub Repository\"") && about.contains("openLink(activity, GITHUB_URL)"),
+                "About holds only the app info, the developer and the repository link");
         int filterAt = hub.indexOf("private static void applySearchFilter(");
         String filter = hub.substring(filterAt, hub.indexOf("Storage & Library overview", filterAt));
         check(filter.contains("boolean open = shown > 0 && (!q.isEmpty() || section.expanded);") && filter.contains("!isFavorites && (headerMatch || ((RowTag) rowTag).text.contains(q))"),
