@@ -1048,6 +1048,13 @@ public final class UltimateFeaturesTest {
         String extras = new String(Files.readAllBytes(Paths.get("patches/src/main/kotlin/app/morphe/patches/googlephotos/misc/extras/UltimateExtrasPatches.kt")), StandardCharsets.UTF_8);
         check(extras.contains("BackupHistoryStore;->onAppOpened(Landroid/app/Activity;)V") && extras.contains("HomeActivityOnCreateFingerprint.method.addInstructions("),
                 "the on-open count is hooked through the existing home-screen fingerprint, with no new fingerprint");
+        check(extras.contains("val fullSpeedNetworkPatch =") && extras.contains("val backupHealthPatch =") && extras.contains("val libraryPowerPatch =")
+                && !extras.contains("val storageRescuePatch =") && !extras.contains("val comfortCleanupPatch =") && !extras.contains("val flagSnapshotsPatch =")
+                && extras.contains("StorageRescueManager;"),
+                "UltimateExtrasPatches exposes 3 opt-in patches with StorageRescueManager folded into backupHealthPatch");
+        String flagsPatch = new String(Files.readAllBytes(Paths.get("patches/src/main/kotlin/app/morphe/patches/googlephotos/misc/flags/PhenotypeFlagsPatch.kt")), StandardCharsets.UTF_8);
+        check(flagsPatch.contains("ComfortCleanup;") && flagsPatch.contains("FlagSnapshotManager;"),
+                "PhenotypeFlagsPatch includes ComfortCleanup and FlagSnapshotManager");
 
         BackupHistory.State chartState = new BackupHistory.State();
         check(BackupHistory.chartCaption(chartState, 30).isEmpty() && BackupHistory.chartValues(chartState, 30).length == 0, "no chart without recorded days");

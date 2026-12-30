@@ -1,6 +1,6 @@
 # Architecture
 
-> Applies to `gphotos-ultimate` at bundle version `1.2.x` (**22 selectable patches**, `8.0.0–8.4.0`). GPL-3.0 derivative of
+> Applies to `google-photonest` (**19 selectable patches**, `8.0.0–8.4.0`). GPL-3.0 derivative of
 > `Akash-Sriram/morphe-google-photos` (MGP), itself derived from `RookieEnough/De-Vanced`, built on the
 > Morphe patch engine (`app.morphe:morphe-patcher` 2.0.1, plugin `app.morphe.patches` 2.0.0).
 
@@ -42,7 +42,7 @@ in L3. Anything else is a build-time or runtime crash waiting for the next Photo
 
 ### 2.1 Shipped patches (what Morphe Manager lists)
 
-The bundle ships **22 individually selectable patches**: **16 core MGP v1.20 patches** (`Morphe settings`, `MicroG support`, `Spoof features`, `Phenotype flag manager`, `Toolkit bindings`, `DCIM & backup control`, `Timeline folder filter`, `Restore Made for You & creation downloads`, `External storage & USB media scanner`, `Remove telemetry & analytics`, `Share privacy & EXIF scrubber`, `Auto-download AI models`, `Story fonts & Memory carousel`, `Floating tab bar`, `AMOLED dark theme`, `Custom branding`) plus **6 opt-in Ultimate suite patches** (all `default = false`): `Full-Speed Background Network`, `Backup Health & Pipeline Ledger`, `Storage Rescue Planner`, `Library Power`, `Comfort & Cleanup`, and `Flag Snapshots & Diff`.
+The bundle ships **19 individually selectable patches**: **16 core MGP v1.20 patches** (`Morphe settings`, `MicroG support`, `Spoof features`, `Phenotype flag manager` — which also includes `Flag Snapshots & Diff` and `Comfort & Cleanup`, `Toolkit bindings`, `DCIM & backup control`, `Timeline folder filter`, `Restore Made for You & creation downloads`, `External storage & USB media scanner`, `Remove telemetry & analytics`, `Share privacy & EXIF scrubber`, `Auto-download AI models`, `Story fonts & Memory carousel`, `Floating tab bar`, `AMOLED dark theme`, `Custom branding`) plus **3 opt-in extra suite patches** (all `default = false`): `Full-Speed Background Network`, `Backup Health & Pipeline Ledger` (which also includes `Storage Rescue Planner`), and `Library Power`.
 
 Shared helper consolidation keeps patch-time resolution uniform across `GooglePhotos`: `BindingHelpers.kt` (`googlephotos/misc/`) and `BytecodeUtils.kt` (`util/`), plus `PhenotypeFlagManagerPatch` / `SettingsPatch` / `ToolkitBindingsPatch` driving runtime bindings.
 
