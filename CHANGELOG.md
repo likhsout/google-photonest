@@ -1,3 +1,15 @@
+## [2.0.0](https://github.com/likhsout/google-photonest/compare/v1.10.0...v2.0.0) (2026-12-30)
+
+### ⚠ BREAKING CHANGES
+
+* **Google Photos:** Standalone patch names "Flag Snapshots & Diff",
+"Comfort & Cleanup", and "Storage Rescue Planner" have been folded into
+"Phenotype flag manager" and "Backup Health & Pipeline Ledger".
+
+### ✨ New Features
+
+* **Google Photos:** consolidate 22 patches into 19 ([4adb92e](https://github.com/likhsout/google-photonest/commit/4adb92ed545775084d48f3e3daef688d972961c7))
+
 ## [1.10.0](https://github.com/likhsout/google-photonest/compare/v1.9.0...v1.10.0) (2026-12-29)
 
 ### ✨ New Features
