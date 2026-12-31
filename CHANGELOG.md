@@ -1,3 +1,9 @@
+## [2.2.0](https://github.com/likhsout/google-photonest/compare/v2.1.1...v2.2.0) (2026-12-31)
+
+### ✨ New Features
+
+* **Google Photos:** make Hybrid Mode the default and recommended backup storage profile ([#9](https://github.com/likhsout/google-photonest/issues/9)) ([7967243](https://github.com/likhsout/google-photonest/commit/7967243c59bb7188c0cf909cdc031e4cc13e5d4b))
+
 ## [2.1.1](https://github.com/likhsout/google-photonest/compare/v2.1.0...v2.1.1) (2026-12-31)
 
 ### 🐛 Bug Fixes
