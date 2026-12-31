@@ -1,3 +1,9 @@
+## [2.1.1](https://github.com/likhsout/google-photonest/compare/v2.1.0...v2.1.1) (2026-12-31)
+
+### 🐛 Bug Fixes
+
+* **Google Photos:** make Backup Storage Profile choice dialog scrollable so action buttons are never clipped ([#8](https://github.com/likhsout/google-photonest/issues/8)) ([123d019](https://github.com/likhsout/google-photonest/commit/123d0198c32039a3973e3822862b87b113d1c909))
+
 ## [2.1.0](https://github.com/likhsout/google-photonest/compare/v2.0.0...v2.1.0) (2026-12-31)
 
 ### ✨ New Features
