@@ -1262,7 +1262,7 @@ public final class MorpheSettingsScreen {
     private static void showBackupProfileDialog(Activity a, Theme theme) {
         String[][] opts = {
                 {DeviceSpoofHelper.PROFILE_AUTO, "Auto-Sync Mode (Recommended)", "Dynamic: Original Quality → Pixel XL, Storage Saver → Pixel 5"},
-                {DeviceSpoofHelper.PROFILE_HYBRID_4K_AI, "Hybrid (Dynamic Backup + Pixel 10 Pro XL AI)", "Dynamic: Original Quality → Pixel XL, Storage Saver → Pixel 5 • AI Options → Pixel 10 Pro XL"},
+                {DeviceSpoofHelper.PROFILE_HYBRID_4K_AI, "Hybrid Mode (Backup + Pixel 10 AI)", "Dynamic: Original Quality → Pixel XL, Storage Saver → Pixel 5 • AI → Pixel 10 Pro XL"},
                 {DeviceSpoofHelper.PROFILE_PIXEL_XL, "Google Pixel XL", "Forced unmetered Original Quality • Quality selector hidden in Photos"},
                 {DeviceSpoofHelper.PROFILE_PIXEL_5, "Google Pixel 5", "Forced unmetered Storage Saver • Original Quality & Express locked out"},
                 {DeviceSpoofHelper.PROFILE_ORIGINAL, "Original Device (Disabled)", "Spoofing disabled • Real device identity, Video Boost eligible, all backup qualities active"}
@@ -1339,7 +1339,20 @@ public final class MorpheSettingsScreen {
                 0, MorpheUiPrimitives.dp(d, 14), 0, MorpheUiPrimitives.dp(d, 8)));
         layout.addView(MorpheUiPrimitives.mediumTv(a, notice, 11.5f, theme.primary));
 
-        MorpheUiPrimitives.createM3ActionDialog(a, title, layout, applyLabel, () -> onApply.accept(selected[0]), false).show();
+        final int maxScrollH = Math.max(MorpheUiPrimitives.dp(d, 220),
+                (int) (a.getResources().getDisplayMetrics().heightPixels * 0.60f));
+        ScrollView scroll = new ScrollView(a) {
+            @Override
+            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(maxScrollH, View.MeasureSpec.AT_MOST));
+            }
+        };
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(MorpheUiPrimitives.dp(d, 18));
+        scroll.setLayoutParams(MorpheUiPrimitives.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        scroll.addView(layout);
+
+        MorpheUiPrimitives.createM3ActionDialog(a, title, scroll, applyLabel, () -> onApply.accept(selected[0]), false).show();
     }
 
     private static app.morphe.extension.shared.patches.PhenotypeFlagManager.SafHelperFragment attachFilePicker(Activity activity, String tag) {

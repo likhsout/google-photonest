@@ -291,6 +291,11 @@ public final class FixRegressionTest {
         String dialogBody = settingsScreen.substring(dialogIdx, Math.min(settingsScreen.length(), dialogIdx + 1400));
         check(dialogBody.contains("DeviceSpoofHelper.PROFILE_HYBRID_4K_AI"),
                 "showBackupProfileDialog must expose PROFILE_HYBRID_4K_AI (#6)");
+        int choiceIdx = settingsScreen.indexOf("private static void showChoiceDialog");
+        check(choiceIdx >= 0, "MorpheSettingsScreen missing showChoiceDialog");
+        String choiceBody = settingsScreen.substring(choiceIdx, Math.min(settingsScreen.length(), choiceIdx + 3600));
+        check(choiceBody.contains("new ScrollView(") && choiceBody.contains("MeasureSpec.AT_MOST"),
+                "showChoiceDialog must wrap content in a height-capped ScrollView so action buttons are never clipped");
 
         String spoofHelper = Files.readString(
                 repoDir.resolve("extensions/shared/library/src/main/java/app/morphe/extension/shared/patches/DeviceSpoofHelper.java"),
