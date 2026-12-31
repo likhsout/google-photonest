@@ -31,7 +31,7 @@ public final class DeviceSpoofHelper {
     public static final String PROFILE_PIXEL_XL = "pixel-xl";
     public static final String PROFILE_PIXEL_5 = "pixel-5";
     public static final String PROFILE_ORIGINAL = "original";
-    public static final String DEFAULT_SETTING_PROFILE = PROFILE_AUTO;
+    public static final String DEFAULT_SETTING_PROFILE = PROFILE_HYBRID_4K_AI;
     public static final String BLOCKED_FEATURE = "morphe.blocked.feature";
 
     private static final String FINGERPRINT_PIXEL_XL = "google/marlin/marlin:10/QP1A.191005.007.A3/5972272:user/release-keys";
@@ -53,13 +53,13 @@ public final class DeviceSpoofHelper {
     static { try { applyBuildSpoof(); } catch (Throwable ignored) {} }
     private DeviceSpoofHelper() {}
 
-    public static String getDefaultProfile() { return PROFILE_AUTO; }
+    public static String getDefaultProfile() { return DEFAULT_SETTING_PROFILE; }
 
     public static void init(Context context) {
         if (!isPatchIncluded() || context == null) return;
         try {
             cachedSettingProfile = context.getSharedPreferences("morphe_settings", Context.MODE_PRIVATE)
-                    .getString(PREF_KEY_PROFILE, PROFILE_AUTO);
+                    .getString(PREF_KEY_PROFILE, getDefaultProfile());
         } catch (Throwable ignored) {}
         syncPolicyForProfile(context, getSelectedProfile());
         registerBackupPrefsListener(context);
@@ -104,12 +104,12 @@ public final class DeviceSpoofHelper {
             Context ctx = Utils.getContextOrNull();
             if (ctx != null) {
                 cachedSettingProfile = ctx.getSharedPreferences("morphe_settings", Context.MODE_PRIVATE)
-                        .getString(PREF_KEY_PROFILE, PROFILE_AUTO);
+                        .getString(PREF_KEY_PROFILE, getDefaultProfile());
                 registerBackupPrefsListener(ctx);
                 return cachedSettingProfile;
             }
         } catch (Throwable ignored) {}
-        return PROFILE_AUTO;
+        return getDefaultProfile();
     }
 
     public static boolean isOriginalDevice() {

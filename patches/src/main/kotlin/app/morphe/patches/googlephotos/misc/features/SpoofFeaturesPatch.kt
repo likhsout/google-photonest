@@ -62,10 +62,10 @@ val spoofFeaturesPatch = bytecodePatch(
 
     val defaultProfileOption = stringOption(
         key = "default-profile",
-        default = "auto",
+        default = "hybrid-4k-ai",
         values = mapOf(
+            "Hybrid (Dynamic Backup + Pixel 10 Pro XL AI) [Recommended]" to "hybrid-4k-ai",
             "Auto (Follows backup quality)" to "auto",
-            "Hybrid (Dynamic Backup + Pixel 10 Pro XL AI)" to "hybrid-4k-ai",
             "Pixel XL (Original quality)" to "pixel-xl",
             "Pixel 5 (Storage saver)" to "pixel-5",
             "Original device (Disabled)" to "original",
@@ -101,7 +101,7 @@ val spoofFeaturesPatch = bytecodePatch(
     )
 
     execute {
-        val selectedProfile = defaultProfileOption.value?.trim()?.takeIf { it in setOf("auto", "hybrid-4k-ai", "pixel-xl", "pixel-5", "original") } ?: "auto"
+        val selectedProfile = defaultProfileOption.value?.trim()?.takeIf { it in setOf("auto", "hybrid-4k-ai", "pixel-xl", "pixel-5", "original") } ?: "hybrid-4k-ai"
         mutableClassDefBy(SPOOF_HELPER).methods.firstOrNull { it.name == "getDefaultProfile" }?.returnEarly(selectedProfile)
         setExtensionIsPatchIncluded(SPOOF_HELPER)
 

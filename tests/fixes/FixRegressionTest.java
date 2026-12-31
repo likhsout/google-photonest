@@ -305,6 +305,13 @@ public final class FixRegressionTest {
         String effBody = spoofHelper.substring(effStart, effEnd);
         check(!effBody.contains("PROFILE_HYBRID_4K_AI"),
                 "getEffectiveProfile must not hardcode PROFILE_HYBRID_4K_AI to Pixel XL (#6)");
+        check(spoofHelper.contains("DEFAULT_SETTING_PROFILE = PROFILE_HYBRID_4K_AI")
+                        && spoofHelper.contains("public static String getDefaultProfile() { return DEFAULT_SETTING_PROFILE; }")
+                        && spoofHelper.contains(".getString(PREF_KEY_PROFILE, getDefaultProfile())"),
+                "DeviceSpoofHelper must default to PROFILE_HYBRID_4K_AI via getDefaultProfile()");
+        check(settingsScreen.contains("Hybrid Mode (Recommended)")
+                        && settingsScreen.contains("Hybrid Mode recommended"),
+                "MorpheSettingsScreen must mark Hybrid Mode as recommended with suggestion text");
         check(spoofHelper.contains("PROFILE_AUTO.equalsIgnoreCase(sel) || PROFILE_HYBRID_4K_AI.equalsIgnoreCase(sel)"),
                 "PROFILE_HYBRID_4K_AI must behave dynamically like PROFILE_AUTO (#6)");
         check(spoofHelper.contains("public static String getAiSystemProperty(String key, String originalValue)"),

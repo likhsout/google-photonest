@@ -304,7 +304,11 @@ public final class MorpheSettingsScreen {
         {
             LinearLayout g = startSection(hub, "Backup & Storage");
             if (DeviceSpoofHelper.isPatchIncluded()) addPrefRow(activity, g, d, theme, "quantum_gm_ic_backup_vd_theme_24", MaterialVectorDrawable.TYPE_SYNC,
-                    "Backup Storage Profile", DeviceSpoofHelper.getProfileDisplayName(), theme.primary,
+                    "Backup Storage Profile",
+                    DeviceSpoofHelper.isHybridAiEnabled()
+                            ? DeviceSpoofHelper.getProfileDisplayName()
+                            : DeviceSpoofHelper.getProfileDisplayName() + " • Hybrid Mode recommended",
+                    theme.primary,
                     () -> showBackupProfileDialog(activity, theme));
             if (PhotosOnlyBackupFilter.isPatchIncluded()) addSwitchRow(activity, g, d, theme, "quantum_gm_ic_image_vd_theme_24", MaterialVectorDrawable.TYPE_PHOTO,
                     "Upload photos only", "ON — Automatic backup skips videos", "OFF — Photos and videos back up normally",
@@ -1261,15 +1265,15 @@ public final class MorpheSettingsScreen {
 
     private static void showBackupProfileDialog(Activity a, Theme theme) {
         String[][] opts = {
-                {DeviceSpoofHelper.PROFILE_AUTO, "Auto-Sync Mode (Recommended)", "Dynamic: Original Quality → Pixel XL, Storage Saver → Pixel 5"},
-                {DeviceSpoofHelper.PROFILE_HYBRID_4K_AI, "Hybrid Mode (Backup + Pixel 10 AI)", "Dynamic: Original Quality → Pixel XL, Storage Saver → Pixel 5 • AI → Pixel 10 Pro XL"},
+                {DeviceSpoofHelper.PROFILE_HYBRID_4K_AI, "Hybrid Mode (Recommended)", "Dynamic: Original Quality → Pixel XL, Storage Saver → Pixel 5 • AI → Pixel 10 Pro XL"},
+                {DeviceSpoofHelper.PROFILE_AUTO, "Auto-Sync Mode", "Dynamic: Original Quality → Pixel XL, Storage Saver → Pixel 5 (no Pixel 10 AI spoof)"},
                 {DeviceSpoofHelper.PROFILE_PIXEL_XL, "Google Pixel XL", "Forced unmetered Original Quality • Quality selector hidden in Photos"},
                 {DeviceSpoofHelper.PROFILE_PIXEL_5, "Google Pixel 5", "Forced unmetered Storage Saver • Original Quality & Express locked out"},
                 {DeviceSpoofHelper.PROFILE_ORIGINAL, "Original Device (Disabled)", "Spoofing disabled • Real device identity, Video Boost eligible, all backup qualities active"}
         };
         String cur = DeviceSpoofHelper.getSelectedProfile();
         showChoiceDialog(a, theme, "Backup Storage Profile",
-                "Select the backup profile to spoof for Google Photos unlimited cloud storage:",
+                "Select the backup profile to spoof for Google Photos unlimited cloud storage. Recommended: Hybrid Mode for dynamic unlimited backup plus Pixel 10 Pro XL AI tools.",
                 "Notice: Changing profiles requires restarting Google Photos to apply new device parameters and entitlements.",
                 "Apply & Restart", opts, cur, false, chosen -> {
                     if (!chosen.equals(cur)) {
