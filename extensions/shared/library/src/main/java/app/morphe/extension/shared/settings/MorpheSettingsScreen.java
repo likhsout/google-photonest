@@ -1262,6 +1262,7 @@ public final class MorpheSettingsScreen {
     private static void showBackupProfileDialog(Activity a, Theme theme) {
         String[][] opts = {
                 {DeviceSpoofHelper.PROFILE_AUTO, "Auto-Sync Mode (Recommended)", "Dynamic: Original Quality → Pixel XL, Storage Saver → Pixel 5"},
+                {DeviceSpoofHelper.PROFILE_HYBRID_4K_AI, "Hybrid (Dynamic Backup + Pixel 10 Pro XL AI)", "Dynamic: Original Quality → Pixel XL, Storage Saver → Pixel 5 • AI Options → Pixel 10 Pro XL"},
                 {DeviceSpoofHelper.PROFILE_PIXEL_XL, "Google Pixel XL", "Forced unmetered Original Quality • Quality selector hidden in Photos"},
                 {DeviceSpoofHelper.PROFILE_PIXEL_5, "Google Pixel 5", "Forced unmetered Storage Saver • Original Quality & Express locked out"},
                 {DeviceSpoofHelper.PROFILE_ORIGINAL, "Original Device (Disabled)", "Spoofing disabled • Real device identity, Video Boost eligible, all backup qualities active"}

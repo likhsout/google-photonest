@@ -65,7 +65,7 @@ val spoofFeaturesPatch = bytecodePatch(
         default = "auto",
         values = mapOf(
             "Auto (Follows backup quality)" to "auto",
-            "Hybrid (Pixel XL 4K + Pixel 10 AI)" to "hybrid-4k-ai",
+            "Hybrid (Dynamic Backup + Pixel 10 Pro XL AI)" to "hybrid-4k-ai",
             "Pixel XL (Original quality)" to "pixel-xl",
             "Pixel 5 (Storage saver)" to "pixel-5",
             "Original device (Disabled)" to "original",
@@ -203,7 +203,7 @@ val spoofFeaturesPatch = bytecodePatch(
 
                 // 4. SystemProperties.get() callsites
                 if (impl.instructions.any { it.getReference<MethodReference>()?.isSystemPropertiesStringGetter() == true }) {
-                    mutableMethod.patchSystemPropertyReads(SYSTEM_PROPERTY_KEYS)
+                    mutableMethod.patchSystemPropertyReads(SYSTEM_PROPERTY_KEYS, isAiCandidate)
                 }
             }
         }
@@ -214,7 +214,8 @@ private fun MethodReference.isSystemPropertiesStringGetter(): Boolean =
     definingClass == "Landroid/os/SystemProperties;" && name == "get" &&
         returnType == "Ljava/lang/String;" && parameterTypes.size in 1..2 && parameterTypes.all { it == "Ljava/lang/String;" }
 
-private fun MutableMethod.patchSystemPropertyReads(keys: Set<String>) {
+private fun MutableMethod.patchSystemPropertyReads(keys: Set<String>, isAiCandidate: Boolean) {
+    val getter = if (isAiCandidate) "getAiSystemProperty" else "getSystemProperty"
     val insns = instructions.toList()
     for (i in insns.indices.reversed()) {
         val mr = insns[i].getReference<MethodReference>() ?: continue
@@ -226,7 +227,7 @@ private fun MutableMethod.patchSystemPropertyReads(keys: Set<String>) {
         }
         val key = insns.constStringValueBefore(i, keyReg) ?: continue
         if (key in keys) {
-            replaceInstruction(i, invokeStaticSingle(keyReg, "$SPOOF_HELPER->getSystemProperty(Ljava/lang/String;)Ljava/lang/String;"))
+            replaceInstruction(i, invokeStaticSingle(keyReg, "$SPOOF_HELPER->$getter(Ljava/lang/String;)Ljava/lang/String;"))
         }
     }
 }
