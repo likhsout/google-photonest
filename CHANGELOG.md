@@ -1,3 +1,9 @@
+## [2.1.0](https://github.com/likhsout/google-photonest/compare/v2.0.0...v2.1.0) (2026-12-31)
+
+### ✨ New Features
+
+* **Google Photos:** expose dynamic Hybrid Storage Profile with Pixel 10 Pro XL AI ([#6](https://github.com/likhsout/google-photonest/issues/6)) ([#7](https://github.com/likhsout/google-photonest/issues/7)) ([b6e3f7c](https://github.com/likhsout/google-photonest/commit/b6e3f7cf909bccee3487f076664c7974f24ac167))
+
 ## [2.0.0](https://github.com/likhsout/google-photonest/compare/v1.10.0...v2.0.0) (2026-12-30)
 
 ### ⚠ BREAKING CHANGES
