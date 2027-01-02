@@ -112,11 +112,15 @@ gh attestation verify patches-*.mpp --repo likhsout/google-photonest
 
 ## Screens
 
-These captures come from GPhotos Ultimate `v1.2.1` on an Android 10 emulator. The feature screens are unchanged here; the settings hub has since been regrouped.
+Captured live on a real device running Google Photonest `v2.2.0`.
 
-| Backup health ledger | Comfort & Cleanup | Storage Rescue | Library Power |
+| Morphe Settings Hub | Settings Categories | Backup Storage Profile | Backup Pipeline Ledger |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/assets/screenshots/emu-05-pipeline-ledger.png" width="200" alt="Backup health ledger" /> | <img src="docs/assets/screenshots/emu-06-comfort.png" width="200" alt="Comfort and Cleanup" /> | <img src="docs/assets/screenshots/emu-08-storage-rescue.png" width="200" alt="Storage Rescue planner" /> | <img src="docs/assets/screenshots/emu-09-library-power.png" width="200" alt="Library Power" /> |
+| <img src="docs/assets/screenshots/v2-01-settings-hub.png" width="200" alt="Morphe Settings Hub" /> | <img src="docs/assets/screenshots/v2-02-settings-categories.png" width="200" alt="Settings Categories" /> | <img src="docs/assets/screenshots/v2-03-hybrid-profile.png" width="200" alt="Backup Storage Profile" /> | <img src="docs/assets/screenshots/v2-04-pipeline-ledger.png" width="200" alt="Backup Pipeline Ledger" /> |
+
+| Google Photos Toolkit | Backup & Storage | Network & Transfer Speed | App Icon Switcher |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/assets/screenshots/v2-05-toolkit.png" width="200" alt="Google Photos Toolkit" /> | <img src="docs/assets/screenshots/v2-06-backup-storage.png" width="200" alt="Backup and Storage" /> | <img src="docs/assets/screenshots/v2-07-network-speed.png" width="200" alt="Network and Transfer Speed" /> | <img src="docs/assets/screenshots/v2-08-app-icon.png" width="200" alt="App Icon Switcher" /> |
 
 ## Build from source
 
